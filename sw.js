@@ -1,5 +1,5 @@
 
-var CACHE = 'quran-exams-v32';
+var CACHE = 'quran-exams-v37';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'favicon-32.png', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
@@ -12,6 +12,7 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;   // marks always go straight to Google
+  if (/\/papers(\/|\.js)/.test(u.pathname)) return;                       // exam papers: always the newest copy
   if (e.request.mode === 'navigate') {
     // The page itself: always the newest copy when there is signal (so a change shows on the next open);
     // the kept copy only if the network is down or takes over 3 seconds.

@@ -16,12 +16,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Qur’an exams">
 <meta property="og:description" content="Oral Qur’an and Read Book exams for the Saturday School and Qur’an School.">
-<meta property="og:image" content="https://exams.salaficentre.org/share.png?v=32">
+<meta property="og:image" content="https://exams.salaficentre.org/share.png?v=37">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Qur’an exams">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://exams.salaficentre.org/share.png?v=32">
+<meta name="twitter:image" content="https://exams.salaficentre.org/share.png?v=37">
 
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -188,6 +188,32 @@
   table.prog td.n { text-align: right; }
   h2.sec { font-size: 22px; font-weight: 700; margin: 26px 0 6px; }
   a.link { color: var(--tint); }
+  a.row { color: var(--label); text-decoration: none; }
+  .clink { color: var(--tint); font: inherit; padding: 0; text-align: left; }
+  .prog.res td { vertical-align: middle; }
+  .top { color: #a8790a; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .nom { color: var(--third); }
+  .clist { max-height: 52vh; overflow: auto; border-top: .5px solid var(--sep); }
+  .ck { display: flex; gap: 10px; align-items: flex-start; padding: 9px 2px; border-bottom: .5px solid var(--sep); font-size: 16px; }
+  .ck input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  .ck small { display: block; color: var(--second); font-size: 13px; margin-top: 2px; }
+  .bigbtn { background: var(--tint); color: #fff; border-radius: 12px; padding: 13px 24px; font-weight: 600; font-size: 16px; }
+  .bigbtn:disabled { opacity: .4; }
+  .rows.res .rrow { gap: 14px; }
+  .rows.res .rrow.off { cursor: default; }
+  .rows.res .rrow::after { content: none; }
+  .tickbox { width: 26px; height: 26px; flex: none; border-radius: 7px; border: 2px solid var(--third); display: grid; place-items: center; color: #fff; font-size: 16px; font-weight: 700; }
+  .tickbox.on { background: var(--tint); border-color: var(--tint); }
+  .rrow.off .tickbox { opacity: .25; }
+  .rows.res .st.sc { color: var(--label); text-align: right; }
+  .rows.res .st.sc small { display: block; color: var(--second); font-size: 13px; }
+  .printbar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 18px; padding: 16px 0 20px; background: linear-gradient(rgba(255,255,255,0), #fff 30%); }
+  body.office .printbar { background: linear-gradient(rgba(242,242,247,0), #f2f2f7 30%); }
+  .rows.res .rrow .nm { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .nudge { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+  .nudge span { width: 98px; color: var(--second); font-size: 14px; }
+  .nudge b { min-width: 104px; text-align: center; font-weight: 600; }
+  .nudge button { background: var(--fill2); border-radius: 9px; padding: 8px 14px; font-weight: 500; }
 
   @media (max-width: 700px) {  /* small tablets / phones in landscape */
     .rows.two { grid-template-columns: 1fr; }
@@ -368,7 +394,7 @@
   body.school h1.page { color: var(--tint); }
   @media (prefers-reduced-motion: reduce) { button { transition: none; } button:active { transform: none; } }
 </style>
-</head>
+<script src="papers.js"></script></head>
 <body>
 <div class="top" id="top">
   <button class="back" id="backBtn"></button>
@@ -468,6 +494,7 @@
     var k = String(p.school || '').toLowerCase();
     var sc = SCHOOLS[k] || (/^q/.test(k) ? SCHOOLS.quran : /^s/.test(k) ? SCHOOLS.saturday : null);
     MODE.office = /^(office|admin)/i.test(String(p.view || ''));
+    MODE.papers = /^papers?/i.test(String(p.view || ''));
     if (sc) {
       MODE.school = sc.name; MODE.show = sc.show;
       document.documentElement.style.setProperty('--tint', sc.tint);
@@ -731,6 +758,7 @@
   function showHome() {
     if (MODE.school) {
       S.side = S.cls = null;
+      if (MODE.papers && window.PAPERS) return showPapers();
       if (MODE.office) return showProgress();
       S.school = MODE.school; return showSides();
     }
@@ -772,10 +800,46 @@
       html += '<button class="tile" data-side="' + esc(sd.name) + '"><span class="nm">' + esc(sd.name) + '</span>' +
         '<span class="st">' + sd.classes.length + (sd.classes.length === 1 ? ' class' : ' classes') + ' &middot; ' + d + ' of ' + n + ' done</span>' + pctBar(d, n, st) + '</button>';
     });
-    view.innerHTML = html + '</div></div>'; wireSearch();
+    var papers = MODE.school === 'Saturday School' && !MODE.office && window.PAPERS;
+    view.innerHTML = html + '</div>' + (papers ? '<div class="tiles big"><button class="tile" id="papersBtn"><span class="nm">Exam papers</span>' +
+      '<span class="st">Question papers and mark schemes &middot; every class, both sides</span></button></div>' : '') + '</div>'; wireSearch();
     view.querySelectorAll('[data-side]').forEach(function (b) {
       b.onclick = function () { S.side = b.getAttribute('data-side'); showClasses(); };
     });
+    if (papers) $('papersBtn').onclick = function () { showPapers(); };
+  }
+
+  /* ---------------- Saturday School exam papers and mark schemes (list in papers.js) ---------------- */
+  function showPapers(side) {
+    var P = window.PAPERS; if (!P) return showHome();
+    var sides = Object.keys(P.sides);
+    S.pside = side || (sides.indexOf(S.pside) >= 0 ? S.pside : sides[0]);
+    setHeader(MODE.papers ? '' : '<b>' + esc(MODE.show || 'Saturday School') + '</b>', MODE.papers ? null : function () { S.school = MODE.school; showSides(); });
+    var html = '<h1 class="page">Exam papers</h1><div class="meta">Question papers and mark schemes &middot; ' + esc(P.round) + '</div>' +
+      '<div class="tabs">' + sides.map(function (sd) {
+        return '<button data-pside="' + esc(sd) + '" class="' + (sd === S.pside ? 'on' : '') + '">' + esc(sd) + '</button>'; }).join('') + '</div>' +
+      '<div class="tiles two">';
+    (P.order[S.pside] || []).forEach(function (c) {
+      var subs = Object.keys(P.sides[S.pside][c]);
+      html += '<button class="tile" data-pcls="' + esc(c) + '"><span class="nm">' + esc(clsName(c, 'Saturday School', S.pside)) + '</span>' +
+        '<span class="st">' + esc(subs.join(' · ')) + '</span></button>';
+    });
+    view.innerHTML = html + '</div>';
+    view.querySelectorAll('[data-pside]').forEach(function (b) { b.onclick = function () { showPapers(b.getAttribute('data-pside')); }; });
+    view.querySelectorAll('[data-pcls]').forEach(function (b) { b.onclick = function () { showPaperClass(b.getAttribute('data-pcls')); }; });
+  }
+  function showPaperClass(cls) {
+    var P = window.PAPERS, d = P.sides[S.pside][cls];
+    setHeader('<b>Exam papers</b> &middot; ' + esc(S.pside), function () { showPapers(); });
+    var row = function (f, label) {
+      return f ? '<a class="row" href="' + esc(f.f) + '" target="_blank" rel="noopener"><span class="nm">' + label + '</span>' +
+        '<span class="st">' + f.p + (f.p === 1 ? ' page' : ' pages') + '</span></a>' : '';
+    };
+    var html = '<h1 class="page">' + esc(clsName(cls, 'Saturday School', S.pside)) + '</h1><div class="meta">' + esc(S.pside) + ' &middot; ' + esc(P.round) + '</div>';
+    Object.keys(d).forEach(function (subj) {
+      html += '<h2 class="sec">' + esc(subj) + '</h2><div class="rows">' + row(d[subj].paper, 'Question paper') + row(d[subj].scheme, 'Mark scheme') + '</div>';
+    });
+    view.innerHTML = html + '<p class="hint">Each one opens as a PDF. To print on the iPad, tap Share, then Print.</p>';
   }
 
   function showClasses() {
@@ -1625,10 +1689,10 @@
     var html = tabs();
     if (!h.schools.length) html += '<p class="empty">No pupils loaded yet.</p>';
     h.schools.filter(function (s) { return !MODE.school || s.name === MODE.school; }).forEach(function (s) {
-      html += '<h2 class="sec">' + esc(MODE.school ? 'Classes' : showName(s.name)) + '</h2><table class="prog"><tr><th>Side</th><th>Class</th><th>Done</th><th>In progress</th><th>Not started</th></tr>';
+      html += '<h2 class="sec">' + esc(MODE.school ? 'Classes' : showName(s.name)) + '</h2>' + (MODE.school ? '<p class="hint" style="margin:0 0 8px">Tap a class to see its results' + (/qur'?an school/i.test(s.name) && !IN_GOOGLE ? ' and print names on certificates' : '') + '.</p>' : '') + '<table class="prog"><tr><th>Side</th><th>Class</th><th>Done</th><th>In progress</th><th>Not started</th></tr>';
       s.sides.forEach(function (sd) {
         sd.classes.forEach(function (c) {
-          html += '<tr><td>' + esc(sd.name) + '</td><td>' + esc(clsName(c.name, s.name, sd.name)) + '</td><td class="n"><b>' + c.done + '</b> of ' + c.total +
+          html += '<tr><td>' + esc(sd.name) + '</td><td><button class="clink" data-res="' + esc(JSON.stringify([s.name, sd.name, c.name])) + '">' + esc(clsName(c.name, s.name, sd.name)) + ' &rsaquo;</button></td><td class="n"><b>' + c.done + '</b> of ' + c.total +
             '</td><td class="n">' + c.started + '</td><td class="n">' + (c.total - c.done - c.started) + '</td></tr>';
         });
       });
@@ -1637,6 +1701,9 @@
     html += '<p style="margin-top:18px"><a class="link" href="' + esc(h.sheetUrl) + '" target="_blank" rel="noopener">Open the marks spreadsheet</a></p>' +
       '<p><button class="smallbtn" id="refresh">Refresh</button> <button class="smallbtn" id="loadp">Load pupil list</button></p>';
     view.innerHTML = html; wireTabs();
+    view.querySelectorAll('[data-res]').forEach(function (b) {
+      b.onclick = function () { var a = JSON.parse(b.getAttribute('data-res')); showResults(a[0], a[1], a[2]); };
+    });
     $('refresh').onclick = function () { loading(); var sentAt = Date.now(); call('getHomeFresh').then(function (x) { S.home = overlayHome(x, sentAt); keepHome(); showProgress(); }).catch(fail); };
     $('loadp').onclick = function () {
       modal('<h3>Load pupil list</h3><p class="hint">Paste rows from a spreadsheet or CSV with a header row: School, Side, Class, Pupil, Year group, Qur\'an class. ' +
@@ -1652,6 +1719,133 @@
         }).catch(function (e) { closeModal(); toast('Failed: ' + (e && e.message || e), 5000); });
       };
     };
+  }
+
+  /* ---------------- office: one class's results, and certificates ---------------- */
+  // The Qur'an School's grade words (Faizal, staff group 15 Sep 2025).
+  function qsGrade(pct) {
+    if (pct === '' || pct == null) return '';
+    return pct >= 90 ? 'Exceptional' : pct >= 80 ? 'Very Good' : pct >= 65 ? 'Good' : pct >= 50 ? 'Fairly Good' : 'Work Harder';
+  }
+  function resultRows(school, side, cls) {
+    var rows = (S.home.pupils || []).filter(function (p) { return p.school === school && p.side === side && p.cls === cls; }).map(function (p) {
+      var done = p.status === 'Done' && p.max;
+      var pct = done ? Math.round(Number(p.total) / Number(p.max) * 100) : '';
+      return { pupil: p.pupil, book: p.book === 'R50' ? 'Read Book' : 'Qur’an', status: p.status, total: done ? p.total : '', max: done ? p.max : '', pct: pct, grade: qsGrade(pct) };
+    }).sort(function (a, b) { return a.pupil.localeCompare(b.pupil); });
+    var best = rows.reduce(function (m, r) { return r.pct !== '' && r.pct > m ? r.pct : m; }, -1);
+    rows.forEach(function (r) { r.top = r.pct !== '' && r.pct === best; });
+    return rows;
+  }
+  function showResults(school, side, cls) {
+    setHeader('<b>Office</b>', showProgress);
+    var rows = resultRows(school, side, cls), marked = rows.filter(function (r) { return r.pct !== ''; });
+    var canPrint = !IN_GOOGLE && /qur'?an school/i.test(school);
+    var key = [school, side, cls].join('|');
+    S.ticks = S.ticks || {};
+    if (!S.ticks[key]) { S.ticks[key] = {}; marked.forEach(function (r) { if (r.pct >= 65) S.ticks[key][r.pupil] = 1; }); }
+    var T = S.ticks[key];
+    var n = function () { return marked.filter(function (r) { return T[r.pupil]; }).length; };
+    var html = '<h1 class="page">' + esc(clsName(cls, school, side)) + '</h1><div class="meta">' + esc(side) + ' &middot; ' + esc(S.home.round) +
+      ' &middot; ' + marked.length + ' of ' + rows.length + ' marked</div>' +
+      (canPrint && marked.length ? '<p class="hint" style="margin:0 0 4px">Ticked children get a certificate. Tap a name to tick or untick.</p>' : '') +
+      '<div class="rows res">' + rows.map(function (r, i) {
+        var can = canPrint && r.pct !== '';
+        return '<button class="row rrow' + (can ? '' : ' off') + '" data-ri="' + i + '"' + (can ? '' : ' disabled') + '>' +
+          (canPrint ? '<span class="tickbox' + (T[r.pupil] ? ' on' : '') + '">' + (T[r.pupil] ? '&#10003;' : '') + '</span>' : '') +
+          '<span class="nm">' + esc(r.pupil) + (r.top ? ' <span class="top">&#9733; top</span>' : '') + '</span>' +
+          (r.pct === '' ? '<span class="st">' + (r.status === 'In progress' ? 'In progress' : 'Not marked yet') + '</span>' :
+            '<span class="st sc"><b>' + r.pct + '%</b> &middot; ' + esc(r.grade) + '<small>' + r.total + ' / ' + r.max + ' &middot; ' + esc(r.book) + '</small></span>') +
+          '</button>';
+      }).join('') + '</div>' +
+      '<p class="hint">Exceptional 90%+ &middot; Very Good 80&ndash;89% &middot; Good 65&ndash;79% &middot; Fairly Good 50&ndash;64% &middot; Work Harder below 50%</p>' +
+      (canPrint ? '<div class="printbar"><button class="pri bigbtn" id="certs"></button><span class="hint" id="szline" style="margin:0"></span><button class="smallbtn" id="nudge">Printer settings</button></div>' : '');
+    view.innerHTML = html;
+    if (!canPrint) return;
+    var paint = function () {
+      var k = n(); $('certs').disabled = !k;
+      $('certs').textContent = k ? 'Print ' + k + (k === 1 ? ' name' : ' names') + ' on certificates' : 'Tick a child to print';
+      var z = getSize(); $('szline').textContent = 'Pre-printed certificates: ' + (z.k === 'C' ? z.w + ' × ' + z.h + ' mm' : z.k) + '.';
+    };
+    view.querySelectorAll('[data-ri]').forEach(function (b) {
+      b.onclick = function () {
+        var r = rows[+b.getAttribute('data-ri')]; if (r.pct === '') return;
+        if (T[r.pupil]) delete T[r.pupil]; else T[r.pupil] = 1;
+        var t = b.querySelector('.tickbox'); t.className = 'tickbox' + (T[r.pupil] ? ' on' : ''); t.innerHTML = T[r.pupil] ? '&#10003;' : '';
+        paint();
+      };
+    });
+    paint();
+    $('certs').onclick = function () { printCerts(marked.filter(function (r) { return T[r.pupil]; })); };
+    $('nudge').onclick = function () { askNudge(); var t = setInterval(function () { if ($('modal').style.display === 'none') { clearInterval(t); paint(); } }, 400); };
+  }
+
+  /* Printer adjust: printers can shift a page by a few millimetres. The move is kept on this device. */
+  /* Pre-printed certificate size (mm, landscape). The artwork is A-series shaped, so the name scales with the page. */
+  var CERT_SIZES = { A5: [210, 148], A4: [297, 210] };
+  function getSize() { try { var v = JSON.parse(store('oe:certsize') || 'null'); if (v && v.w > 50 && v.h > 50) return v; } catch (e) {} return { k: 'A5', w: 210, h: 148 }; }
+  function getNudge() { try { var v = JSON.parse(store('oe:nudge') || '{}'); return { x: +v.x || 0, y: +v.y || 0 }; } catch (e) { return { x: 0, y: 0 }; } }
+  function askNudge() {
+    var v = getNudge();
+    var txt = function (d, a, b) { return d === 0 ? 'No change' : Math.abs(d) + ' mm ' + (d < 0 ? a : b); };
+    var draw = function () {
+      $('ny').textContent = txt(v.y, 'up', 'down'); $('nx').textContent = txt(v.x, 'left', 'right');
+    };
+    var sz = getSize();
+    modal('<h3>Printer settings</h3><p class="hint" style="margin:0 0 6px">This iPad remembers these.</p>' +
+      '<div class="nudge"><span>Certificate size</span><div class="tabs" id="csz" style="margin:0"><button data-sz="A5">A5</button><button data-sz="A4">A4</button><button data-sz="C">Other</button></div></div>' +
+      '<div class="nudge" id="cszc" style="display:none"><span>Size in mm</span><input id="cw" type="number" style="width:80px"> &times; <input id="chh" type="number" style="width:80px"></div>' +
+      '<p class="hint" style="margin:2px 0 10px">A5 is 21 &times; 14.8 cm, A4 is 29.7 &times; 21 cm. Set the printer&rsquo;s paper to the same size.</p>' +
+      '<p class="hint" style="margin:0 0 4px">If the name prints a little off the line, move it:</p>' +
+      '<div class="nudge"><span>Up / down</span><button data-n="y-1">Up</button><b id="ny"></b><button data-n="y1">Down</button></div>' +
+      '<div class="nudge"><span>Left / right</span><button data-n="x-1">Left</button><b id="nx"></b><button data-n="x1">Right</button></div>' +
+      '<p class="hint">To check: print a test sheet on plain paper, hold it against a certificate up to the light, and see if the name sits on the line.</p>' +
+      '<div class="acts"><button id="ntest">Print a test sheet</button><button class="pri" id="mo">Done</button></div>');
+    draw();
+    var drawSz = function () {
+      document.querySelectorAll('#csz button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-sz') === sz.k); });
+      $('cszc').style.display = sz.k === 'C' ? 'flex' : 'none'; $('cw').value = sz.w; $('chh').value = sz.h;
+    };
+    var saveSz = function () { store('oe:certsize', JSON.stringify(sz)); };
+    document.querySelectorAll('#csz button').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-sz');
+      if (CERT_SIZES[k]) sz = { k: k, w: CERT_SIZES[k][0], h: CERT_SIZES[k][1] }; else sz = { k: 'C', w: sz.w, h: sz.h }; saveSz(); drawSz(); }; });
+    $('cw').oninput = $('chh').oninput = function () { var w = +$('cw').value, h = +$('chh').value; if (w > 50 && h > 50) { sz = { k: 'C', w: Math.max(w, h), h: Math.min(w, h) }; saveSz(); } };
+    drawSz();
+    document.querySelectorAll('[data-n]').forEach(function (b) {
+      b.onclick = function () { var a = b.getAttribute('data-n'); v[a[0]] = Math.max(-15, Math.min(15, v[a[0]] + (+a.slice(1)))); store('oe:nudge', JSON.stringify(v)); draw(); };
+    });
+    $('ntest').onclick = function () { printCerts([{ pupil: 'Test Name Here' }], true); };
+    $('mo').onclick = closeModal;
+  }
+
+  /* The certificates are pre-printed (Certificate of Achievement / Juz); only the name is printed on, on the
+     "Presented to" line. On screen the certificate shows behind the name as a preview; it is never printed.
+     Name line measured on the 3508 x 2480 artwork: y 1285 (108.8 mm down), x 1595-3013 (same on both designs). */
+  function printCerts(list, test) {
+    var bg = new URL('cert-qs.jpg', location.href).href, v = getNudge(), sz = getSize(), k = sz.w / 297;
+    var page = function (r) {
+      var n = r.pupil.length, fs = Math.round((n > 26 ? 24 : n > 20 ? 28 : 32) * k * 10) / 10;
+      return '<section><img src="' + bg + '" alt=""><div class="nm" style="font-size:' + fs + 'pt">' + esc(r.pupil) + '</div>' +
+        (test ? '<div class="ln"></div><div class="tx">Test sheet: hold against a certificate. The name and this line should sit on the certificate&rsquo;s line.</div>' : '') + '</section>';
+    };
+    var w = window.open('', '_blank');
+    if (!w) return toast('Allow pop-ups to print the names', 4000);
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + (test ? 'Test sheet' : 'Names for certificates - ' + esc(list.length)) + '</title>' +
+      '<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600&display=swap" rel="stylesheet"><style>' +
+      '@page{size:' + sz.w + 'mm ' + sz.h + 'mm;margin:0}html,body{margin:0;padding:0;background:#888}' +
+      'section{position:relative;width:' + sz.w + 'mm;height:' + sz.h + 'mm;overflow:hidden;background:#fff;page-break-after:always;break-after:page;margin:0 auto 10mm}' +
+      'section:last-child{page-break-after:auto;break-after:auto}' +
+      'section img{position:absolute;inset:0;width:100%;height:100%;opacity:.45}' +
+      '.nm,.ln{transform:translate(' + v.x + 'mm,' + v.y + 'mm)}' +
+      '.nm{position:absolute;left:45.5%;width:40.4%;bottom:48.8%;font-family:"Open Sans",Arial,sans-serif;font-weight:600;color:#222;text-align:center;line-height:1.1;white-space:nowrap}' +
+      '.ln{position:absolute;left:45.47%;width:40.42%;top:51.81%;border-top:.3mm solid #000}' +
+      '.tx{position:absolute;left:8%;right:8%;bottom:5%;font:' + Math.max(8, Math.round(11 * k)) + 'pt Arial,sans-serif;color:#444;text-align:center}' +
+      '@media print{html,body{background:none}section{margin:0}section img{display:none}}' +
+      '<\/style><\/head><body>' + list.map(page).join('') + '<\/body><\/html>');
+    w.document.close();
+    var imgs = w.document.images, left = imgs.length, go = function () { setTimeout(function () { w.focus(); w.print(); }, 400); };
+    var tick = function () { if (--left <= 0) (w.document.fonts && w.document.fonts.ready ? w.document.fonts.ready.then(go) : go()); };
+    for (var i = 0; i < imgs.length; i++) { if (imgs[i].complete) tick(); else { imgs[i].onload = imgs[i].onerror = tick; } }
   }
 
   $('modal').onclick = function (e) { if (e.target === $('modal')) closeModal(); };
