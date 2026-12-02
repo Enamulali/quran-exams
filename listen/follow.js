@@ -40,6 +40,24 @@
     '.qw{border-radius:.18em;cursor:pointer;transition:background .2s,color .2s;padding:0 .02em}' +
     '.qw.on{background:var(--accent-soft);color:var(--accent)}' +
     '.lit{color:var(--accent)}' +
+    /* the light-blue Madinah muṣḥaf page: the printed page image, each āyah a box over it */
+    '.bp{position:relative;flex:none;border-radius:4px;overflow:hidden;box-shadow:0 0 0 .5px var(--sep),0 1px 4px rgba(0,0,0,.1);background:#fff}' +
+    '.bp img{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}' +
+    '.bx{position:absolute;border-radius:.4%;cursor:pointer;transition:background .2s}' +
+    '.bx.on,.bx.lit{background:rgba(255,204,0,.34);mix-blend-mode:multiply}' +
+    '.bx.out{background:rgba(255,255,255,.62)}' +
+    /* our own digital blue page (comparison): the same muṣḥaf letters inside a light-blue frame */
+    '.dgf{--pat:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2724%27 height=%2724%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 fill=%27%233a9bd2%27/%3E%3Cpath d=%27M12 3c2.2 3 2.2 6 0 9-2.2-3-2.2-6 0-9zM12 21c-2.2-3-2.2-6 0-9 2.2 3 2.2 6 0 9zM3 12c3-2.2 6-2.2 9 0-3 2.2-6 2.2-9 0zM21 12c-3 2.2-6 2.2-9 0 3-2.2 6-2.2 9 0z%27 fill=%27%23d6f0fb%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%271.6%27 fill=%27%230b4a74%27/%3E%3Cpath d=%27M0 0l4 4M24 0l-4 4M0 24l4-4M24 24l-4-4%27 stroke=%27%2385cbeb%27 stroke-width=%271.4%27/%3E%3C/svg%3E");background:var(--pat) 0 0/1.25em 1.25em;padding:.95em;border-radius:3px;box-shadow:0 0 0 .14em #0b4a74,inset 0 0 0 .1em #0b4a74,0 2px 8px rgba(0,0,0,.12);flex:none}' +
+    '.dgf .qp{background:#e9f5fb;color:#111;border-radius:0;box-shadow:0 0 0 .1em #0b4a74,0 0 0 .26em #e9f5fb,0 0 0 .34em #0b4a74}' +
+    '.dgf .qp .ln.h{position:relative;margin:.12em -.3em;height:1.62em;background:var(--pat) 0 0/1.1em 1.1em;box-shadow:inset 0 0 0 .07em #0b4a74;font-size:1em}' +
+    '.dgf .qp .ln.h .cart{display:flex;flex-direction:row;direction:rtl;gap:.3em;align-items:center;justify-content:center;height:1.2em;padding:0 1.4em;background:#f3fafe;border:.06em solid #0b4a74;border-radius:1em;font-size:1.22em}' +
+    '.dgf .qp .no{color:#0b4a74}' +
+    '.dgf .qw.on{background:rgba(255,204,0,.38);color:inherit}' +
+    '.dgf .lit{color:#1f6fd1}' +
+    ':root[data-theme="dark"] .dgf{filter:brightness(.88)}' +
+    '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dgf{filter:brightness(.88)}}' +
+    ':root[data-theme="dark"] .bp img{filter:brightness(.86)}' +
+    '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bp img{filter:brightness(.86)}}' +
     /* text view: the same muṣḥaf letters, large, flowing */
     '.qt{max-width:980px;margin:0 auto;padding:18px 16px 60px;color:var(--label);direction:rtl;text-align:justify;text-align-last:center;font-size:clamp(30px,7.2vw,52px);line-height:2.15}' +
     '.qt .th{font-size:1.25em;padding:.25em 0 .2em}' +
@@ -60,7 +78,8 @@
   var body = el.querySelector('#rdB');
 
   var view = 'text'; try { view = localStorage.getItem('qs:view2') === 'page' ? 'page' : 'text'; } catch (e) {}   // Text = this sūrah on its own (first); Muṣḥaf = the whole printed page
-  var num = 0, cur = '', userScroll = 0, INDEX = null, BAS = '', pages = {}, fontsAsked = {};
+  var MUS = 'blue'; try { MUS = /[?&]mus=digital/.test(location.search) ? 'digital' : (localStorage.getItem('qs:mus') || 'blue'); } catch (e) {}
+  var BINDEX = null, blue = {}, num = 0, cur = '', userScroll = 0, INDEX = null, BAS = '', pages = {}, fontsAsked = {};
   body.addEventListener('touchstart', function () { userScroll = Date.now(); }, { passive: true });
   body.addEventListener('wheel', function () { userScroll = Date.now(); }, { passive: true });
   el.querySelector('#rdX').onclick = function () { Follow.close(); };
@@ -114,28 +133,44 @@
       var x = null;
       for (var k = 0; k < d.l.length; k++) if (d.l[k][0] === ln) { x = d.l[k]; break; }
       if (!x) rows.push('<div class="ln"></div>');
-      else if (x[1] === 'h') rows.push('<div class="ln h sh">' + heading(x[2]) + '</div>');
+      else if (x[1] === 'h') rows.push(MUS === 'digital' ? '<div class="ln h"><span class="cart sh">' + heading(x[2]) + '</span></div>' : '<div class="ln h sh">' + heading(x[2]) + '</div>');
       else if (x[1] === 'b') rows.push('<div class="ln b" data-bs="' + x[2] + '">' + BAS + '</div>');
       else rows.push('<div class="ln w">' + x[2].map(function (w) { return word(w, d.p); }).join('') + '</div>');
     }
-    return '<div class="qpw"><div class="qp" data-p="' + d.p + '">' + rows.join('') + '<div class="no">' + d.p + '</div></div></div>';
+    var pg = '<div class="qp" data-p="' + d.p + '">' + rows.join('') + '<div class="no">' + d.p + '</div></div>';
+    return '<div class="qpw">' + (MUS === 'digital' ? '<div class="dgf">' + pg + '</div>' : pg) + '</div>';
+  }
+  function getBlue(pg) { return blue[pg] ? Promise.resolve(blue[pg]) : json('blue/' + ('00' + pg).slice(-3) + '.json?v=1').then(function (d) { blue[pg] = d; return d; }); }
+  function bluePage(d) {
+    var pc = function (v, of) { return (v / of * 100).toFixed(3) + '%'; };
+    var bx = d.b.map(function (x) {
+      var st = 'left:' + pc(x[2], d.w) + ';top:' + pc(x[3], d.h) + ';width:' + pc(x[4] - x[2], d.w) + ';height:' + pc(x[5] - x[3], d.h);
+      return x[1] ? '<i class="bx" data-s="' + x[0] + '" data-a="' + x[1] + '" style="' + st + '"></i>' : '<i class="bx" data-bs="' + x[0] + '" style="' + st + '"></i>';
+    }).join('');
+    return '<div class="qpw"><div class="bp" data-p="' + d.p + '" data-r="' + (d.h / d.w) + '"><img src="' + BASE + 'blue/' + ('00' + d.p).slice(-3) + '.webp?v=1" alt="Page ' + d.p + '" decoding="async">' + bx + '</div></div>';
   }
   // Fit each page to the screen: as large as possible while the whole page shows.
   function sizePages() {
     var W = body.clientWidth - 16, H = body.clientHeight - 16;
+    body.querySelectorAll('.bp').forEach(function (p) {
+      var r = +p.getAttribute('data-r'), w = Math.min(W, H / r);
+      p.style.width = w + 'px'; p.style.height = (w * r) + 'px';
+    });
     body.querySelectorAll('.qp').forEach(function (p) {
       p.style.fontSize = '20px'; p.style.width = 'auto';
       p.querySelectorAll('.ln').forEach(function (l) { l.classList.remove('j'); });
       var widest = 0, lines = p.querySelectorAll('.ln.w');
       lines.forEach(function (l) { var w = 0; l.querySelectorAll('.qw').forEach(function (s) { w += s.getBoundingClientRect().width; }); l._w = w; if (w > widest) widest = w; });
       var padX = 20 * 1.4, h20 = p.getBoundingClientRect().height;
-      var f = Math.max(12, Math.min(20 * (W - padX * 1.05) / (widest * 1.04 + padX), 20 * H / h20, 60));
+      var fr = p.parentNode.classList.contains('dgf') ? 0.87 : 1;      // leave room for the digital page's frame
+      var f = Math.max(12, Math.min(20 * (W * fr - padX * 1.05) / (widest * 1.04 + padX), 20 * H * fr / h20, 60));
       p.style.fontSize = f.toFixed(2) + 'px';
       p.style.width = ((widest * 1.04 + padX) * f / 20) + 'px';
       lines.forEach(function (l) { if (l._w > widest * 0.8) l.classList.add('j'); });   // full lines edge to edge; short last lines centred
     });
   }
   function draw() {
+    if (view === 'page' && MUS !== 'digital' && BINDEX && BINDEX[num]) return drawBlue();   // blue page where ready; otherwise the drawn page
     var n = num;
     var want = (INDEX && INDEX[n]) || [];
     if (!want.length) { body.className = 'rd-body'; body.innerHTML = '<div class="rd-none">The muṣḥaf for this sūrah is not on here yet. Listen and repeat with the children.</div>'; return; }
@@ -151,23 +186,37 @@
       body.innerHTML += '<p class="rd-tip">The Madinah muṣḥaf · Quran fonts provided by Quran Foundation</p>';
       sizePages();
       body.scrollTop = 0;
-      body.querySelectorAll('.qw').forEach(function (s) {
-        s.addEventListener('click', function () {
-          if (+s.getAttribute('data-s') === (window.Recite && Recite.surah())) { userScroll = 0; Recite.go(+s.getAttribute('data-a') - 1); }
-        });
-      });
-      tick(true); dim();
+      hook(); tick(true); dim();
     }).catch(function () { if (num === n) body.innerHTML = '<div class="rd-none">The muṣḥaf could not load. Check the signal and try again.</div>'; });
+  }
+  function drawBlue() {
+    var n = num, want = (BINDEX && BINDEX[n]) || [];
+    if (!want.length) { body.className = 'rd-body'; body.innerHTML = '<div class="rd-none">The muṣḥaf for this sūrah is not on here yet. Listen and repeat with the children.</div>'; return; }
+    body.innerHTML = '<div class="rd-none">Loading the muṣḥaf…</div>';
+    Promise.all(want.map(getBlue)).then(function (ds) {
+      if (num !== n || view !== 'page') return;
+      cur = '';
+      body.className = 'rd-body mus';
+      body.innerHTML = ds.map(bluePage).join('') + '<p class="rd-tip">Muṣḥaf al-Madīnah an-Nabawiyyah · King Fahd Complex for the Printing of the Holy Qur’an</p>';
+      sizePages(); body.scrollTop = 0; hook(); tick(true); dim();
+    }).catch(function () { if (num === n) body.innerHTML = '<div class="rd-none">The muṣḥaf could not load. Check the signal and try again.</div>'; });
+  }
+  function hook() {
+    body.querySelectorAll('.qw,.bx[data-a]').forEach(function (s) {
+      s.addEventListener('click', function () {
+        if (+s.getAttribute('data-s') === (window.Recite && Recite.surah())) { userScroll = 0; Recite.go(+s.getAttribute('data-a') - 1); }
+      });
+    });
   }
   function tick(force) {
     if (!num || !window.Recite) return;
     var i = Recite.ayah(), s = Recite.surah(), key = s + ':' + i;
     if (key === cur && force !== true) return;
     cur = key;
-    body.querySelectorAll('.qw.on').forEach(function (w) { w.classList.remove('on'); });
+    body.querySelectorAll('.qw.on,.bx.on').forEach(function (w) { w.classList.remove('on'); });
     body.querySelectorAll('.lit').forEach(function (w) { w.classList.remove('lit'); });
     var first = null;
-    if (i >= 0) body.querySelectorAll('.qw[data-s="' + s + '"][data-a="' + (i + 1) + '"]').forEach(function (w) { w.classList.add('on'); if (!first) first = w; });
+    if (i >= 0) body.querySelectorAll('[data-s="' + s + '"][data-a="' + (i + 1) + '"]').forEach(function (w) { w.classList.add('on'); if (!first) first = w; });
     else if (i === -1) { first = body.querySelector('[data-bs="' + s + '"]'); if (first) first.classList.add('lit'); }
     if (first && el.classList.contains('open') && Date.now() - userScroll > 4000) {
       var r = first.getBoundingClientRect(), b = body.getBoundingClientRect();
@@ -180,7 +229,7 @@
   function dim() {
     if (!num || !window.Recite) return;
     var r = Recite.range(), s = Recite.surah();
-    body.querySelectorAll('.qw').forEach(function (w) { var a = +w.getAttribute('data-a'); w.classList.toggle('out', +w.getAttribute('data-s') === s && (a < r[0] || a > r[1])); });
+    body.querySelectorAll('.qw,.bx[data-a]').forEach(function (w) { var a = +w.getAttribute('data-a'); w.classList.toggle('out', +w.getAttribute('data-s') === s && (a < r[0] || a > r[1])); });
   }
   window.Follow = {
     attach: function () { document.addEventListener('recite-ayah', function () { tick(); }); document.addEventListener('recite-repeat', dim); },
@@ -188,7 +237,7 @@
       num = n; fit();
       el.querySelector('#rdT').textContent = title || ('Sūrah ' + n);
       el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
-      var ready = INDEX ? Promise.resolve() : Promise.all([json('qpc/index.json?v=1'), json('qpc/basmala.json')]).then(function (r) { INDEX = r[0]; BAS = r[1].basmala; });
+      var ready = INDEX ? Promise.resolve() : Promise.all([json('qpc/index.json?v=1'), json('qpc/basmala.json'), json('blue/index.json?v=1').catch(function () { return {}; })]).then(function (r) { INDEX = r[0]; BAS = r[1].basmala; BINDEX = r[2]; });
       ready.then(draw).catch(function () { body.innerHTML = '<div class="rd-none">The muṣḥaf could not load. Check the signal and try again.</div>'; });
     },
     close: function () { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); },

@@ -119,13 +119,13 @@
 <audio id="au" preload="none"></audio>
 <script>
 // Always show the newest version (browsers keep pages for up to 10 minutes)
-var PAGE_VERSION = '2026-12-02w';
+var PAGE_VERSION = '2026-12-02x';
 fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
   var m = t.match(/PAGE_VERSION = '([^']+)'/); if (m && m[1] !== PAGE_VERSION) location.replace(location.pathname + '?v=' + m[1]);
 }).catch(function () {});
 </script>
 <script src="portal.js?v=2026-12-02d"></script>
-<script src="../listen/follow.js?v=2026-12-02w"></script>
+<script src="../listen/follow.js?v=2026-12-02x"></script>
 <script>
 var SUR = {1:['Al-Fātiḥah','الفاتحة',7],24:['An-Nūr','النور',64],28:['Al-Qaṣaṣ','القصص',88],29:['Al-ʿAnkabūt','العنكبوت',69],43:['Az-Zukhruf','الزخرف',89],44:['Ad-Dukhān','الدخان',59],
  45:['Al-Jāthiyah','الجاثية',37],49:['Al-Ḥujurāt','الحجرات',18],54:['Al-Qamar','القمر',55],55:['Ar-Raḥmān','الرحمن',78],56:['Al-Wāqiʿah','الواقعة',96],57:['Al-Ḥadīd','الحديد',29],
