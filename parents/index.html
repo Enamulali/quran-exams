@@ -93,7 +93,7 @@
       <button class="ctl rep" id="rep" aria-pressed="false" aria-label="Repeat this sūrah" title="Repeat this sūrah">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>
       </button>
-      <button class="ctl" id="back" aria-label="Back 10 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+      <button class="ctl" id="txt" aria-label="Show the text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 7.5 4 12 6c4.5-2 7.5-2 10-.5V19c-2.5-1.5-5.5-1.5-10 .5-4.5-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg></button>
       <button class="ctl big" id="play" aria-label="Play">
         <svg id="icPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
         <svg id="icPause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
@@ -107,12 +107,13 @@
 <audio id="au" preload="none"></audio>
 <script>
 // Always show the newest version (browsers keep pages for up to 10 minutes)
-var PAGE_VERSION = '2026-12-02a';
+var PAGE_VERSION = '2026-12-02b';
 fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
   var m = t.match(/PAGE_VERSION = '([^']+)'/); if (m && m[1] !== PAGE_VERSION) location.replace(location.pathname + '?v=' + m[1]);
 }).catch(function () {});
 </script>
-<script src="portal.js?v=2026-12-02a"></script>
+<script src="portal.js?v=2026-12-02b"></script>
+<script src="../listen/follow.js?v=2026-12-02c"></script>
 <script>
 var SUR = {1:['Al-Fātiḥah','الفاتحة',7],24:['An-Nūr','النور',64],28:['Al-Qaṣaṣ','القصص',88],29:['Al-ʿAnkabūt','العنكبوت',69],43:['Az-Zukhruf','الزخرف',89],44:['Ad-Dukhān','الدخان',59],
  45:['Al-Jāthiyah','الجاثية',37],49:['Al-Ḥujurāt','الحجرات',18],54:['Al-Qamar','القمر',55],55:['Ar-Raḥmān','الرحمن',78],56:['Al-Wāqiʿah','الواقعة',96],57:['Al-Ḥadīd','الحديد',29],
@@ -213,7 +214,7 @@ function home() {
       '<p class="note">From the teacher’s register this term. Sūrahs learnt in earlier years are not written there, so your child may know more than shown.</p>' +
       '<div class="actions"><button class="link" id="add">Add another child</button><button class="link" id="out">Sign out</button></div>';
     $('add').onclick = function () { signInView(true); };
-    $('out').onclick = function () { keep([]); au.pause(); $('player').classList.remove('show'); signInView(false); };
+    $('out').onclick = function () { keep([]); au.pause(); Follow.close(); $('player').classList.remove('show'); signInView(false); };
     document.querySelectorAll('.chip').forEach(function (b) {
       b.onclick = function () {
         var card = b.closest('.kid'), n = +b.getAttribute('data-n');
@@ -236,6 +237,7 @@ function load(n, go) {
   $('pName').textContent = s[0] + ' · ' + s[1]; $('pSub').textContent = 'Sūrah ' + n + ' · ' + s[2] + ' āyāt';
   $('player').classList.add('show'); mark();
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: s[0] + ' (' + s[1] + ')', artist: 'Al-Minshāwī with children', album: 'Qur’an School', artwork: [{ src: '../icon-512.png', sizes: '512x512', type: 'image/png' }] });
+  Follow.show(n, s[0] + ' · ' + s[1]);
   if (go) au.play().catch(function () {});
 }
 function nextOne() { if (qi < queue.length - 1) { qi++; load(queue[qi], true); } }
@@ -248,7 +250,8 @@ au.onerror = function () { if (au.getAttribute('src')) $('perr').style.display =
 $('seek').oninput = function () { dragging = true; if (au.duration) $('cur').textContent = fmt($('seek').value / 1000 * au.duration); };
 $('seek').onchange = function () { dragging = false; if (au.duration) au.currentTime = $('seek').value / 1000 * au.duration; };
 $('play').onclick = function () { if (au.paused) au.play().catch(function () { $('perr').style.display = 'block'; }); else au.pause(); };
-$('back').onclick = function () { au.currentTime = Math.max(0, au.currentTime - 10); };
+$('txt').onclick = function () { var n = queue[qi]; if (Follow.isOpen()) Follow.close(); else if (n) Follow.show(n, SUR[n][0] + ' · ' + SUR[n][1]); };
+Follow.attach(au);
 $('next').onclick = nextOne;
 $('rep').onclick = function () { $('rep').setAttribute('aria-pressed', $('rep').getAttribute('aria-pressed') !== 'true'); };
 if ('mediaSession' in navigator) {
