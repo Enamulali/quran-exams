@@ -103,10 +103,19 @@
   .chip.on { background: var(--accent); color: #fff; }
   .none { font-size: 14px; color: var(--label2); }
   .cnote { font-size: 14px; color: var(--label2); margin: 14px 4px 0; text-wrap: pretty; }
+  .theme { display: flex; justify-content: flex-end; margin: -12px 0 10px; }
+  .theme div { display: flex; background: var(--fill); border-radius: 9px; padding: 2px; }
+  .theme button { min-height: 32px; padding: 0 12px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--label2); }
+  .theme button[aria-pressed="true"] { background: var(--cell); color: var(--label); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 </style>
+<script>
+// Day / Night / System, remembered across the listening page and the parents' page
+(function () { try { var t = localStorage.getItem('qs:theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+</script>
 </head>
 <body>
 <main class="wrap">
+  <nav class="theme" aria-label="Appearance"><div><button data-th="system">System</button><button data-th="light">Day</button><button data-th="dark">Night</button></div></nav>
   <h1>Juz ʿAmma</h1>
   <p class="sub">Shaykh Muḥammad Ṣiddīq al-Minshāwī reads each āyah and children repeat after him. Tap a sūrah to listen. Listen along and repeat with them.</p>
   <div class="seg" role="group" aria-label="Show">
@@ -143,14 +152,14 @@
 <audio id="au" preload="none"></audio>
 <script>
 // Always show the newest version: browsers keep this page for up to 10 minutes, so ask the server directly once.
-var PAGE_VERSION = '2026-12-02c';
+var PAGE_VERSION = '2026-12-02d';
 fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
   var m = t.match(/PAGE_VERSION = '([^']+)'/);
   if (m && m[1] !== PAGE_VERSION) location.replace(location.pathname + '?v=' + m[1]);
 }).catch(function () {});
 </script>
-<script src="children.js?v=2026-12-02c"></script>
-<script src="follow.js?v=2026-12-02c"></script>
+<script src="children.js?v=2026-12-02d"></script>
+<script src="follow.js?v=2026-12-02d"></script>
 <script>
 // Juz 'Amma (78-114) and al-Fatihah: number, name, Arabic, ayahs
 var S = [[1,'Al-Fātiḥah','الفاتحة',7],[78,'An-Nabaʾ','النبأ',40],[79,'An-Nāziʿāt','النازعات',46],[80,'ʿAbasa','عبس',42],[81,'At-Takwīr','التكوير',29],
@@ -307,6 +316,21 @@ $('tWeek').onclick = function () { tab('week'); };
 $('tAll').onclick = function () { tab('all'); };
 drawWeek(); drawAll(); wire(); drawKids();
 try { var tb = localStorage.getItem('listen:tab'); if (tb === 'week' || tb === 'all') tab(tb); } catch (e) {}
+</script>
+<script>
+(function () {
+  var cur = 'system'; try { cur = localStorage.getItem('qs:theme') || 'system'; } catch (e) {}
+  function apply(t) {
+    cur = t; var r = document.documentElement;
+    if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t); else r.removeAttribute('data-theme');
+    try { localStorage.setItem('qs:theme', t); } catch (e) {}
+    document.querySelectorAll('[data-th]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-th') === t); });
+    var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', t === 'system' ? (m.media.indexOf('dark') >= 0 ? '#000000' : '#f2f2f7') : (dark ? '#000000' : '#f2f2f7')); });
+  }
+  document.querySelectorAll('[data-th]').forEach(function (b) { b.onclick = function () { apply(b.getAttribute('data-th')); }; });
+  apply(cur);
+})();
 </script>
 </body>
 </html>
