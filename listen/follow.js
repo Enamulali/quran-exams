@@ -82,7 +82,7 @@
   var body = el.querySelector('#rdB');
 
   var view = 'text'; try { view = localStorage.getItem('qs:view2') === 'page' ? 'page' : 'text'; } catch (e) {}   // Text = this sūrah on its own (first); Muṣḥaf = the whole printed page
-  var MUS = 'blue'; try { MUS = /[?&]mus=digital/.test(location.search) ? 'digital' : (localStorage.getItem('qs:mus') || 'blue'); } catch (e) {}
+  var MUS = 'digital'; try { MUS = /[?&]mus=real/.test(location.search) ? 'blue' : 'digital'; } catch (e) {}   // owner's choice: the digital page; ?mus=real shows the printed page
   var BINDEX = null, blue = {}, num = 0, cur = '', userScroll = 0, INDEX = null, BAS = '', pages = {}, fontsAsked = {};
   body.addEventListener('touchstart', function () { userScroll = Date.now(); }, { passive: true });
   body.addEventListener('wheel', function () { userScroll = Date.now(); }, { passive: true });
