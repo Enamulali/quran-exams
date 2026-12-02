@@ -1,157 +1,173 @@
-/* Read along, in two views:
-   - Muṣḥaf: the Madinah muṣḥaf pages (ʿUthmān Ṭāhā's script, served by mp3quran.net), the āyah being recited lit on the page;
-   - Word by word: the text with the āyah shaded and the word being recited lit.
-   Timings: text/NNN.json {b, bg (basmala words), a, g (words per āyah), t (āyah starts), e ([time, āyah, word]), p ([page, outline] per āyah)},
-   made from the recording itself. Used by /listen/ and /parents/; needs the page's colour tokens. */
+/* Read along, the way Quran.com draws the muṣḥaf:
+   - Muṣḥaf: the Madinah page (King Fahd Complex QPC V2 page fonts, loaded from Quran Foundation), whole page fitted to the screen;
+   - Text: the same letters from the same muṣḥaf fonts, flowing large for children.
+   The āyah being recited (the file playing, see Recite below) is lit; tap a word to go to its āyah.
+   Page data: qpc/NNN.json {p, l: [[line, 'w', [[glyph, surah, ayah, isEnd]...]] | [line, 'h', surah] | [line, 'b', surah]]},
+   qpc/index.json {surah: [pages]}, qpc/basmala.json. Used by /listen/ and /parents/. */
 (function () {
   var BASE = document.currentScript.src.replace(/follow\.js.*$/, '');
-  var PAGES = 'https://www.mp3quran.net/api/quran_pages_svg/';
-  var font = document.createElement('link');
-  font.rel = 'stylesheet'; font.href = 'https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap';
-  document.head.appendChild(font);
+  var FONTS = 'https://verses.quran.foundation/fonts/quran/';
   var css = document.createElement('style');
   css.textContent =
-    '.rd{position:fixed;left:0;right:0;top:0;bottom:var(--rd-bottom,120px);z-index:20;background:var(--cell);display:flex;flex-direction:column;' +
-    'transform:translateY(-100%);transition:transform .32s cubic-bezier(.32,.72,0,1);box-shadow:0 1px 0 var(--sep)}' +
+    '@font-face{font-family:qsn;src:url(' + FONTS + 'surah-names/v1/sura_names.woff2) format("woff2");font-display:block}' +
+    '@font-face{font-family:quh;src:url(' + FONTS + 'hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2) format("woff2");font-display:block}' +
+    '.rd{--qbg:#fffdf7;position:fixed;left:0;right:0;top:0;bottom:var(--rd-bottom,120px);z-index:20;background:var(--bg,#f2f2f7);display:flex;flex-direction:column;' +
+    'transform:translateY(-100%);transition:transform .32s cubic-bezier(.32,.72,0,1)}' +
+    ':root[data-theme="dark"] .rd{--qbg:#121212}' +
+    '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rd{--qbg:#121212}}' +
     '.rd.open{transform:none}' +
-    '.rd-head{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px 16px;border-bottom:.5px solid var(--sep)}' +
+    '.rd-head{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px 16px;background:var(--cell);border-bottom:.5px solid var(--sep)}' +
     '.rd-head .ti{flex:1;min-width:0}.rd-head b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rd-head span{font-size:12px;color:var(--label2)}' +
     '.rd-view{display:flex;background:var(--fill);border-radius:9px;padding:2px;flex:none}' +
-    '.rd-view button{min-height:32px;padding:0 10px;border-radius:7px;font-size:13px;font-weight:500;color:var(--label2)}' +
-    '.rd-view button[aria-pressed="true"]{background:var(--bg);color:var(--label);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}' +
+    '.rd-view button{min-height:32px;padding:0 12px;border-radius:7px;font-size:13px;font-weight:500;color:var(--label2)}' +
+    '.rd-view button[aria-pressed="true"]{background:var(--cell);color:var(--label);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}' +
     '.rd-x{min-width:44px;height:44px;border-radius:22px;display:grid;place-items:center;font-size:15px;font-weight:600;color:var(--accent);flex:none}' +
-    '.rd-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 14px 40px;-webkit-overflow-scrolling:touch}' +
-    /* muṣḥaf pages */
-    '.mpw{width:min(100%,540px);margin:0 auto 18px;background:var(--pg,#fbf6e9);padding:8px 10px 6px;border-radius:3px;' +
-    'box-shadow:inset 0 0 0 1.6px var(--gold),inset 0 0 0 4.5px var(--pg,#fbf6e9),inset 0 0 0 5.4px var(--gold),0 1px 4px rgba(0,0,0,.10)}' +
-    '.mp-top,.mp-foot{display:flex;justify-content:space-between;align-items:center;font-family:"Amiri Quran","Amiri",serif;color:var(--gold-ink);font-size:14px;padding:2px 10px;direction:rtl}' +
-    '.mp-foot{justify-content:center;padding:0 0 2px}' +
-    '.mp-foot span{display:inline-grid;place-items:center;min-width:38px;height:30px;padding:0 6px;border-radius:15px;border:1.2px solid var(--gold);box-shadow:inset 0 0 0 2px var(--pg,#fbf6e9),inset 0 0 0 2.6px var(--gold);font-size:14px}' +
-    '.mp-no{text-align:center;font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--label2);margin:-8px 0 14px}' +
-    '.mp{position:relative;width:100%;aspect-ratio:345/550;margin:2px 0}' +
-    '.mp svg.under{z-index:0}.mp img{z-index:1}.mp svg.over{z-index:2}' +
-    '.rd{--gold:#b38d4a;--gold-ink:#8a6a2f;--gold-soft:rgba(193,154,86,.16);--pg:#fbf6e9;--ink:#1f1a14}' +
-    '.mp img{position:absolute;inset:0;width:100%;height:100%;display:block}' +
-    '.mp .ros circle.f{fill:var(--pg)}.mp .ros .g{fill:var(--gold)}.mp .ros .r{fill:none;stroke:var(--gold)}.mp .ros text{fill:var(--ink);font-family:"Amiri Quran","Amiri",serif}' +
-    '.mp .car .b{fill:var(--gold-soft);stroke:var(--gold)}.mp .car .l{fill:none;stroke:var(--gold)}.mp .car .g{fill:var(--gold)}' +
-    '.mp svg{position:absolute;inset:0;width:100%;height:100%}' +
-    '.mp .ros{pointer-events:none}' +
-    '.mp polygon{fill:transparent;cursor:pointer;transition:fill .25s}' +
-    '.mp polygon.on{fill:rgba(31,111,209,.22)}' +
-    ':root[data-theme="dark"] .rd{--pg:#17150f;--ink:#efe6d2;--gold:#c9a464;--gold-ink:#d4b47a;--gold-soft:rgba(201,164,100,.14)}:root[data-theme="dark"] .mp img{filter:invert(1) hue-rotate(180deg) brightness(.92)}' +
-    ':root[data-theme="dark"] .mp polygon.on{fill:rgba(91,155,232,.32)}' +
-    '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rd{--pg:#17150f;--ink:#efe6d2;--gold:#c9a464;--gold-ink:#d4b47a;--gold-soft:rgba(201,164,100,.14)}:root:not([data-theme="light"]) .mp img{filter:invert(1) hue-rotate(180deg) brightness(.92)}:root:not([data-theme="light"]) .mp polygon.on{fill:rgba(91,155,232,.32)}}' +
-    /* word by word */
-    '.rd-in{max-width:720px;margin:0 auto;font-family:"Amiri Quran","Amiri","Noto Naskh Arabic",serif;font-size:clamp(26px,6.4vw,34px);line-height:2.35;color:var(--label);text-align:justify;text-align-last:center}' +
-    '.rd-bas{display:block;text-align:center;margin-bottom:6px;color:var(--label2)}' +
-    '.rd-ay{border-radius:10px;padding:2px 4px;cursor:pointer;transition:background .25s;-webkit-box-decoration-break:clone;box-decoration-break:clone}' +
-    '.rd-ay.on{background:var(--accent-soft)}' +
-    '.rd-w{border-radius:8px;transition:color .12s,background .12s}' +
-    '.rd-w.on{color:#fff;background:var(--accent);padding:0 .12em}' +
-    '.rd-n{font-family:"Amiri Quran","Amiri",serif;color:var(--label2);font-size:.8em;white-space:nowrap}' +
-    '.rd-ay.on .rd-n{color:var(--accent)}' +
-    '.rd-tip{font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--label2);text-align:center;margin:18px 0 0;text-wrap:pretty}' +
+    '.rd-body{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}' +
+    '.rd-body.mus{scroll-snap-type:y mandatory}' +
+    /* a muṣḥaf page */
+    '.qpw{height:100%;display:flex;align-items:center;justify-content:center;scroll-snap-align:start;padding:8px 0;box-sizing:border-box}' +
+    '.qp{background:var(--qbg);color:var(--label);border-radius:6px;box-shadow:0 0 0 .5px var(--sep),0 1px 3px rgba(0,0,0,.06);padding:.55em .7em .3em;box-sizing:border-box}' +
+    '.qp .ln{height:1.86em;display:flex;align-items:center;justify-content:center;direction:rtl;white-space:nowrap;gap:.18em}' +
+    '.qp .ln.j{justify-content:space-between;gap:0}' +
+    '.qp .ln.h{font-family:qsn;font-size:1.22em;height:1.52em}' +
+    '.qp .ln.b{font-family:quh;font-size:.9em;height:2.06em}' +
+    '.qp .no{text-align:center;font:.48em/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--label2)}' +
+    /* words, in both views */
+    '.qw{border-radius:.18em;cursor:pointer;transition:background .2s,color .2s;padding:0 .02em}' +
+    '.qw.on{background:var(--accent-soft);color:var(--accent)}' +
+    '.lit{color:var(--accent)}' +
+    /* text view: the same muṣḥaf letters, large, flowing */
+    '.qt{max-width:980px;margin:0 auto;padding:18px 16px 60px;color:var(--label);direction:rtl;text-align:justify;text-align-last:center;font-size:clamp(30px,7.2vw,52px);line-height:2.15}' +
+    '.qt .th{display:block;text-align:center;font-family:qsn;font-size:1.25em;line-height:1.6}' +
+    '.qt .tb{display:block;text-align:center;font-family:quh;font-size:.85em;margin-bottom:.2em}' +
+    '.rd-tip{font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--label2);text-align:center;margin:6px 16px 18px;text-wrap:pretty;direction:ltr}' +
     '.rd-none{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--label2);text-align:center;padding:40px 10px}' +
-    '@media (prefers-reduced-motion: reduce){.rd{transition:none}.rd-ay,.mp polygon{transition:none}}';
+    '@media (prefers-reduced-motion: reduce){.rd{transition:none}.qw{transition:none}}';
   document.head.appendChild(css);
 
   var el = document.createElement('div');
   el.className = 'rd'; el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = '<div class="rd-head"><div class="ti"><b id="rdT"></b><span>Tap an āyah to go to it</span></div>' +
+  el.innerHTML = '<div class="rd-head"><div class="ti"><b id="rdT"></b><span>Tap a word to go to its āyah</span></div>' +
     '<div class="rd-view" role="group" aria-label="View"><button data-v="mushaf">Muṣḥaf</button><button data-v="words">Text</button></div>' +
-    '<button class="rd-x" id="rdX" aria-label="Close the text">Close</button></div><div class="rd-body" id="rdB"></div>';
+    '<button class="rd-x" id="rdX" aria-label="Close">Close</button></div><div class="rd-body" id="rdB"></div>';
   document.body.appendChild(el);
-
-  var AN = '٠١٢٣٤٥٦٧٨٩';
-  var ar = function (n) { return String(n).replace(/\d/g, function (d) { return AN[d]; }); };
-  var PAGEDATA = null; fetch(BASE + 'text/pages.json?v=1').then(function (r) { return r.json(); }).then(function (d) { PAGEDATA = d; if (data && view === 'mushaf') draw(data); }).catch(function () {});
-  var cache = {}, data = null, cur = -2, curW = '', au = null, num = 0, userScroll = 0;
-  var view = 'mushaf'; try { view = localStorage.getItem('qs:view') || 'mushaf'; } catch (e) {}
   var body = el.querySelector('#rdB');
+
+  var view = 'mushaf'; try { view = localStorage.getItem('qs:view') || 'mushaf'; } catch (e) {}
+  var num = 0, cur = '', userScroll = 0, INDEX = null, BAS = '', pages = {}, fontsAsked = {};
   body.addEventListener('touchstart', function () { userScroll = Date.now(); }, { passive: true });
   body.addEventListener('wheel', function () { userScroll = Date.now(); }, { passive: true });
   el.querySelector('#rdX').onclick = function () { Follow.close(); };
-  function setView(v) {
-    view = v; try { localStorage.setItem('qs:view', v); } catch (e) {}
-    el.querySelectorAll('[data-v]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === v); });
-    if (data) draw(data);
-  }
-  el.querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () { setView(b.getAttribute('data-v')); }; });
-  setView(view);
+  el.querySelectorAll('[data-v]').forEach(function (b) {
+    b.onclick = function () { view = b.getAttribute('data-v'); try { localStorage.setItem('qs:view', view); } catch (e) {} mark(); if (num) draw(); };
+  });
+  function mark() { el.querySelectorAll('[data-v]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === view); }); }
+  mark();
 
-  function fit() {                     // keep the panel above the player bar
+  function json(u) { return fetch(BASE + u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  function pageFont(pg) {                     // each page has its own muṣḥaf font
+    if (!fontsAsked[pg]) {
+      fontsAsked[pg] = 1;
+      var s = document.createElement('style');
+      s.textContent = '@font-face{font-family:p' + pg + ';src:url(' + FONTS + 'hafs/v2/woff2/p' + pg + '.woff2) format("woff2");font-display:block}';
+      document.head.appendChild(s);
+    }
+    return document.fonts ? document.fonts.load('20px p' + pg) : Promise.resolve();
+  }
+  function getPage(pg) { return pages[pg] ? Promise.resolve(pages[pg]) : json('qpc/' + ('00' + pg).slice(-3) + '.json').then(function (d) { pages[pg] = d; return d; }); }
+  function fit() {
     var p = document.getElementById('player');
     if (p) document.documentElement.style.setProperty('--rd-bottom', p.offsetHeight + 'px');
   }
-  window.addEventListener('resize', fit);
+  window.addEventListener('resize', function () { fit(); if (num && view === 'mushaf') sizePages(); });
 
-  function inView(node) {
-    if (!node || !el.classList.contains('open') || Date.now() - userScroll < 4000) return;
-    var r = node.getBoundingClientRect(), b = body.getBoundingClientRect();
-    if (r.top < b.top + 30 || r.bottom > b.bottom - 30) body.scrollTo({ top: body.scrollTop + r.top - b.top - b.height / 3, behavior: 'smooth' });
+  function word(w, pg) {
+    return '<span class="qw" data-s="' + w[1] + '" data-a="' + w[2] + '" style="font-family:p' + pg + '">' + w[0] + '</span>';
   }
-  function tick() {
-    if (!data) return;
-    var i = window.Recite ? Recite.ayah() : -2;          // the āyah whose recording is playing (-1 = basmala)
-    if (i === cur) return;
-    cur = i;
-    body.querySelectorAll('.rd-ay').forEach(function (s) { s.classList.toggle('on', +s.getAttribute('data-i') === i); });
-    body.querySelectorAll('.mp polygon').forEach(function (s) { s.classList.toggle('on', +s.getAttribute('data-i') === i); });
-    inView(body.querySelector(view === 'words' ? '.rd-ay.on' : '.mp polygon.on'));
-  }
-  function jump(i) { if (!window.Recite || i < -1) return; userScroll = 0; Recite.go(i); }
-  function draw(d) {
-    data = d; cur = -2; curW = '';
-    var html = '';
-    if (view === 'mushaf' && d.p) {
-      var pages = [];
-      d.p.forEach(function (x) { if (x && pages.indexOf(x[0]) < 0) pages.push(x[0]); });
-      html = pages.map(function (pg) {
-        var P = (PAGEDATA || {})[pg] || {};
-        var polys = d.p.map(function (x, i) { return x && x[0] === pg ? '<polygon data-i="' + i + '" points="' + x[1] + '"><title>Āyah ' + (i + 1) + '</title></polygon>' : ''; }).join('');
-        // framed sūrah headings, under the page's own lettering
-        var heads = (P.h || []).map(function (h) {
-          var y = h[0];
-          return '<g class="car"><rect class="b" x="30" y="' + (y - 15) + '" width="285" height="30" rx="5" stroke-width=".9"/>' +
-            '<rect class="l" x="33.5" y="' + (y - 11.5) + '" width="278" height="23" rx="3.5" stroke-width=".4"/>' +
-            '<path class="g" d="M23 ' + y + 'l6-5 6 5-6 5z"/><path class="g" d="M310 ' + y + 'l6-5 6 5-6 5z"/></g>';
-        }).join('');
-        // ornate āyah markers over the page's plain numbers
-        var ros = (P.m || []).map(function (m) {
-          var pet = ''; for (var k = 0; k < 8; k++) pet += '<ellipse class="g" rx=".9" ry="1.7" transform="rotate(' + (k * 45) + ') translate(0 -7.3)"/>';
-          return '<g class="ros" transform="translate(' + m[0] + ' ' + m[1] + ')"><circle class="f" r="6.3"/><circle class="r" r="6.3" stroke-width=".65"/><circle class="r" r="5" stroke-width=".3"/>' + pet +
-            '<text y="2.3" text-anchor="middle" font-size="6.4">' + ar(m[3]) + '</text></g>';
-        }).join('');
-        var juz = P.j ? 'الجزء ' + ar(P.j) : '';
-        return '<div class="mpw"><div class="mp-top"><span>' + (P.n ? P.n[0] : '') + '</span><span>' + juz + '</span></div>' +
-          '<div class="mp"><svg class="under" viewBox="0 0 345 550" aria-hidden="true">' + heads + '</svg>' +
-          '<img src="' + PAGES + ('00' + pg).slice(-3) + '.svg" alt="Muṣḥaf page ' + pg + '" loading="lazy">' +
-          '<svg class="over" viewBox="0 0 345 550">' + polys + ros + '</svg></div>' +
-          '<div class="mp-foot"><span>' + ar(pg) + '</span></div></div>';
-      }).join('') + '<p class="rd-tip">The Madinah muṣḥaf. The āyah being recited is lit; Shaykh al-Minshāwī reads each part and the children repeat it.</p>';
-    } else {
-      var bas = d.b ? '<span class="rd-ay rd-bas" data-i="-1">' + (d.bg || d.b.split(' ')).map(function (w, k) { return '<span class="rd-w" data-k="' + k + '">' + w + '</span>'; }).join(' ') + '</span>' : '';
-      html = '<div class="rd-in" dir="rtl" lang="ar">' + bas +
-        d.a.map(function (x, i) {
-          var words = d.g ? d.g[i].map(function (w, k) { return '<span class="rd-w" data-k="' + k + '">' + w + '</span>'; }).join(' ') : x;
-          return '<span class="rd-ay" data-i="' + i + '">' + words + ' <span class="rd-n">﴿' + ar(i + 1) + '﴾</span></span> ';
-        }).join('') + '</div><p class="rd-tip">Shaykh al-Minshāwī reads each āyah and the children repeat it.</p>';
+  function pageHtml(d) {
+    var rows = [], last = d.p === 1 ? 8 : 15;
+    for (var ln = 1; ln <= last; ln++) {
+      var x = null;
+      for (var k = 0; k < d.l.length; k++) if (d.l[k][0] === ln) { x = d.l[k]; break; }
+      if (!x) { rows.push('<div class="ln"></div>'); continue; }
+      if (x[1] === 'h') rows.push('<div class="ln h" data-hs="' + x[2] + '">surah' + ('00' + x[2]).slice(-3) + '</div>');
+      else if (x[1] === 'b') rows.push('<div class="ln b" data-bs="' + x[2] + '">' + BAS + '</div>');
+      else rows.push('<div class="ln w">' + x[2].map(function (w) { return word(w, d.p); }).join('') + '</div>');
     }
-    body.innerHTML = html; body.scrollTop = 0;
-    body.querySelectorAll('.rd-ay, .mp polygon').forEach(function (s) { s.addEventListener('click', function () { jump(+s.getAttribute('data-i')); }); });
-    tick();
+    return '<div class="qpw"><div class="qp" data-p="' + d.p + '">' + rows.join('') + '<div class="no">' + d.p + '</div></div></div>';
+  }
+  // Fit each page to the screen: as large as possible while the whole page shows.
+  function sizePages() {
+    var W = body.clientWidth - 16, H = body.clientHeight - 16;
+    body.querySelectorAll('.qp').forEach(function (p) {
+      p.style.fontSize = '20px'; p.style.width = 'auto';
+      p.querySelectorAll('.ln').forEach(function (l) { l.classList.remove('j'); });
+      var widest = 0, lines = p.querySelectorAll('.ln.w');
+      lines.forEach(function (l) { var w = 0; l.querySelectorAll('.qw').forEach(function (s) { w += s.getBoundingClientRect().width; }); l._w = w; if (w > widest) widest = w; });
+      var padX = 20 * 1.4, h20 = p.getBoundingClientRect().height;
+      var f = Math.max(12, Math.min(20 * (W - padX * 1.05) / (widest * 1.04 + padX), 20 * H / h20, 60));
+      p.style.fontSize = f.toFixed(2) + 'px';
+      p.style.width = ((widest * 1.04 + padX) * f / 20) + 'px';
+      lines.forEach(function (l) { if (l._w > widest * 0.8) l.classList.add('j'); });   // full lines edge to edge; short last lines centred
+    });
+  }
+  function draw() {
+    var n = num;
+    var want = (INDEX && INDEX[n]) || [];
+    if (!want.length) { body.className = 'rd-body'; body.innerHTML = '<div class="rd-none">The muṣḥaf for this sūrah is not on here yet. Listen and repeat with the children.</div>'; return; }
+    body.innerHTML = '<div class="rd-none">Loading the muṣḥaf…</div>';
+    Promise.all(want.map(function (pg) { return getPage(pg); })).then(function (ds) {
+      return Promise.all(want.map(pageFont).concat([document.fonts ? document.fonts.load('20px qsn') : 0, document.fonts ? document.fonts.load('20px quh') : 0])).then(function () { return ds; });
+    }).then(function (ds) {
+      if (num !== n) return;
+      cur = '';
+      if (view === 'mushaf') {
+        body.className = 'rd-body mus';
+        body.innerHTML = ds.map(pageHtml).join('') + '<p class="rd-tip">The Madinah muṣḥaf · Quran fonts provided by Quran Foundation</p>';
+        sizePages();
+      } else {
+        body.className = 'rd-body';
+        var words = [];
+        ds.forEach(function (d) { d.l.forEach(function (x) { if (x[1] === 'w') x[2].forEach(function (w) { if (w[1] === n) words.push(word(w, d.p)); }); }); });
+        body.innerHTML = '<div class="qt"><span class="th">surah' + ('00' + n).slice(-3) + '</span>' +
+          (n !== 1 && n !== 9 ? '<span class="tb" data-bs="' + n + '">' + BAS + '</span>' : '') + words.join(' ') + '</div>' +
+          '<p class="rd-tip">Quran fonts provided by Quran Foundation</p>';
+      }
+      body.scrollTop = 0;
+      body.querySelectorAll('.qw').forEach(function (s) {
+        s.addEventListener('click', function () {
+          if (+s.getAttribute('data-s') === (window.Recite && Recite.surah())) { userScroll = 0; Recite.go(+s.getAttribute('data-a') - 1); }
+        });
+      });
+      tick(true);
+    }).catch(function () { if (num === n) body.innerHTML = '<div class="rd-none">The muṣḥaf could not load. Check the signal and try again.</div>'; });
+  }
+  function tick(force) {
+    if (!num || !window.Recite) return;
+    var i = Recite.ayah(), s = Recite.surah(), key = s + ':' + i;
+    if (key === cur && force !== true) return;
+    cur = key;
+    body.querySelectorAll('.qw.on').forEach(function (w) { w.classList.remove('on'); });
+    body.querySelectorAll('.lit').forEach(function (w) { w.classList.remove('lit'); });
+    var first = null;
+    if (i >= 0) body.querySelectorAll('.qw[data-s="' + s + '"][data-a="' + (i + 1) + '"]').forEach(function (w) { w.classList.add('on'); if (!first) first = w; });
+    else if (i === -1) { first = body.querySelector('[data-bs="' + s + '"]'); if (first) first.classList.add('lit'); }
+    if (first && el.classList.contains('open') && Date.now() - userScroll > 4000) {
+      var r = first.getBoundingClientRect(), b = body.getBoundingClientRect();
+      if (r.top < b.top + 20 || r.bottom > b.bottom - 20) {
+        if (view === 'mushaf') { var pw = first.closest('.qpw'); if (pw) body.scrollTo({ top: pw.offsetTop - body.offsetTop, behavior: 'smooth' }); }
+        else body.scrollTo({ top: body.scrollTop + r.top - b.top - b.height / 3, behavior: 'smooth' });
+      }
+    }
   }
   window.Follow = {
-    attach: function (audio) { au = audio; document.addEventListener('recite-ayah', tick); },
-    show: function (n, title) {        // load (once) and open the text for sūrah n
+    attach: function () { document.addEventListener('recite-ayah', function () { tick(); }); },
+    show: function (n, title) {
       num = n; fit();
       el.querySelector('#rdT').textContent = title || ('Sūrah ' + n);
       el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
-      if (cache[n]) return draw(cache[n]);
-      data = null; body.innerHTML = '<div class="rd-none">Loading…</div>';
-      fetch(BASE + 'text/' + ('00' + n).slice(-3) + '.json?v=3').then(function (r) { if (!r.ok) throw 0; return r.json(); })
-        .then(function (d) { cache[n] = d; if (num === n) draw(d); })
-        .catch(function () { if (num === n) body.innerHTML = '<div class="rd-none">The text for this sūrah is not on here yet. Listen and repeat with the children.</div>'; });
+      var ready = INDEX ? Promise.resolve() : Promise.all([json('qpc/index.json?v=1'), json('qpc/basmala.json')]).then(function (r) { INDEX = r[0]; BAS = r[1].basmala; });
+      ready.then(draw).catch(function () { body.innerHTML = '<div class="rd-none">The muṣḥaf could not load. Check the signal and try again.</div>'; });
     },
     close: function () { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); },
     isOpen: function () { return el.classList.contains('open'); }
