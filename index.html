@@ -16,12 +16,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Qur’an exams">
 <meta property="og:description" content="Oral Qur’an and Read Book exams for the Saturday School and Qur’an School.">
-<meta property="og:image" content="https://exams.salaficentre.org/share.png?v=48">
+<meta property="og:image" content="https://exams.salaficentre.org/share.png?v=49">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Qur’an exams">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://exams.salaficentre.org/share.png?v=48">
+<meta name="twitter:image" content="https://exams.salaficentre.org/share.png?v=49">
 
 <meta charset="utf-8"><script>try{window.__homeP=fetch('https://script.google.com/macros/s/AKfycbyHRLRhGernnzupfMUu-4qzHyN7xmK2AjhOdabiODL2-_MrOLl5o2yvF6Q5F14hcUHZ/exec',{method:'POST',body:JSON.stringify({action:'rpc',fn:'getHome',args:[]})}).then(function(r){return r.json()}).then(function(o){if(o&&o.rpcError)throw new Error(o.rpcError);return o})}catch(e){}</script><script>window.HOME_SNAPSHOT={"round": "Term 1 Dec 2026", "schools": [{"name": "Quran School", "sides": [{"name": "Brothers' side", "classes": [{"name": "Abu Yahya", "total": 11, "done": 0, "started": 0}, {"name": "Hussein", "total": 13, "done": 0, "started": 0}, {"name": "Kamaal", "total": 11, "done": 9, "started": 1}, {"name": "Khalid", "total": 12, "done": 0, "started": 0}, {"name": "Shakiel", "total": 10, "done": 0, "started": 0}, {"name": "Sofian", "total": 15, "done": 0, "started": 0}]}, {"name": "Sisters' side", "classes": [{"name": "Feiruz", "total": 12, "done": 0, "started": 0}, {"name": "Hayaat", "total": 15, "done": 0, "started": 0}, {"name": "Layla", "total": 11, "done": 0, "started": 0}, {"name": "Marwa", "total": 15, "done": 0, "started": 0}, {"name": "Nejat", "total": 11, "done": 0, "started": 0}, {"name": "Shakeela", "total": 13, "done": 0, "started": 0}, {"name": "Suaad", "total": 11, "done": 0, "started": 0}, {"name": "Umm Farooq", "total": 12, "done": 0, "started": 0}, {"name": "Umm Junaid", "total": 13, "done": 0, "started": 0}, {"name": "Umm Rewaa", "total": 6, "done": 0, "started": 0}]}]}, {"name": "Saturday School", "sides": [{"name": "Brothers' side", "classes": [{"name": "1A Year 3", "total": 12, "done": 0, "started": 3}, {"name": "1B Year 4", "total": 11, "done": 0, "started": 1}, {"name": "2A Year 5", "total": 15, "done": 1, "started": 0}, {"name": "2B Year 6", "total": 14, "done": 0, "started": 0}, {"name": "3A Years 7-8", "total": 21, "done": 0, "started": 0}, {"name": "3B Years 9+", "total": 7, "done": 0, "started": 0}]}, {"name": "Sisters' side", "classes": [{"name": "1A Year 3", "total": 20, "done": 0, "started": 2}, {"name": "1B Year 4", "total": 13, "done": 0, "started": 3}, {"name": "2A Year 5", "total": 14, "done": 2, "started": 4}, {"name": "2B Year 6", "total": 15, "done": 2, "started": 0}, {"name": "3A Years 7-8", "total": 22, "done": 1, "started": 2}, {"name": "3B Years 9-11", "total": 17, "done": 1, "started": 1}]}]}], "comingSoon": [], "pupils": [], "teachers": {}};</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -153,6 +153,9 @@
   .tick { font-size: 15px; font-weight: 600; }
   .letters .tick { position: absolute; top: 6px; left: 9px; font-family: -apple-system, system-ui, sans-serif; }
   .smallbtn { color: var(--tint); font-size: 15px; padding: 8px 2px; }
+  .editt { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 20px; color: var(--tint); vertical-align: middle; margin-left: 4px; }
+  .editt:active { background: var(--tint-soft); }
+  @media (hover: hover) { .editt:hover { background: var(--tint-soft); } }
   .block { margin-bottom: 26px; }
 
   /* bottom bar: translucent material, always within reach */
@@ -956,7 +959,7 @@
 
   function renderClass() {
     var done = S.list.filter(function (p) { return p.status === 'Done'; }).length;
-    var html = '<h1 class="page">' + esc(clsName(S.cls)) + '</h1><div class="meta">' + S.list.length + ' pupils &middot; ' + done + ' done</div>' +
+    var html = '<h1 class="page">' + esc(clsName(S.cls)) + ' <button class="editt" id="editt" aria-label="Change the teacher&rsquo;s name" title="Change the teacher&rsquo;s name"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></h1><div class="meta">' + S.list.length + ' pupils &middot; ' + done + ' done</div>' +
       searchBox() + '<div id="below"><div class="tiles small">';
     S.list.forEach(function (p, i) {
       html += '<button class="tile" data-i="' + i + '"><span class="nm">' + esc(p.pupil) + '</span>' +
@@ -966,6 +969,7 @@
     });
     html += '</div><button class="addp" id="addp">+ Add a pupil who is not on this list</button></div>';
     view.innerHTML = html; wireSearch();
+    $('editt').onclick = function () { askTeacher(S.school, S.side, S.cls, renderClass); };
     view.querySelectorAll('[data-i]').forEach(function (b) {
       b.onclick = function () { var p = S.list[+b.getAttribute('data-i')]; openPupil(p.pupil, p.year, p.book); };
     });
@@ -1797,10 +1801,10 @@
     setHeader(one && MODE.school ? '' : '<b>' + esc(one ? 'Office progress' : showName(name)) + '</b>', one && MODE.school ? null : function () { one ? showProgress() : showProgSchool(name); });
     var html = '<h1 class="page">' + esc(side) + '</h1><div class="meta">' + esc(showName(name)) + ' &middot; ' + esc(S.home.round) + '</div>' +
       '<p class="hint" style="margin:0 0 8px">Tap a class to see its results' + (/qur'?an school/i.test(name) && !IN_GOOGLE ? ' and print names on certificates' : '') + '.</p>' +
-      '<table class="prog"><tr><th>Class</th><th>Done</th><th>In progress</th><th>Not started</th><th>Teacher</th></tr>';
+      '<table class="prog"><tr><th>Class</th><th>Done</th><th>In progress</th><th>Not started</th></tr>';
     sd.classes.forEach(function (c) {
-      html += '<tr><td><button class="clink" data-res="' + esc(c.name) + '">' + esc(clsName(c.name, name, side)) + ' &rsaquo;</button></td><td class="n"><b>' + c.done + '</b> of ' + c.total +
-        '</td><td class="n">' + c.started + '</td><td class="n">' + (c.total - c.done - c.started) + '</td><td class="n"><button class="smallbtn" data-tch="' + esc(c.name) + '">Change</button></td></tr>';
+      html += '<tr><td><button class="clink" data-res="' + esc(c.name) + '">' + esc(clsName(c.name, name, side)) + ' &rsaquo;</button><button class="editt" data-tch="' + esc(c.name) + '" aria-label="Change the teacher&rsquo;s name" title="Change the teacher&rsquo;s name"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></td><td class="n"><b>' + c.done + '</b> of ' + c.total +
+        '</td><td class="n">' + c.started + '</td><td class="n">' + (c.total - c.done - c.started) + '</td></tr>';
     });
     view.innerHTML = html + '</table>';
     view.querySelectorAll('[data-res]').forEach(function (b) {
@@ -1813,7 +1817,7 @@
   }
 
   /* Change the teacher shown for a class. The class keeps its children and marks; only the name shown changes. */
-  function askTeacher(school, side, cls) {
+  function askTeacher(school, side, cls, after) {
     var usual = clsName(cls, school, side, true), now = clsName(cls, school, side);
     modal('<h3>Teacher for this class</h3><p class="hint" style="margin:0 0 10px">On the pupil list this class is <b>' + esc(usual) + '</b>. Type the name of the teacher who takes it. The children and their marks stay with the class.</p>' +
       '<input id="tchName" value="' + esc(now) + '" autocomplete="off" style="width:100%;font-size:18px;padding:10px 12px;border-radius:10px;border:1px solid #d1d1d6">' +
@@ -1826,7 +1830,7 @@
       $('mo').disabled = true; $('mo').textContent = 'Saving…';
       call('setTeacher', school, side, cls, v, 'Office').then(function (res) {
         S.home.teachers = (res && res.teachers) || {}; keepHome(); closeModal();
-        toast(v ? 'Saved: ' + v : 'Back to ' + usual); showProgSide(school, side);
+        toast(v ? 'Saved: ' + v : 'Back to ' + usual); if (after) after(); else showProgSide(school, side);
       }).catch(function (e) { $('mo').disabled = false; $('mo').textContent = 'Save'; toast('Could not save: ' + (e && e.message || e), 5000); });
     };
   }
