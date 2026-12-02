@@ -143,7 +143,15 @@
   </div>
 </div>
 <audio id="au" preload="none"></audio>
-<script src="children.js"></script>
+<script>
+// Always show the newest version: browsers keep this page for up to 10 minutes, so ask the server directly once.
+var PAGE_VERSION = '2026-12-02b';
+fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+  var m = t.match(/PAGE_VERSION = '([^']+)'/);
+  if (m && m[1] !== PAGE_VERSION) location.replace(location.pathname + '?v=' + m[1]);
+}).catch(function () {});
+</script>
+<script src="children.js?v=2026-12-02b"></script>
 <script>
 // Juz 'Amma (78-114) and al-Fatihah: number, name, Arabic, ayahs
 var S = [[1,'Al-Fātiḥah','الفاتحة',7],[78,'An-Nabaʾ','النبأ',40],[79,'An-Nāziʿāt','النازعات',46],[80,'ʿAbasa','عبس',42],[81,'At-Takwīr','التكوير',29],
