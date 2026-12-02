@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Qur’an School Parents</title>
+<meta name="description" content="For parents of the Qur’an School: your child’s sūrahs, with Shaykh al-Minshāwī and children reciting to listen to at home.">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<style>
+  :root {
+    --bg: #f2f2f7; --cell: #ffffff; --label: #1d1d1f; --label2: rgba(60,60,67,.72); --label3: rgba(60,60,67,.35);
+    --sep: rgba(60,60,67,.18); --fill: rgba(118,118,128,.12); --accent: #1f6fd1; --accent-soft: rgba(31,111,209,.10);
+    --bar: rgba(249,249,251,.86); --shadow: 0 1px 0 rgba(0,0,0,.04); --danger: #d70015;
+    --sf: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #000000; --cell: #1c1c1e; --label: #f5f5f7; --label2: rgba(235,235,245,.62); --label3: rgba(235,235,245,.3);
+    --sep: rgba(84,84,88,.55); --fill: rgba(118,118,128,.24); --accent: #5b9be8; --accent-soft: rgba(91,155,232,.16);
+    --bar: rgba(28,28,30,.86); --shadow: none; --danger: #ff6961; color-scheme: dark;
+  } }
+  :root[data-theme="dark"] {
+    --bg: #000000; --cell: #1c1c1e; --label: #f5f5f7; --label2: rgba(235,235,245,.62); --label3: rgba(235,235,245,.3);
+    --sep: rgba(84,84,88,.55); --fill: rgba(118,118,128,.24); --accent: #5b9be8; --accent-soft: rgba(91,155,232,.16);
+    --bar: rgba(28,28,30,.86); --shadow: none; --danger: #ff6961; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--label); font: 17px/1.35 var(--sf); }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 32px) 16px 150px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img { width: 48px; height: 48px; border-radius: 11px; }
+  .brand b { display: block; font-size: 15px; color: var(--label2); font-weight: 600; }
+  h1 { font-size: 30px; line-height: 1.12; letter-spacing: -.02em; margin: 18px 0 0; }
+  .sub { color: var(--label2); font-size: 15px; margin: 6px 0 0; text-wrap: pretty; }
+  .card { background: var(--cell); border-radius: 14px; padding: 18px 16px; margin-top: 18px; box-shadow: var(--shadow); }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--label2); margin: 0 0 6px 2px; }
+  .field + .field { margin-top: 14px; }
+  input { width: 100%; font: 17px/1.2 var(--sf); padding: 13px 14px; border-radius: 10px; border: 1px solid var(--sep); background: var(--bg); color: var(--label); }
+  .hint { font-size: 13px; color: var(--label2); margin: 6px 2px 0; }
+  .btn { display: block; width: 100%; min-height: 50px; margin-top: 18px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 600; font-size: 17px; }
+  .btn:active { transform: scale(.98); }
+  .btn[disabled] { opacity: .6; }
+  .link { color: var(--accent); font-size: 15px; font-weight: 500; min-height: 44px; }
+  .bad { color: var(--danger); font-size: 14px; margin-top: 10px; display: none; text-wrap: pretty; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .kid h2 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
+  .kid .cls { font-size: 14px; color: var(--label2); margin-top: 2px; }
+  .lbl { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--label2); margin: 16px 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--fill); border-radius: 18px; padding: 8px 13px; font-size: 15px; min-height: 36px; }
+  .chip.now { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .chip.on { background: var(--accent); color: #fff; }
+  .none { font-size: 15px; color: var(--label2); }
+  .note { font-size: 13px; color: var(--label2); margin: 14px 2px 0; text-wrap: pretty; }
+  .actions { display: flex; gap: 18px; justify-content: center; margin-top: 18px; }
+  .player { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bar); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+    border-top: .5px solid var(--sep); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); transform: translateY(110%); transition: transform .3s cubic-bezier(.32,.72,0,1); }
+  .player.show { transform: none; }
+  .pin { max-width: 640px; margin: 0 auto; }
+  .ptop { display: flex; align-items: center; gap: 10px; }
+  .ptitle { flex: 1; min-width: 0; }
+  .ptitle b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ptitle span { font-size: 13px; color: var(--label2); }
+  .ctl { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; flex: none; }
+  .ctl svg { width: 24px; height: 24px; }
+  .ctl.big { width: 52px; height: 52px; background: var(--accent); color: #fff; border-radius: 26px; }
+  .ctl.rep { color: var(--label3); }
+  .ctl.rep[aria-pressed="true"] { color: var(--accent); }
+  .prog { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 12px; color: var(--label2); font-variant-numeric: tabular-nums; }
+  .prog input { flex: 1; accent-color: var(--accent); height: 28px; padding: 0; border: 0; background: none; }
+  .perr { color: var(--danger); font-size: 13px; margin-top: 4px; display: none; }
+  @media (prefers-reduced-motion: reduce) { .player { transition: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand"><img src="../icon-180.png" alt=""><div><b>Qur’an School</b>Parents</div></div>
+  <div id="view"></div>
+</main>
+
+<div class="player" id="player" aria-live="polite">
+  <div class="pin">
+    <div class="ptop">
+      <div class="ptitle"><b id="pName">Sūrah</b><span id="pSub"></span></div>
+      <button class="ctl rep" id="rep" aria-pressed="false" aria-label="Repeat this sūrah" title="Repeat this sūrah">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>
+      </button>
+      <button class="ctl" id="back" aria-label="Back 10 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+      <button class="ctl big" id="play" aria-label="Play">
+        <svg id="icPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        <svg id="icPause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      </button>
+      <button class="ctl" id="next" aria-label="Next sūrah"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 6.6v10.8a.8.8 0 0 0 1.2.7l7.3-5.4v4.7a.8.8 0 0 0 1.2.7l7.6-5.5a.8.8 0 0 0 0-1.2l-7.6-5.5a.8.8 0 0 0-1.2.7v4.7L5.7 5.9a.8.8 0 0 0-1.2.7z"/></svg></button>
+    </div>
+    <div class="prog"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"><span id="dur">0:00</span></div>
+    <div class="perr" id="perr">This sūrah would not load. Check the signal and tap play again.</div>
+  </div>
+</div>
+<audio id="au" preload="none"></audio>
+<script>
+// Always show the newest version (browsers keep pages for up to 10 minutes)
+var PAGE_VERSION = '2026-12-02a';
+fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+  var m = t.match(/PAGE_VERSION = '([^']+)'/); if (m && m[1] !== PAGE_VERSION) location.replace(location.pathname + '?v=' + m[1]);
+}).catch(function () {});
+</script>
+<script src="portal.js?v=2026-12-02a"></script>
+<script>
+var SUR = {1:['Al-Fātiḥah','الفاتحة',7],24:['An-Nūr','النور',64],28:['Al-Qaṣaṣ','القصص',88],29:['Al-ʿAnkabūt','العنكبوت',69],43:['Az-Zukhruf','الزخرف',89],44:['Ad-Dukhān','الدخان',59],
+ 45:['Al-Jāthiyah','الجاثية',37],49:['Al-Ḥujurāt','الحجرات',18],54:['Al-Qamar','القمر',55],55:['Ar-Raḥmān','الرحمن',78],56:['Al-Wāqiʿah','الواقعة',96],57:['Al-Ḥadīd','الحديد',29],
+ 58:['Al-Mujādilah','المجادلة',22],59:['Al-Ḥashr','الحشر',24],63:['Al-Munāfiqūn','المنافقون',11],64:['At-Taghābun','التغابن',18],65:['Aṭ-Ṭalāq','الطلاق',12],66:['At-Taḥrīm','التحريم',12],
+ 67:['Al-Mulk','الملك',30],68:['Al-Qalam','القلم',52],69:['Al-Ḥāqqah','الحاقة',52],70:['Al-Maʿārij','المعارج',44],71:['Nūḥ','نوح',28],72:['Al-Jinn','الجن',28],73:['Al-Muzzammil','المزمل',20],
+ 74:['Al-Muddaththir','المدثر',56],75:['Al-Qiyāmah','القيامة',40],76:['Al-Insān','الإنسان',31],77:['Al-Mursalāt','المرسلات',50],78:['An-Nabaʾ','النبأ',40],79:['An-Nāziʿāt','النازعات',46],
+ 80:['ʿAbasa','عبس',42],81:['At-Takwīr','التكوير',29],82:['Al-Infiṭār','الانفطار',19],83:['Al-Muṭaffifīn','المطففين',36],84:['Al-Inshiqāq','الانشقاق',25],85:['Al-Burūj','البروج',22],
+ 86:['Aṭ-Ṭāriq','الطارق',17],87:['Al-Aʿlā','الأعلى',19],88:['Al-Ghāshiyah','الغاشية',26],89:['Al-Fajr','الفجر',30],90:['Al-Balad','البلد',20],91:['Ash-Shams','الشمس',15],92:['Al-Layl','الليل',21],
+ 93:['Aḍ-Ḍuḥā','الضحى',11],94:['Ash-Sharḥ','الشرح',8],95:['At-Tīn','التين',8],96:['Al-ʿAlaq','العلق',19],97:['Al-Qadr','القدر',5],98:['Al-Bayyinah','البينة',8],99:['Az-Zalzalah','الزلزلة',8],
+ 100:['Al-ʿĀdiyāt','العاديات',11],101:['Al-Qāriʿah','القارعة',11],102:['At-Takāthur','التكاثر',8],103:['Al-ʿAṣr','العصر',3],104:['Al-Humazah','الهمزة',9],105:['Al-Fīl','الفيل',5],
+ 106:['Quraysh','قريش',4],107:['Al-Māʿūn','الماعون',7],108:['Al-Kawthar','الكوثر',3],109:['Al-Kāfirūn','الكافرون',6],110:['An-Naṣr','النصر',3],111:['Al-Masad','المسد',5],
+ 112:['Al-Ikhlāṣ','الإخلاص',4],113:['Al-Falaq','الفلق',5],114:['An-Nās','الناس',6]};
+var SRC = 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/';   // al-Minshāwī, al-Muṣḥaf al-Muʿallim (children repeat)
+var KEEP = 'parents:keys';
+var $ = function (id) { return document.getElementById(id); };
+var au = $('au'), queue = [], qi = -1, curCard = null, kids = [];
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+/* ---------- sign in: child's first name + date of birth as ddmmyyyy ---------- */
+function norm(n) { return n.toLowerCase().replace(/[^a-z]/g, '').replace(/^(mohammed|mohamed|mohammad|muhammed|muhammad|mohamad|muhamad|mohammod|mohamud)/, 'muhammad'); }
+function b64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+function toB64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
+function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+function deriveRaw(name, dob) {
+  var enc = new TextEncoder();
+  return crypto.subtle.importKey('raw', enc.encode(norm(name) + '|' + dob), 'PBKDF2', false, ['deriveBits']).then(function (base) {
+    return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(window.PORTAL_SALT), iterations: window.PORTAL_ITER, hash: 'SHA-256' }, base, 256);
+  });
+}
+function openWith(raw) {           // raw key bytes -> every child record it opens (twins share a name and date)
+  return crypto.subtle.digest('SHA-256', raw).then(function (h) {
+    var tag = hex(h).slice(0, 16), hits = (window.PORTAL || []).filter(function (r) { return r.h === tag; });
+    if (!hits.length) return [];
+    return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']).then(function (k) {
+      return Promise.all(hits.map(function (r) {
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(r.iv) }, k, b64(r.c)).then(function (b) { return JSON.parse(new TextDecoder().decode(b)); }).catch(function () { return null; });
+      }));
+    }).then(function (list) { return list.filter(Boolean); });
+  });
+}
+function kept() { try { return JSON.parse(localStorage.getItem(KEEP) || '[]'); } catch (e) { return []; } }
+function keep(list) { try { localStorage.setItem(KEEP, JSON.stringify(list)); } catch (e) {} }
+
+function signInView(adding) {
+  $('view').innerHTML = '<h1>' + (adding ? 'Add another child' : 'Your child’s sūrahs') + '</h1>' +
+    '<p class="sub">See the sūrahs your child is learning and has memorised, and listen to Shaykh al-Minshāwī recite them with children repeating after him.</p>' +
+    '<form class="card" id="f" autocomplete="off">' +
+    '<div class="field"><label for="nm">Child’s first name</label><input id="nm" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="e.g. Yusuf" enterkeyhint="next"></div>' +
+    '<div class="field"><label for="dob">Child’s date of birth</label><input id="dob" inputmode="numeric" maxlength="10" placeholder="ddmmyyyy, e.g. 05032016" enterkeyhint="go"><p class="hint">Day, month and year as 8 numbers. 5 March 2016 is 05032016.</p></div>' +
+    '<button class="btn" id="go">Sign in</button>' +
+    '<div class="bad" id="bad"></div></form>' +
+    (adding ? '<div class="actions"><button class="link" id="cancel">Back to my children</button></div>' : '') +
+    '<p class="note">Only children in the brothers’ Qur’an School are on here so far. If signing in does not work, ask the office to check the date of birth they have for your child.</p>';
+  $('nm').focus();
+  if ($('cancel')) $('cancel').onclick = home;
+  $('f').onsubmit = function (e) {
+    e.preventDefault();
+    var name = $('nm').value.trim(), dob = $('dob').value.replace(/\D/g, ''), bad = $('bad');
+    bad.style.display = 'none';
+    if (!name) { bad.textContent = 'Type your child’s first name.'; bad.style.display = 'block'; return; }
+    if (dob.length !== 8) { bad.textContent = 'Type the date of birth as 8 numbers: day, month, year. For example 05032016.'; bad.style.display = 'block'; return; }
+    $('go').disabled = true; $('go').textContent = 'Checking…';
+    var raw;
+    deriveRaw(name.split(/\s+/)[0], dob).then(function (r) { raw = r; return openWith(r); }).then(function (list) {
+      if (!list.length && /\s/.test(name)) return deriveRaw(name, dob).then(function (r) { raw = r; return openWith(r); });   // "Abdul Hannan"
+      return list;
+    }).then(function (list) {
+      if (!list.length) {
+        $('go').disabled = false; $('go').textContent = 'Sign in';
+        bad.textContent = 'We could not find a child with that first name and date of birth. Check the spelling and the date, or ask the office.'; bad.style.display = 'block'; return;
+      }
+      var ks = kept(), k = toB64(raw); if (ks.indexOf(k) < 0) ks.push(k); keep(ks);
+      home();
+    }).catch(function () { $('go').disabled = false; $('go').textContent = 'Sign in'; bad.textContent = 'Something went wrong. Please try again.'; bad.style.display = 'block'; });
+  };
+}
+
+/* ---------- home: each signed-in child, with their sūrahs to play ---------- */
+function chip(n, now) { var s = SUR[n]; return s ? '<button class="chip' + (now ? ' now' : '') + '" data-n="' + n + '">' + s[0] + '</button>' : ''; }
+function home() {
+  var ks = kept();
+  if (!ks.length) return signInView(false);
+  Promise.all(ks.map(function (k) { return openWith(b64(k).buffer); })).then(function (lists) {
+    kids = []; var seen = {};
+    lists.forEach(function (l) { l.forEach(function (c) { if (!seen[c.n]) { seen[c.n] = 1; kids.push(c); } }); });
+    if (!kids.length) { keep([]); return signInView(false); }
+    $('view').innerHTML = '<h1>As-salāmu ʿalaykum</h1><p class="sub">Tap a sūrah to hear Shaykh al-Minshāwī recite it with children repeating after him. Listen together and repeat with them.</p>' +
+      kids.map(function (c, i) {
+        var mem = c.m.filter(function (n) { return c.now.indexOf(n) < 0; });
+        return '<section class="card kid" data-q="' + c.now.concat(mem).join(',') + '"><h2>' + esc(c.n) + '</h2><div class="cls">' + esc(c.t) + '’s class</div>' +
+          (c.now.length ? '<div class="lbl">Learning now</div><div class="chips">' + c.now.map(function (n) { return chip(n, true); }).join('') + '</div>' : '') +
+          '<div class="lbl">Memorised this term · ' + mem.length + '</div>' +
+          (mem.length ? '<div class="chips">' + mem.map(function (n) { return chip(n); }).join('') + '</div>' :
+            '<div class="none">' + (c.now.length ? 'Only the sūrah above so far.' : 'No sūrahs in the register yet. A good start is al-Fātiḥah and An-Nās.') + '</div>') +
+          (!c.now.length && !mem.length ? '<div class="chips" style="margin-top:10px">' + chip(1) + chip(114) + chip(113) + chip(112) + '</div>' : '') +
+          (c.note ? '<p class="note">' + esc(c.note) + '</p>' : '') + '</section>';
+      }).join('') +
+      '<p class="note">From the teacher’s register this term. Sūrahs learnt in earlier years are not written there, so your child may know more than shown.</p>' +
+      '<div class="actions"><button class="link" id="add">Add another child</button><button class="link" id="out">Sign out</button></div>';
+    $('add').onclick = function () { signInView(true); };
+    $('out').onclick = function () { keep([]); au.pause(); $('player').classList.remove('show'); signInView(false); };
+    document.querySelectorAll('.chip').forEach(function (b) {
+      b.onclick = function () {
+        var card = b.closest('.kid'), n = +b.getAttribute('data-n');
+        if (card === curCard && n === queue[qi] && !au.paused) { au.pause(); return; }
+        var q = card.getAttribute('data-q') ? card.getAttribute('data-q').split(',').map(Number) : [];
+        if (q.indexOf(n) < 0) q = [1, 114, 113, 112];
+        curCard = card; queue = q; qi = q.indexOf(n); load(n, true);
+      };
+    });
+    mark();
+  });
+}
+
+/* ---------- player ---------- */
+function fmt(t) { if (!isFinite(t)) return '0:00'; t = Math.floor(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+function mark() { var n = queue[qi]; document.querySelectorAll('.chip').forEach(function (b) { b.classList.toggle('on', b.closest('.kid') === curCard && +b.getAttribute('data-n') === n); }); }
+function load(n, go) {
+  var s = SUR[n]; $('perr').style.display = 'none';
+  au.src = SRC + ('00' + n).slice(-3) + '.mp3';
+  $('pName').textContent = s[0] + ' · ' + s[1]; $('pSub').textContent = 'Sūrah ' + n + ' · ' + s[2] + ' āyāt';
+  $('player').classList.add('show'); mark();
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: s[0] + ' (' + s[1] + ')', artist: 'Al-Minshāwī with children', album: 'Qur’an School', artwork: [{ src: '../icon-512.png', sizes: '512x512', type: 'image/png' }] });
+  if (go) au.play().catch(function () {});
+}
+function nextOne() { if (qi < queue.length - 1) { qi++; load(queue[qi], true); } }
+au.onplay = function () { $('icPlay').style.display = 'none'; $('icPause').style.display = ''; $('play').setAttribute('aria-label', 'Pause'); };
+au.onpause = function () { $('icPlay').style.display = ''; $('icPause').style.display = 'none'; $('play').setAttribute('aria-label', 'Play'); };
+var dragging = false;
+au.ontimeupdate = function () { $('cur').textContent = fmt(au.currentTime); $('dur').textContent = fmt(au.duration); if (!dragging && au.duration) $('seek').value = Math.round(au.currentTime / au.duration * 1000); };
+au.onended = function () { if ($('rep').getAttribute('aria-pressed') === 'true') { au.currentTime = 0; au.play(); } else nextOne(); };
+au.onerror = function () { if (au.getAttribute('src')) $('perr').style.display = 'block'; };
+$('seek').oninput = function () { dragging = true; if (au.duration) $('cur').textContent = fmt($('seek').value / 1000 * au.duration); };
+$('seek').onchange = function () { dragging = false; if (au.duration) au.currentTime = $('seek').value / 1000 * au.duration; };
+$('play').onclick = function () { if (au.paused) au.play().catch(function () { $('perr').style.display = 'block'; }); else au.pause(); };
+$('back').onclick = function () { au.currentTime = Math.max(0, au.currentTime - 10); };
+$('next').onclick = nextOne;
+$('rep').onclick = function () { $('rep').setAttribute('aria-pressed', $('rep').getAttribute('aria-pressed') !== 'true'); };
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.setActionHandler('nexttrack', nextOne);
+  navigator.mediaSession.setActionHandler('previoustrack', function () { if (qi > 0) { qi--; load(queue[qi], true); } });
+}
+home();
+</script>
+</body>
+</html>
