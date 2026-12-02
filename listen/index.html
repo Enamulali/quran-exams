@@ -72,8 +72,8 @@
   .ctl.big { width: 52px; height: 52px; background: var(--accent); color: #fff; border-radius: 26px; }
   .ctl.big:active { transform: scale(.96); background: var(--accent); }
   .ctl.big svg { width: 26px; height: 26px; }
-  .ctl.rep { color: var(--label3); }
-  .ctl.rep[aria-pressed="true"] { color: var(--accent); }
+  .ctl.rep { color: var(--label); }
+  .ctl.rep[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
   .prog { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 12px; color: var(--label2); font-variant-numeric: tabular-nums; }
   .prog input { flex: 1; accent-color: var(--accent); height: 28px; }
   .err { color: #d70015; font-size: 13px; margin-top: 4px; display: none; }
@@ -133,8 +133,8 @@
   <div class="pin">
     <div class="ptop">
       <div class="ptitle"><b id="pName">Sūrah</b><span id="pSub"></span></div>
-      <button class="ctl rep" id="rep" aria-pressed="false" aria-label="Repeat this sūrah" title="Repeat this sūrah">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/><text x="12" y="14.5" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">1</text></svg>
+      <button class="ctl rep" id="rep" aria-pressed="false" aria-label="Repeat" title="Repeat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>
       </button>
       <button class="ctl" id="txt" aria-label="Show the text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 7.5 4 12 6c4.5-2 7.5-2 10-.5V19c-2.5-1.5-5.5-1.5-10 .5-4.5-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg></button>
       <button class="ctl big" id="play" aria-label="Play">
@@ -152,14 +152,14 @@
 <audio id="au" preload="none"></audio>
 <script>
 // Always show the newest version: browsers keep this page for up to 10 minutes, so ask the server directly once.
-var PAGE_VERSION = '2026-12-02r';
+var PAGE_VERSION = '2026-12-02t';
 fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
   var m = t.match(/PAGE_VERSION = '([^']+)'/);
   if (m && m[1] !== PAGE_VERSION) location.replace(location.pathname + '?v=' + m[1]);
 }).catch(function () {});
 </script>
 <script src="children.js?v=2026-12-02d"></script>
-<script src="follow.js?v=2026-12-02r"></script>
+<script src="follow.js?v=2026-12-02t"></script>
 <script>
 // Juz 'Amma (78-114) and al-Fatihah: number, name, Arabic, ayahs
 var S = [[1,'Al-Fātiḥah','الفاتحة',7],[78,'An-Nabaʾ','النبأ',40],[79,'An-Nāziʿāt','النازعات',46],[80,'ʿAbasa','عبس',42],[81,'At-Takwīr','التكوير',29],
@@ -290,8 +290,9 @@ function nextOne() { if (qi < queue.length - 1) { qi++; load(queue[qi], true); }
 au.onplay = function () { $('icPlay').style.display = 'none'; $('icPause').style.display = ''; $('play').setAttribute('aria-label', 'Pause'); };
 au.onpause = function () { $('icPlay').style.display = ''; $('icPause').style.display = 'none'; $('play').setAttribute('aria-label', 'Play'); };
 // the player goes āyah by āyah: show which āyah, and how far through the sūrah
-document.addEventListener('recite-progress', function (e) { var d = e.detail; $('cur').textContent = d.i < 0 ? 'Basmala' : 'Āyah ' + (d.i + 1); $('dur').textContent = 'of ' + d.of; if (!dragging) $('seek').value = Math.round(d.f * 1000); });
-document.addEventListener('recite-end', function () { if ($('rep').getAttribute('aria-pressed') === 'true') { var n = queue[qi]; load(n, true); } else nextOne(); });
+document.addEventListener('recite-progress', function (e) { var d = e.detail; $('cur').textContent = d.txt; $('dur').textContent = d.end; if (!dragging) $('seek').value = Math.round(d.f * 1000); });
+document.addEventListener('recite-end', nextOne);   // whole sūrah finished (a chosen part or loop is handled by Recite)
+document.addEventListener('recite-repeat', function (e) { $('rep').setAttribute('aria-pressed', e.detail.on); });
 au.onerror = function () { if (au.getAttribute('src')) $('err').style.display = 'block'; };
 var dragging = false;
 $('seek').oninput = function () { dragging = true; };
@@ -300,7 +301,7 @@ $('play').onclick = function () { if (au.paused) au.play().catch(function () { $
 $('txt').onclick = function () { var n = queue[qi]; if (Follow.isOpen()) Follow.close(); else if (n) Follow.show(n, BY[n][1] + ' · ' + BY[n][2]); };
 Recite.attach(au); Follow.attach(au);
 $('next').onclick = nextOne;
-$('rep').onclick = function () { var on = $('rep').getAttribute('aria-pressed') !== 'true'; $('rep').setAttribute('aria-pressed', on); };
+$('rep').onclick = function () { RepeatPanel.open(); };
 if ('mediaSession' in navigator) {
   navigator.mediaSession.setActionHandler('nexttrack', nextOne);
   navigator.mediaSession.setActionHandler('previoustrack', function () { if (qi > 0) { qi--; load(queue[qi], true); } });

@@ -147,7 +147,7 @@
           if (+s.getAttribute('data-s') === (window.Recite && Recite.surah())) { userScroll = 0; Recite.go(+s.getAttribute('data-a') - 1); }
         });
       });
-      tick(true);
+      tick(true); dim();
     }).catch(function () { if (num === n) body.innerHTML = '<div class="rd-none">The muṣḥaf could not load. Check the signal and try again.</div>'; });
   }
   function tick(force) {
@@ -168,8 +168,14 @@
       }
     }
   }
+  // āyāt outside the chosen part (Repeat panel) are faded
+  function dim() {
+    if (!num || !window.Recite) return;
+    var r = Recite.range(), s = Recite.surah();
+    body.querySelectorAll('.qw').forEach(function (w) { var a = +w.getAttribute('data-a'); w.classList.toggle('out', +w.getAttribute('data-s') === s && (a < r[0] || a > r[1])); });
+  }
   window.Follow = {
-    attach: function () { document.addEventListener('recite-ayah', function () { tick(); }); },
+    attach: function () { document.addEventListener('recite-ayah', function () { tick(); }); document.addEventListener('recite-repeat', dim); },
     show: function (n, title) {
       num = n; fit();
       el.querySelector('#rdT').textContent = title || ('Sūrah ' + n);
@@ -182,14 +188,22 @@
   };
 
   /* Recite: the with-children recording cut into one file per āyah (everyayah.com, Minshawy_Teacher_128kbps).
-     Plays the basmala, then each āyah in turn; the next file is fetched early so the gap is tiny. */
+     Plays the basmala, then each āyah in turn; the next file is fetched early so the gap is tiny.
+     Repeat (set in the Repeat panel): which āyāt (from–to), how many times each āyah plays (1, 5, 10, 20), and loop. */
   var EA = 'https://everyayah.com/data/Minshawy_Teacher_128kbps/';
   var pre = new Audio(); pre.preload = 'auto';
-  var R = { n: 0, count: 0, i: -1, list: [], a: null };
+  var R = { n: 0, count: 0, i: -1, k: 0, list: [], a: null, from: 1, to: 0, times: 1, loop: false, done: 0 };
+  try { var t0 = +localStorage.getItem('qs:times'); if ([1, 5, 10, 20].indexOf(t0) > 0) R.times = t0; } catch (e) {}
   function file(n, ay) { return EA + ('00' + n).slice(-3) + ('00' + ay).slice(-3) + '.mp3'; }
   function fire(name, detail) { document.dispatchEvent(new CustomEvent(name, { detail: detail })); }
+  function custom() { return R.from > 1 || R.to < R.count || R.times > 1 || R.loop; }
+  function build() {
+    R.list = [];
+    if (R.from === 1 && R.n !== 1 && R.n !== 9) R.list.push([-1, file(1, 1)]);   // basmala once, before āyah 1
+    for (var k = R.from; k <= R.to; k++) R.list.push([k - 1, file(R.n, k)]);
+  }
   function setTrack(k, go) {
-    R.k = k; R.i = R.list[k][0];
+    R.k = k; R.i = R.list[k][0]; R.done = 0;
     R.a.src = R.list[k][1];
     if (R.list[k + 1]) pre.src = R.list[k + 1][1];
     fire('recite-ayah', { i: R.i, k: k, of: R.count });
@@ -198,26 +212,116 @@
   }
   function progress() {
     var a = R.a, part = a && a.duration ? Math.min(1, a.currentTime / a.duration) : 0;
-    fire('recite-progress', { f: R.list.length ? (R.k + part) / R.list.length : 0, i: R.i, of: R.count });
+    var txt = R.i < 0 ? 'Basmala' : 'Āyah ' + (R.i + 1) + (R.times > 1 ? ' · ' + (R.done + 1) + ' of ' + R.times : '');
+    var end = (R.from > 1 || R.to < R.count) ? 'Āyāt ' + R.from + '–' + R.to : 'of ' + R.count;
+    fire('recite-progress', { f: R.list.length ? (R.k + part) / R.list.length : 0, i: R.i, of: R.count, txt: txt, end: end });
   }
+  function changed() { fire('recite-repeat', { on: custom() }); progress(); }
   window.Recite = {
     attach: function (audio) {
       R.a = audio;
       audio.addEventListener('timeupdate', progress);
       audio.addEventListener('ended', function () {
-        if (R.k < R.list.length - 1) setTrack(R.k + 1, true); else fire('recite-end', { n: R.n });
+        if (R.i >= 0 && R.done + 1 < R.times) { R.done++; progress(); R.a.currentTime = 0; R.a.play().catch(function () {}); return; }
+        if (R.k < R.list.length - 1) return setTrack(R.k + 1, true);
+        if (R.loop) return setTrack(0, true);                       // loop: back to the start of the chosen āyāt
+        if (custom()) return setTrack(0, false);                    // a chosen part: stop, ready to play it again
+        fire('recite-end', { n: R.n });                             // the whole sūrah once: the page moves on
       });
     },
-    load: function (n, count, go) {      // sūrah n with `count` āyāt; basmala first except al-Fātiḥah and at-Tawbah
-      R.n = n; R.count = count; R.list = [];
-      if (n !== 1 && n !== 9) R.list.push([-1, file(1, 1)]);
-      for (var k = 1; k <= count; k++) R.list.push([k - 1, file(n, k)]);
-      setTrack(0, go);
+    load: function (n, count, go) {      // sūrah n with `count` āyāt; a new sūrah starts with all its āyāt
+      if (n !== R.n || count !== R.count) { R.from = 1; R.to = count; }
+      R.n = n; R.count = count;
+      build(); setTrack(0, go); changed();
     },
     play: function () { if (R.a) R.a.play().catch(function () {}); },
     go: function (i) { var k = R.list.findIndex(function (x) { return x[0] === i; }); if (k >= 0) setTrack(k, true); },
     seek: function (f) { if (!R.list.length) return; setTrack(Math.min(R.list.length - 1, Math.max(0, Math.floor(f * R.list.length))), !R.a.paused); },
     ayah: function () { return R.list.length ? R.i : -2; },
-    surah: function () { return R.n; }
+    surah: function () { return R.n; },
+    range: function () { return [R.from, R.to]; },
+    custom: custom,
+    // the Repeat panel's settings
+    setRange: function (from, to) {
+      from = Math.max(1, Math.min(R.count, from)); to = Math.max(from, Math.min(R.count, to));
+      if (from === R.from && to === R.to) return;
+      var playing = R.a && !R.a.paused, was = R.i;
+      R.from = from; R.to = to; build();
+      var k = R.list.findIndex(function (x) { return x[0] === was; });
+      setTrack(k >= 0 ? k : 0, playing); changed();
+    },
+    setTimes: function (t) { R.times = t; if (R.done >= t) R.done = 0; try { localStorage.setItem('qs:times', t); } catch (e) {} changed(); },
+    setLoop: function (on) { R.loop = !!on; changed(); },
+    reset: function () { R.times = 1; R.loop = false; try { localStorage.removeItem('qs:times'); } catch (e) {} if (R.from !== 1 || R.to !== R.count) Recite.setRange(1, R.count); changed(); },
+    settings: function () { return { n: R.n, count: R.count, from: R.from, to: R.to, times: R.times, loop: R.loop }; }
+  };
+
+  /* The Repeat panel: a sheet from the bottom (phone) or a small card above the player (iPad, laptop).
+     Three rows only: which āyāt, how many times each, loop. Changes apply straight away. */
+  var rs = document.createElement('style');
+  rs.textContent =
+    '.rp-scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .25s}' +
+    '.rp-scrim.open{opacity:1;pointer-events:auto}' +
+    '.rp{position:fixed;left:0;right:0;bottom:0;z-index:41;margin:0 auto;max-width:440px;background:var(--cell);color:var(--label);border-radius:14px 14px 0 0;' +
+    'padding:6px 16px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -1px 0 var(--sep),0 -8px 30px rgba(0,0,0,.12);' +
+    'transform:translateY(105%);transition:transform .32s cubic-bezier(.32,.72,0,1);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif}' +
+    '.rp.open{transform:none}' +
+    '@media (min-width:700px){.rp{bottom:calc(var(--rd-bottom,120px) + 10px);border-radius:14px;padding-bottom:14px;box-shadow:0 0 0 .5px var(--sep),0 10px 40px rgba(0,0,0,.18);transform:translateY(12px);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.23,1,.32,1),opacity .18s}' +
+    '.rp.open{transform:none;opacity:1;pointer-events:auto}}' +
+    '.rp-top{display:flex;align-items:center;height:48px}.rp-top b{flex:1;font-size:17px}' +
+    '.rp-done{min-height:44px;padding:0 4px;font-weight:600;color:var(--accent)}' +
+    '.rp-row{padding:12px 0;border-top:.5px solid var(--sep)}' +
+    '.rp-lab{font-size:15px;color:var(--label2);margin-bottom:8px}' +
+    '.rp-range{display:flex;align-items:center;gap:10px;font-size:17px}' +
+    '.rp-range select{appearance:none;-webkit-appearance:none;font-family:inherit;font-size:17px;font-weight:600;line-height:1;color:var(--label);background:var(--fill);border:0;border-radius:10px;' +
+    'min-height:44px;min-width:76px;padding:0 30px 0 14px;text-align:center;' +
+    'background-image:linear-gradient(45deg,transparent 50%,var(--label2) 50%),linear-gradient(135deg,var(--label2) 50%,transparent 50%);' +
+    'background-position:calc(100% - 17px) 20px,calc(100% - 12px) 20px;background-size:5px 5px;background-repeat:no-repeat}' +
+    '.rp-seg{display:flex;background:var(--fill);border-radius:10px;padding:2px}' +
+    '.rp-seg button{flex:1;min-height:40px;border-radius:8px;font-size:15px;font-weight:500;color:var(--label)}' +
+    '.rp-seg button[aria-pressed="true"]{background:var(--cell);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}' +
+    ':root[data-theme="dark"] .rp-seg button[aria-pressed="true"]{background:#636366}' +
+    '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rp-seg button[aria-pressed="true"]{background:#636366}}' +
+    '.rp-sw{display:flex;align-items:center;gap:12px;min-height:44px}.rp-sw div{flex:1}.rp-sw small{display:block;font-size:13px;color:var(--label2)}' +
+    '.rp-tg{position:relative;width:51px;height:31px;border-radius:16px;background:var(--fill);flex:none;transition:background .2s}' +
+    '.rp-tg::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s cubic-bezier(.23,1,.32,1)}' +
+    '.rp-tg[aria-checked="true"]{background:#34c759}.rp-tg[aria-checked="true"]::after{transform:translateX(20px)}' +
+    '.rp-off{display:block;width:100%;min-height:44px;margin-top:4px;border-top:.5px solid var(--sep);padding-top:6px;color:var(--accent);font-size:17px}' +
+    '.rp-off[disabled]{color:var(--label3);cursor:default}' +
+    '.qw.out{opacity:.28}' +
+    '@media (prefers-reduced-motion: reduce){.rp,.rp-scrim,.rp-tg,.rp-tg::after{transition:none}}';
+  document.head.appendChild(rs);
+  var scrim = document.createElement('div'); scrim.className = 'rp-scrim';
+  var sh = document.createElement('div'); sh.className = 'rp'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Repeat'); sh.setAttribute('aria-hidden', 'true');
+  sh.innerHTML = '<div class="rp-top"><b>Repeat</b><button class="rp-done" id="rpDone">Done</button></div>' +
+    '<div class="rp-row"><div class="rp-lab">Āyāt</div><div class="rp-range">From <select id="rpFrom" aria-label="From āyah"></select> to <select id="rpTo" aria-label="To āyah"></select></div></div>' +
+    '<div class="rp-row"><div class="rp-lab">Play each āyah</div><div class="rp-seg" role="group" aria-label="Play each āyah">' +
+    [1, 5, 10, 20].map(function (t) { return '<button data-t="' + t + '">' + (t === 1 ? 'Once' : t + ' times') + '</button>'; }).join('') + '</div></div>' +
+    '<div class="rp-row"><div class="rp-sw"><div>Loop<small>Start again when it finishes</small></div><button class="rp-tg" id="rpLoop" role="switch" aria-checked="false" aria-label="Loop"></button></div></div>' +
+    '<button class="rp-off" id="rpOff">Turn off repeat</button>';
+  document.body.appendChild(scrim); document.body.appendChild(sh);
+  var $r = function (id) { return sh.querySelector('#' + id); };
+  function opts(sel, lo, hi, v) {
+    var h = ''; for (var k = lo; k <= hi; k++) h += '<option' + (k === v ? ' selected' : '') + '>' + k + '</option>';
+    sel.innerHTML = h;
+  }
+  function paint() {
+    var s = Recite.settings();
+    opts($r('rpFrom'), 1, s.count, s.from); opts($r('rpTo'), 1, s.count, s.to);
+    sh.querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-t') === s.times); });
+    $r('rpLoop').setAttribute('aria-checked', s.loop);
+    $r('rpOff').disabled = !Recite.custom();
+  }
+  $r('rpFrom').onchange = function () { var f = +this.value, t = +$r('rpTo').value; Recite.setRange(f, Math.max(f, t)); };
+  $r('rpTo').onchange = function () { var t = +this.value, f = +$r('rpFrom').value; Recite.setRange(Math.min(f, t), t); };
+  sh.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { Recite.setTimes(+b.getAttribute('data-t')); }; });
+  $r('rpLoop').onclick = function () { Recite.setLoop(this.getAttribute('aria-checked') !== 'true'); };
+  $r('rpOff').onclick = function () { Recite.reset(); RepeatPanel.close(); };
+  $r('rpDone').onclick = scrim.onclick = function () { RepeatPanel.close(); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sh.classList.contains('open')) RepeatPanel.close(); });
+  document.addEventListener('recite-repeat', function () { if (sh.classList.contains('open')) paint(); });
+  window.RepeatPanel = {
+    open: function () { if (!Recite.settings().count) return; paint(); sh.classList.add('open'); scrim.classList.add('open'); sh.setAttribute('aria-hidden', 'false'); $r('rpDone').focus({ preventScroll: true }); },
+    close: function () { sh.classList.remove('open'); scrim.classList.remove('open'); sh.setAttribute('aria-hidden', 'true'); }
   };
 })();
