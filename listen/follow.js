@@ -50,18 +50,20 @@
   var el = document.createElement('div');
   el.className = 'rd'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = '<div class="rd-head"><div class="ti"><b id="rdT"></b><span>Tap a word to go to its āyah</span></div>' +
-    '<div class="rd-view" role="group" aria-label="View"><button data-v="mushaf">Muṣḥaf</button><button data-v="words">Text</button></div>' +
-    '<button class="rd-x" id="rdX" aria-label="Close">Close</button></div><div class="rd-body" id="rdB"></div>';
+    '<div class="rd-view" role="group" aria-label="View"><button data-v="text">Text</button><button data-v="page">Muṣḥaf</button></div>' +
+    '<button class="rd-x" id="rdX" aria-label="Close">Close</button></div>' +
+    '<div class="rd-rng">Āyāt <select id="rgFrom" aria-label="From āyah"></select> to <select id="rgTo" aria-label="To āyah"></select><button class="rg-all" id="rgAll">Whole sūrah</button></div>' +
+    '<div class="rd-body" id="rdB"></div>';
   document.body.appendChild(el);
   var body = el.querySelector('#rdB');
 
-  var view = 'mushaf'; try { view = localStorage.getItem('qs:view') || 'mushaf'; } catch (e) {}
+  var view = 'text'; try { view = localStorage.getItem('qs:view2') === 'page' ? 'page' : 'text'; } catch (e) {}   // Text = this sūrah on its own (first); Muṣḥaf = the whole printed page
   var num = 0, cur = '', userScroll = 0, INDEX = null, BAS = '', pages = {}, fontsAsked = {};
   body.addEventListener('touchstart', function () { userScroll = Date.now(); }, { passive: true });
   body.addEventListener('wheel', function () { userScroll = Date.now(); }, { passive: true });
   el.querySelector('#rdX').onclick = function () { Follow.close(); };
   el.querySelectorAll('[data-v]').forEach(function (b) {
-    b.onclick = function () { view = b.getAttribute('data-v'); try { localStorage.setItem('qs:view', view); } catch (e) {} mark(); if (num) draw(); };
+    b.onclick = function () { view = b.getAttribute('data-v'); try { localStorage.setItem('qs:view2', view); } catch (e) {} mark(); if (num) draw(); };
   });
   function mark() { el.querySelectorAll('[data-v]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === view); }); }
   mark();
@@ -81,7 +83,7 @@
     var p = document.getElementById('player');
     if (p) document.documentElement.style.setProperty('--rd-bottom', p.offsetHeight + 'px');
   }
-  window.addEventListener('resize', function () { fit(); if (num && view === 'mushaf') sizePages(); });
+  window.addEventListener('resize', function () { fit(); if (num) sizePages(); });
 
   function word(w, pg) {
     return '<span class="qw" data-s="' + w[1] + '" data-a="' + w[2] + '" style="font-family:p' + pg + '">' + w[0] + '</span>';
@@ -101,6 +103,19 @@
       if (ws.length) rows.push('<div class="ln w">' + ws.map(function (w) { return word(w, d.p); }).join('') + '</div>');
     });
     if (rows.length === (first ? (n !== 1 && n !== 9 ? 2 : 1) : 0)) return '';
+    return '<div class="qpw"><div class="qp" data-p="' + d.p + '">' + rows.join('') + '<div class="no">' + d.p + '</div></div></div>';
+  }
+  // The whole printed page: its 15 lines as printed, every sūrah on it (only the sūrah playing lights up)
+  function fullPage(d) {
+    var rows = [], last = d.p === 1 ? 8 : 15;
+    for (var ln = 1; ln <= last; ln++) {
+      var x = null;
+      for (var k = 0; k < d.l.length; k++) if (d.l[k][0] === ln) { x = d.l[k]; break; }
+      if (!x) rows.push('<div class="ln"></div>');
+      else if (x[1] === 'h') rows.push('<div class="ln h sh">' + heading(x[2]) + '</div>');
+      else if (x[1] === 'b') rows.push('<div class="ln b" data-bs="' + x[2] + '">' + BAS + '</div>');
+      else rows.push('<div class="ln w">' + x[2].map(function (w) { return word(w, d.p); }).join('') + '</div>');
+    }
     return '<div class="qpw"><div class="qp" data-p="' + d.p + '">' + rows.join('') + '<div class="no">' + d.p + '</div></div></div>';
   }
   // Fit each page to the screen: as large as possible while the whole page shows.
@@ -128,19 +143,11 @@
     }).then(function (ds) {
       if (num !== n) return;
       cur = '';
-      if (view === 'mushaf') {
-        body.className = 'rd-body mus';
-        var started = false;
-        body.innerHTML = ds.map(function (d) { var h = pageHtml(d, n, !started); if (h) started = true; return h; }).join('') + '<p class="rd-tip">The Madinah muṣḥaf · Quran fonts provided by Quran Foundation</p>';
-        sizePages();
-      } else {
-        body.className = 'rd-body';
-        var words = [];
-        ds.forEach(function (d) { d.l.forEach(function (x) { if (x[1] === 'w') x[2].forEach(function (w) { if (w[1] === n) words.push(word(w, d.p)); }); }); });
-        body.innerHTML = '<div class="qt"><div class="th sh">' + heading(n) + '</div>' +
-          (n !== 1 && n !== 9 ? '<span class="tb" data-bs="' + n + '">' + BAS + '</span>' : '') + words.join(' ') + '</div>' +
-          '<p class="rd-tip">Quran fonts provided by Quran Foundation</p>';
-      }
+      body.className = 'rd-body mus';
+      if (view === 'page') body.innerHTML = ds.map(fullPage).join('');
+      else { var started = false; body.innerHTML = ds.map(function (d) { var h = pageHtml(d, n, !started); if (h) started = true; return h; }).join(''); }
+      body.innerHTML += '<p class="rd-tip">The Madinah muṣḥaf · Quran fonts provided by Quran Foundation</p>';
+      sizePages();
       body.scrollTop = 0;
       body.querySelectorAll('.qw').forEach(function (s) {
         s.addEventListener('click', function () {
@@ -163,8 +170,7 @@
     if (first && el.classList.contains('open') && Date.now() - userScroll > 4000) {
       var r = first.getBoundingClientRect(), b = body.getBoundingClientRect();
       if (r.top < b.top + 20 || r.bottom > b.bottom - 20) {
-        if (view === 'mushaf') { var pw = first.closest('.qpw'); if (pw) body.scrollTo({ top: pw.offsetTop - body.offsetTop, behavior: 'smooth' }); }
-        else body.scrollTo({ top: body.scrollTop + r.top - b.top - b.height / 3, behavior: 'smooth' });
+        var pw = first.closest('.qpw'); if (pw) body.scrollTo({ top: pw.offsetTop - body.offsetTop, behavior: 'smooth' });
       }
     }
   }
@@ -196,6 +202,7 @@
   try { var t0 = +localStorage.getItem('qs:times'); if ([1, 5, 10, 20].indexOf(t0) > 0) R.times = t0; } catch (e) {}
   function file(n, ay) { return EA + ('00' + n).slice(-3) + ('00' + ay).slice(-3) + '.mp3'; }
   function fire(name, detail) { document.dispatchEvent(new CustomEvent(name, { detail: detail })); }
+  function first() { return R.list.length > 1 && R.list[0][0] === -1 ? 1 : 0; }   // first āyah track (after any basmala)
   function custom() { return R.from > 1 || R.to < R.count || R.times > 1 || R.loop; }
   function build() {
     R.list = [];
@@ -224,8 +231,8 @@
       audio.addEventListener('ended', function () {
         if (R.i >= 0 && R.done + 1 < R.times) { R.done++; progress(); R.a.currentTime = 0; R.a.play().catch(function () {}); return; }
         if (R.k < R.list.length - 1) return setTrack(R.k + 1, true);
-        if (R.loop) return setTrack(0, true);                       // loop: back to the start of the chosen āyāt
-        if (custom()) return setTrack(0, false);                    // a chosen part: stop, ready to play it again
+        if (R.loop) return setTrack(first(), true);                 // loop: back to the first chosen āyah (the basmala only plays the first time)
+        if (custom()) return setTrack(first(), false);              // a chosen part: stop on its first āyah, ready to play again
         fire('recite-end', { n: R.n });                             // the whole sūrah once: the page moves on
       });
     },
@@ -248,7 +255,7 @@
       var playing = R.a && !R.a.paused, was = R.i;
       R.from = from; R.to = to; build();
       var k = R.list.findIndex(function (x) { return x[0] === was; });
-      setTrack(k >= 0 ? k : 0, playing); changed();
+      setTrack(k >= 0 ? k : first(), playing); changed();
     },
     setTimes: function (t) { R.times = t; if (R.done >= t) R.done = 0; try { localStorage.setItem('qs:times', t); } catch (e) {} changed(); },
     setLoop: function (on) { R.loop = !!on; changed(); },
@@ -273,10 +280,13 @@
     '.rp-row{padding:12px 0;border-top:.5px solid var(--sep)}' +
     '.rp-lab{font-size:15px;color:var(--label2);margin-bottom:8px}' +
     '.rp-range{display:flex;align-items:center;gap:10px;font-size:17px}' +
-    '.rp-range select{appearance:none;-webkit-appearance:none;font-family:inherit;font-size:17px;font-weight:600;line-height:1;color:var(--label);background:var(--fill);border:0;border-radius:10px;' +
+    '.rd-rng{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;background:var(--cell);border-bottom:.5px solid var(--sep);font-size:15px;color:var(--label2)}' +
+    '.rd-rng .rg-all{min-height:36px;padding:0 6px;font-size:15px;color:var(--accent)}.rd-rng .rg-all[hidden]{display:none}' +
+    '.rp-range select,.rd-rng select{appearance:none;-webkit-appearance:none;font-family:inherit;font-size:17px;font-weight:600;line-height:1;color:var(--label);background:var(--fill);border:0;border-radius:10px;' +
     'min-height:44px;min-width:76px;padding:0 30px 0 14px;text-align:center;' +
     'background-image:linear-gradient(45deg,transparent 50%,var(--label2) 50%),linear-gradient(135deg,var(--label2) 50%,transparent 50%);' +
     'background-position:calc(100% - 17px) 20px,calc(100% - 12px) 20px;background-size:5px 5px;background-repeat:no-repeat}' +
+    '.rd-rng select{min-height:36px;min-width:64px;font-size:16px;background-position:calc(100% - 17px) 16px,calc(100% - 12px) 16px}' +
     '.rp-seg{display:flex;background:var(--fill);border-radius:10px;padding:2px}' +
     '.rp-seg button{flex:1;min-height:40px;border-radius:8px;font-size:15px;font-weight:500;color:var(--label)}' +
     '.rp-seg button[aria-pressed="true"]{background:var(--cell);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}' +
@@ -320,6 +330,17 @@
   $r('rpDone').onclick = scrim.onclick = function () { RepeatPanel.close(); };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sh.classList.contains('open')) RepeatPanel.close(); });
   document.addEventListener('recite-repeat', function () { if (sh.classList.contains('open')) paint(); });
+  // the same āyāt choice at the top of the read-along
+  var gF = el.querySelector('#rgFrom'), gT = el.querySelector('#rgTo'), gA = el.querySelector('#rgAll');
+  function paintTop() {
+    var s = Recite.settings(); if (!s.count) return;
+    opts(gF, 1, s.count, s.from); opts(gT, 1, s.count, s.to);
+    gA.hidden = s.from === 1 && s.to === s.count;
+  }
+  gF.onchange = function () { var f = +gF.value; Recite.setRange(f, Math.max(f, +gT.value)); };
+  gT.onchange = function () { var t = +gT.value; Recite.setRange(Math.min(+gF.value, t), t); };
+  gA.onclick = function () { Recite.setRange(1, Recite.settings().count); };
+  document.addEventListener('recite-repeat', paintTop);
   window.RepeatPanel = {
     open: function () { if (!Recite.settings().count) return; paint(); sh.classList.add('open'); scrim.classList.add('open'); sh.setAttribute('aria-hidden', 'false'); $r('rpDone').focus({ preventScroll: true }); },
     close: function () { sh.classList.remove('open'); scrim.classList.remove('open'); sh.setAttribute('aria-hidden', 'true'); }
