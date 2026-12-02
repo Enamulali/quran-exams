@@ -22,15 +22,25 @@
     '.rd-x{min-width:44px;height:44px;border-radius:22px;display:grid;place-items:center;font-size:15px;font-weight:600;color:var(--accent);flex:none}' +
     '.rd-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 14px 40px;-webkit-overflow-scrolling:touch}' +
     /* muṣḥaf pages */
+    '.mpw{width:min(100%,540px);margin:0 auto 18px;background:var(--pg,#fbf6e9);padding:8px 10px 6px;border-radius:3px;' +
+    'box-shadow:inset 0 0 0 1.6px var(--gold),inset 0 0 0 4.5px var(--pg,#fbf6e9),inset 0 0 0 5.4px var(--gold),0 1px 4px rgba(0,0,0,.10)}' +
+    '.mp-top,.mp-foot{display:flex;justify-content:space-between;align-items:center;font-family:"Amiri Quran","Amiri",serif;color:var(--gold-ink);font-size:14px;padding:2px 10px;direction:rtl}' +
+    '.mp-foot{justify-content:center;padding:0 0 2px}' +
+    '.mp-foot span{display:inline-grid;place-items:center;min-width:38px;height:30px;padding:0 6px;border-radius:15px;border:1.2px solid var(--gold);box-shadow:inset 0 0 0 2px var(--pg,#fbf6e9),inset 0 0 0 2.6px var(--gold);font-size:14px}' +
     '.mp-no{text-align:center;font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--label2);margin:-8px 0 14px}' +
-    '.mp{position:relative;width:min(100%,520px);aspect-ratio:345/550;margin:0 auto 12px;background:#fffdf8;border-radius:6px;box-shadow:0 0 0 .5px var(--sep)}' +
+    '.mp{position:relative;width:100%;aspect-ratio:345/550;margin:2px 0}' +
+    '.mp svg.under{z-index:0}.mp img{z-index:1}.mp svg.over{z-index:2}' +
+    '.rd{--gold:#b38d4a;--gold-ink:#8a6a2f;--gold-soft:rgba(193,154,86,.16);--pg:#fbf6e9;--ink:#1f1a14}' +
     '.mp img{position:absolute;inset:0;width:100%;height:100%;display:block}' +
+    '.mp .ros circle.f{fill:var(--pg)}.mp .ros .g{fill:var(--gold)}.mp .ros .r{fill:none;stroke:var(--gold)}.mp .ros text{fill:var(--ink);font-family:"Amiri Quran","Amiri",serif}' +
+    '.mp .car .b{fill:var(--gold-soft);stroke:var(--gold)}.mp .car .l{fill:none;stroke:var(--gold)}.mp .car .g{fill:var(--gold)}' +
     '.mp svg{position:absolute;inset:0;width:100%;height:100%}' +
+    '.mp .ros{pointer-events:none}' +
     '.mp polygon{fill:transparent;cursor:pointer;transition:fill .25s}' +
     '.mp polygon.on{fill:rgba(31,111,209,.22)}' +
-    ':root[data-theme="dark"] .mp{background:#141416}:root[data-theme="dark"] .mp img{filter:invert(1) hue-rotate(180deg) brightness(.92)}' +
+    ':root[data-theme="dark"] .rd{--pg:#17150f;--ink:#efe6d2;--gold:#c9a464;--gold-ink:#d4b47a;--gold-soft:rgba(201,164,100,.14)}:root[data-theme="dark"] .mp img{filter:invert(1) hue-rotate(180deg) brightness(.92)}' +
     ':root[data-theme="dark"] .mp polygon.on{fill:rgba(91,155,232,.32)}' +
-    '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mp{background:#141416}:root:not([data-theme="light"]) .mp img{filter:invert(1) hue-rotate(180deg) brightness(.92)}:root:not([data-theme="light"]) .mp polygon.on{fill:rgba(91,155,232,.32)}}' +
+    '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rd{--pg:#17150f;--ink:#efe6d2;--gold:#c9a464;--gold-ink:#d4b47a;--gold-soft:rgba(201,164,100,.14)}:root:not([data-theme="light"]) .mp img{filter:invert(1) hue-rotate(180deg) brightness(.92)}:root:not([data-theme="light"]) .mp polygon.on{fill:rgba(91,155,232,.32)}}' +
     /* word by word */
     '.rd-in{max-width:720px;margin:0 auto;font-family:"Amiri Quran","Amiri","Noto Naskh Arabic",serif;font-size:clamp(26px,6.4vw,34px);line-height:2.35;color:var(--label);text-align:justify;text-align-last:center}' +
     '.rd-bas{display:block;text-align:center;margin-bottom:6px;color:var(--label2)}' +
@@ -54,6 +64,7 @@
 
   var AN = '٠١٢٣٤٥٦٧٨٩';
   var ar = function (n) { return String(n).replace(/\d/g, function (d) { return AN[d]; }); };
+  var PAGEDATA = null; fetch(BASE + 'text/pages.json?v=1').then(function (r) { return r.json(); }).then(function (d) { PAGEDATA = d; if (data && view === 'mushaf') draw(data); }).catch(function () {});
   var cache = {}, data = null, cur = -2, curW = '', au = null, num = 0, userScroll = 0;
   var view = 'mushaf'; try { view = localStorage.getItem('qs:view') || 'mushaf'; } catch (e) {}
   var body = el.querySelector('#rdB');
@@ -96,8 +107,27 @@
       var pages = [];
       d.p.forEach(function (x) { if (x && pages.indexOf(x[0]) < 0) pages.push(x[0]); });
       html = pages.map(function (pg) {
+        var P = (PAGEDATA || {})[pg] || {};
         var polys = d.p.map(function (x, i) { return x && x[0] === pg ? '<polygon data-i="' + i + '" points="' + x[1] + '"><title>Āyah ' + (i + 1) + '</title></polygon>' : ''; }).join('');
-        return '<div class="mp"><img src="' + PAGES + ('00' + pg).slice(-3) + '.svg" alt="Muṣḥaf page ' + pg + '" loading="lazy"><svg viewBox="0 0 345 550" aria-hidden="false">' + polys + '</svg></div><div class="mp-no">Page ' + pg + '</div>';
+        // framed sūrah headings, under the page's own lettering
+        var heads = (P.h || []).map(function (h) {
+          var y = h[0];
+          return '<g class="car"><rect class="b" x="30" y="' + (y - 15) + '" width="285" height="30" rx="5" stroke-width=".9"/>' +
+            '<rect class="l" x="33.5" y="' + (y - 11.5) + '" width="278" height="23" rx="3.5" stroke-width=".4"/>' +
+            '<path class="g" d="M23 ' + y + 'l6-5 6 5-6 5z"/><path class="g" d="M310 ' + y + 'l6-5 6 5-6 5z"/></g>';
+        }).join('');
+        // ornate āyah markers over the page's plain numbers
+        var ros = (P.m || []).map(function (m) {
+          var pet = ''; for (var k = 0; k < 8; k++) pet += '<ellipse class="g" rx=".9" ry="1.7" transform="rotate(' + (k * 45) + ') translate(0 -7.3)"/>';
+          return '<g class="ros" transform="translate(' + m[0] + ' ' + m[1] + ')"><circle class="f" r="6.3"/><circle class="r" r="6.3" stroke-width=".65"/><circle class="r" r="5" stroke-width=".3"/>' + pet +
+            '<text y="2.3" text-anchor="middle" font-size="6.4">' + ar(m[3]) + '</text></g>';
+        }).join('');
+        var juz = P.j ? 'الجزء ' + ar(P.j) : '';
+        return '<div class="mpw"><div class="mp-top"><span>' + (P.n ? P.n[0] : '') + '</span><span>' + juz + '</span></div>' +
+          '<div class="mp"><svg class="under" viewBox="0 0 345 550" aria-hidden="true">' + heads + '</svg>' +
+          '<img src="' + PAGES + ('00' + pg).slice(-3) + '.svg" alt="Muṣḥaf page ' + pg + '" loading="lazy">' +
+          '<svg class="over" viewBox="0 0 345 550">' + polys + ros + '</svg></div>' +
+          '<div class="mp-foot"><span>' + ar(pg) + '</span></div></div>';
       }).join('') + '<p class="rd-tip">The Madinah muṣḥaf. The āyah being recited is lit; Shaykh al-Minshāwī reads each part and the children repeat it.</p>';
     } else {
       var bas = d.b ? '<span class="rd-ay rd-bas" data-i="-1">' + (d.bg || d.b.split(' ')).map(function (w, k) { return '<span class="rd-w" data-k="' + k + '">' + w + '</span>'; }).join(' ') + '</span>' : '';

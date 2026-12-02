@@ -16,12 +16,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Qur’an exams">
 <meta property="og:description" content="Oral Qur’an and Read Book exams for the Saturday School and Qur’an School.">
-<meta property="og:image" content="https://exams.salaficentre.org/share.png?v=49">
+<meta property="og:image" content="https://exams.salaficentre.org/share.png?v=50">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Qur’an exams">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://exams.salaficentre.org/share.png?v=49">
+<meta name="twitter:image" content="https://exams.salaficentre.org/share.png?v=50">
 
 <meta charset="utf-8"><script>try{window.__homeP=fetch('https://script.google.com/macros/s/AKfycbyHRLRhGernnzupfMUu-4qzHyN7xmK2AjhOdabiODL2-_MrOLl5o2yvF6Q5F14hcUHZ/exec',{method:'POST',body:JSON.stringify({action:'rpc',fn:'getHome',args:[]})}).then(function(r){return r.json()}).then(function(o){if(o&&o.rpcError)throw new Error(o.rpcError);return o})}catch(e){}</script><script>window.HOME_SNAPSHOT={"round": "Term 1 Dec 2026", "schools": [{"name": "Quran School", "sides": [{"name": "Brothers' side", "classes": [{"name": "Abu Yahya", "total": 11, "done": 0, "started": 0}, {"name": "Hussein", "total": 13, "done": 0, "started": 0}, {"name": "Kamaal", "total": 11, "done": 9, "started": 1}, {"name": "Khalid", "total": 12, "done": 0, "started": 0}, {"name": "Shakiel", "total": 10, "done": 0, "started": 0}, {"name": "Sofian", "total": 15, "done": 0, "started": 0}]}, {"name": "Sisters' side", "classes": [{"name": "Feiruz", "total": 12, "done": 0, "started": 0}, {"name": "Hayaat", "total": 15, "done": 0, "started": 0}, {"name": "Layla", "total": 11, "done": 0, "started": 0}, {"name": "Marwa", "total": 15, "done": 0, "started": 0}, {"name": "Nejat", "total": 11, "done": 0, "started": 0}, {"name": "Shakeela", "total": 13, "done": 0, "started": 0}, {"name": "Suaad", "total": 11, "done": 0, "started": 0}, {"name": "Umm Farooq", "total": 12, "done": 0, "started": 0}, {"name": "Umm Junaid", "total": 13, "done": 0, "started": 0}, {"name": "Umm Rewaa", "total": 6, "done": 0, "started": 0}]}]}, {"name": "Saturday School", "sides": [{"name": "Brothers' side", "classes": [{"name": "1A Year 3", "total": 12, "done": 0, "started": 3}, {"name": "1B Year 4", "total": 11, "done": 0, "started": 1}, {"name": "2A Year 5", "total": 15, "done": 1, "started": 0}, {"name": "2B Year 6", "total": 14, "done": 0, "started": 0}, {"name": "3A Years 7-8", "total": 21, "done": 0, "started": 0}, {"name": "3B Years 9+", "total": 7, "done": 0, "started": 0}]}, {"name": "Sisters' side", "classes": [{"name": "1A Year 3", "total": 20, "done": 0, "started": 2}, {"name": "1B Year 4", "total": 13, "done": 0, "started": 3}, {"name": "2A Year 5", "total": 14, "done": 2, "started": 4}, {"name": "2B Year 6", "total": 15, "done": 2, "started": 0}, {"name": "3A Years 7-8", "total": 22, "done": 1, "started": 2}, {"name": "3B Years 9-11", "total": 17, "done": 1, "started": 1}]}]}], "comingSoon": [], "pupils": [], "teachers": {}};</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -155,6 +155,13 @@
   .smallbtn { color: var(--tint); font-size: 15px; padding: 8px 2px; }
   .editt { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 20px; color: var(--tint); vertical-align: middle; margin-left: 4px; }
   .editt:active { background: var(--tint-soft); }
+  .edbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--tint-soft); color: var(--label); border-radius: 12px; padding: 10px 14px; margin: 0 0 12px; font-size: 15px; }
+  .edbar button { color: var(--tint); font-weight: 600; font-size: 16px; padding: 6px 4px; }
+  .tiles.editing .tile { box-shadow: inset 0 0 0 1.5px var(--tint); }
+  .pmrow { display: flex; gap: 8px; margin: 6px 0 4px; }
+  .pmrow select { flex: 1; min-width: 0; font-size: 17px; padding: 10px; border-radius: 10px; border: 1px solid #d1d1d6; background: #fff; color: #1c1c1e; }
+  .danger { color: #d70015; font-weight: 600; font-size: 17px; padding: 10px 0; }
+  .pmrow .pri { background: var(--tint); color: #fff; font-weight: 600; font-size: 17px; min-height: 44px; }
   @media (hover: hover) { .editt:hover { background: var(--tint-soft); } }
   .block { margin-bottom: 26px; }
 
@@ -959,20 +966,35 @@
 
   function renderClass() {
     var done = S.list.filter(function (p) { return p.status === 'Done'; }).length;
-    var html = '<h1 class="page">' + esc(clsName(S.cls)) + ' <button class="editt" id="editt" aria-label="Change the teacher&rsquo;s name" title="Change the teacher&rsquo;s name"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></h1><div class="meta">' + S.list.length + ' pupils &middot; ' + done + ' done</div>' +
-      searchBox() + '<div id="below"><div class="tiles small">';
+    var un = S.undo && S.undo.sch === S.school && S.undo.side === S.side && S.undo.cls === S.cls ? S.undo : null;
+    var html = (un ? '<div class="edbar"><span>' + esc(un.p.pupil) + ' was removed from this class.</span><button id="undoRm">Undo</button></div>' : '') + '<h1 class="page">' + esc(clsName(S.cls)) + ' <button class="editt" id="editt" aria-label="Change the teacher&rsquo;s name" title="Change the teacher&rsquo;s name"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></h1><div class="meta">' + S.list.length + ' pupils &middot; ' + done + ' done</div>' +
+      searchBox() + '<div id="below">' + (S.editList ? '<div class="edbar"><span>Tap a child to remove them or move them to another class.</span><button id="edDone">Done</button></div>' : '') +
+      '<div class="tiles small' + (S.editList ? ' editing' : '') + '">';
     S.list.forEach(function (p, i) {
       html += '<button class="tile" data-i="' + i + '"><span class="nm">' + esc(p.pupil) + '</span>' +
         chip(p).replace('<span class="st', '<span class="st') +
         '<span class="trk">' + (p.status === 'Done' ? '<span class="bar" style="width:100%"></span>' :
          p.status === 'In progress' ? '<span class="bar ip" style="width:50%"></span>' : '') + '</span></button>';
     });
-    html += '</div><button class="addp" id="addp">+ Add a pupil who is not on this list</button></div>';
+    html += '</div><button class="addp" id="addp">+ Add a pupil who is not on this list</button>' +
+      (S.editList ? '' : '<br><button class="addp" id="edList" style="margin-top:0">Remove or move a child</button>') + '</div>';
     view.innerHTML = html; wireSearch();
     $('editt').onclick = function () { askTeacher(S.school, S.side, S.cls, renderClass); };
     view.querySelectorAll('[data-i]').forEach(function (b) {
-      b.onclick = function () { var p = S.list[+b.getAttribute('data-i')]; openPupil(p.pupil, p.year, p.book); };
+      b.onclick = function () { var p = S.list[+b.getAttribute('data-i')]; if (S.editList) return askMove(p); openPupil(p.pupil, p.year, p.book); };
     });
+    if ($('edList')) $('edList').onclick = function () { S.editList = true; renderClass(); };
+    if ($('undoRm')) $('undoRm').onclick = function () {
+      var u = S.undo; $('undoRm').disabled = true; $('undoRm').textContent = 'Putting back…';
+      call('restorePupil', u.sch, u.side, u.cls, u.p.pupil).then(function (r) {
+        if (!r || !r.ok) throw new Error(r && r.msg || 'Not put back');
+        S.undo = null; S.list.push(u.p); S.list.sort(function (a, b) { return a.pupil.localeCompare(b.pupil); }); renderClass();
+        if (S.home && S.home.pupils) { S.home.pupils.push({ school: u.sch, side: u.side, cls: u.cls, pupil: u.p.pupil, year: u.p.year || '', book: u.p.book, status: u.p.status, total: u.p.total, max: u.p.max }); keepHome(); }
+        toast(u.p.pupil + ' is back in this class');
+        call('getHomeFresh').then(function (x) { S.home = overlayHome(x, Date.now()); keepHome(); }).catch(function () {});
+      }).catch(function (e) { $('undoRm').disabled = false; $('undoRm').textContent = 'Undo'; toast('Could not undo: ' + (e && e.message || e), 5000); });
+    };
+    if ($('edDone')) $('edDone').onclick = function () { S.editList = false; renderClass(); };
     $('addp').onclick = function () {
       modal('<h3>Add a pupil</h3><p class="hint">For a child in ' + esc(clsName(S.cls)) + ' who is missing from the list. Tell the office too.</p>' +
         '<input id="newp" placeholder="Pupil full name"><div class="acts"><button id="mc">Cancel</button><button class="pri" id="mo">Add and mark</button></div>');
@@ -1814,6 +1836,59 @@
     view.querySelectorAll('[data-tch]').forEach(function (b) {
       b.onclick = function () { askTeacher(name, side, b.getAttribute('data-tch')); };
     });
+  }
+
+  /* Remove a child from this class, or move them to another class on the same side (the office's pupil list is updated;
+     a moved child's marks this term go with them). */
+  function askMove(p) {
+    var sch = S.school, side = S.side, cls = S.cls, sc = school(), sd = sc && sc.sides.filter(function (x) { return x.name === side; })[0];
+    var others = (sd ? sd.classes : []).map(function (c) { return c.name; }).filter(function (n) { return n !== cls; });
+    var marked = p.status && p.status !== 'Not started';
+    modal('<h3>' + esc(p.pupil) + '</h3><p class="hint" style="margin:0 0 12px">In ' + esc(clsName(cls)) + '.</p>' +
+      '<p style="margin:0;font-weight:600">Move to another class</p><div class="pmrow"><select id="pmTo"><option value="">Choose the class…</option>' +
+      others.map(function (n) { return '<option value="' + esc(n) + '">' + esc(clsName(n, sch, side)) + '</option>'; }).join('') + '</select>' +
+      '<button class="pri" id="pmMove" style="padding:0 16px;border-radius:10px">Move</button></div>' +
+      (marked ? '<p class="hint" style="margin:0 0 8px">Their marks this term move with them.</p>' : '') +
+      '<hr style="border:0;border-top:1px solid #e5e5ea;margin:14px 0 4px"><button class="danger" id="pmRemove">Remove from this class</button>' +
+      '<p class="hint" style="margin:0">For a child who is not in this class at all. They stay on the spreadsheet, marked as removed' + (marked ? ', and their marks stay saved' : '') + '.</p>' +
+      '<div class="acts"><button id="mc">Cancel</button></div>');
+    $('mc').onclick = closeModal;
+    var done = function (msg, to) {
+      // update the list this device remembers at once, so the other class is right when it is opened
+      var hp = S.home && S.home.pupils || [];
+      for (var i = hp.length - 1; i >= 0; i--) {
+        var x = hp[i];
+        if (x.school === sch && x.side === side && x.cls === cls && x.pupil === p.pupil) { if (to) x.cls = to; else hp.splice(i, 1); }
+      }
+      (sc ? sc.sides : []).forEach(function (s2) { if (s2.name !== side) return; s2.classes.forEach(function (c2) {
+        var d = p.status === 'Done' ? 1 : 0, st = p.status === 'In progress' ? 1 : 0;
+        if (c2.name === cls) { c2.total--; c2.done -= d; c2.started -= st; }
+        if (to && c2.name === to) { c2.total++; c2.done += d; c2.started += st; }
+      }); });
+      keepHome();
+      closeModal(); toast(msg, 3500);
+      S.list = S.list.filter(function (x) { return x.pupil !== p.pupil; }); renderClass();
+      call('getHomeFresh').then(function (x) { S.home = overlayHome(x, Date.now()); keepHome(); }).catch(function () {});
+    };
+    var busy = function (b, t) { b.disabled = true; b.textContent = t; };
+    $('pmMove').onclick = function () {
+      var to = $('pmTo').value; if (!to) { $('pmTo').focus(); return; }
+      busy($('pmMove'), 'Moving…');
+      call('movePupil', sch, side, cls, p.pupil, to, examiner() || 'Office').then(function (r) {
+        if (!r || !r.ok) throw new Error(r && r.msg || 'Not moved');
+        done(p.pupil + ' moved to ' + clsName(to, sch, side), to);
+      }).catch(function (e) { $('pmMove').disabled = false; $('pmMove').textContent = 'Move'; toast('Could not move: ' + (e && e.message || e), 5000); });
+    };
+    $('pmRemove').onclick = function () {
+      var b = $('pmRemove');
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to remove ' + p.pupil; return; }
+      busy(b, 'Removing…');
+      call('removePupil', sch, side, cls, p.pupil, examiner() || 'Office').then(function (r) {
+        if (!r || !r.ok) throw new Error(r && r.msg || 'Not removed');
+        S.undo = { sch: sch, side: side, cls: cls, p: p };
+        done(p.pupil + ' removed from ' + clsName(cls));
+      }).catch(function (e) { b.disabled = false; b.textContent = 'Remove from this class'; delete b.dataset.sure; toast('Could not remove: ' + (e && e.message || e), 5000); });
+    };
   }
 
   /* Change the teacher shown for a class. The class keeps its children and marks; only the name shown changes. */
