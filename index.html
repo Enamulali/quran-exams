@@ -16,14 +16,14 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Qur’an exams">
 <meta property="og:description" content="Oral Qur’an and Read Book exams for the Saturday School and Qur’an School.">
-<meta property="og:image" content="https://exams.salaficentre.org/share.png?v=37">
+<meta property="og:image" content="https://exams.salaficentre.org/share.png?v=40">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Qur’an exams">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://exams.salaficentre.org/share.png?v=37">
+<meta name="twitter:image" content="https://exams.salaficentre.org/share.png?v=40">
 
-<meta charset="utf-8">
+<meta charset="utf-8"><script>try{window.__homeP=fetch('https://script.google.com/macros/s/AKfycbyHRLRhGernnzupfMUu-4qzHyN7xmK2AjhOdabiODL2-_MrOLl5o2yvF6Q5F14hcUHZ/exec',{method:'POST',body:JSON.stringify({action:'rpc',fn:'getHome',args:[]})}).then(function(r){return r.json()}).then(function(o){if(o&&o.rpcError)throw new Error(o.rpcError);return o})}catch(e){}</script><script>window.HOME_SNAPSHOT={"round": "Term 1 Dec 2026", "schools": [{"name": "Quran School", "sides": [{"name": "Brothers' side", "classes": [{"name": "Abu Yahya", "total": 11, "done": 0, "started": 0}, {"name": "Hussein", "total": 13, "done": 0, "started": 0}, {"name": "Kamaal", "total": 11, "done": 9, "started": 1}, {"name": "Khalid", "total": 12, "done": 0, "started": 0}, {"name": "Shakiel", "total": 10, "done": 0, "started": 0}, {"name": "Sofian", "total": 15, "done": 0, "started": 0}]}, {"name": "Sisters' side", "classes": [{"name": "Feiruz", "total": 12, "done": 0, "started": 0}, {"name": "Hayaat", "total": 15, "done": 0, "started": 0}, {"name": "Layla", "total": 11, "done": 0, "started": 0}, {"name": "Marwa", "total": 15, "done": 0, "started": 0}, {"name": "Nejat", "total": 11, "done": 0, "started": 0}, {"name": "Shakeela", "total": 13, "done": 0, "started": 0}, {"name": "Suaad", "total": 11, "done": 0, "started": 0}, {"name": "Umm Farooq", "total": 12, "done": 0, "started": 0}, {"name": "Umm Junaid", "total": 13, "done": 0, "started": 0}, {"name": "Umm Rewaa", "total": 6, "done": 0, "started": 0}]}]}, {"name": "Saturday School", "sides": [{"name": "Brothers' side", "classes": [{"name": "1A Year 3", "total": 12, "done": 0, "started": 3}, {"name": "1B Year 4", "total": 11, "done": 0, "started": 1}, {"name": "2A Year 5", "total": 15, "done": 1, "started": 0}, {"name": "2B Year 6", "total": 14, "done": 0, "started": 0}, {"name": "3A Years 7-8", "total": 21, "done": 0, "started": 0}, {"name": "3B Years 9+", "total": 7, "done": 0, "started": 0}]}, {"name": "Sisters' side", "classes": [{"name": "1A Year 3", "total": 20, "done": 0, "started": 2}, {"name": "1B Year 4", "total": 13, "done": 0, "started": 3}, {"name": "2A Year 5", "total": 14, "done": 2, "started": 4}, {"name": "2B Year 6", "total": 15, "done": 2, "started": 0}, {"name": "3A Years 7-8", "total": 22, "done": 1, "started": 2}, {"name": "3B Years 9-11", "total": 17, "done": 1, "started": 1}]}]}], "comingSoon": [], "pupils": []};</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -185,7 +185,8 @@
   table.prog { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 15px; }
   table.prog th, table.prog td { padding: 11px 8px 11px 0; border-bottom: .5px solid var(--sep); text-align: left; }
   table.prog th { font-size: 13px; color: var(--second); font-weight: 400; text-transform: uppercase; letter-spacing: .04em; }
-  table.prog td.n { text-align: right; }
+  table.prog td.n, table.prog th:not(:first-child) { text-align: right; }
+  table.prog td:first-child { width: 40%; }
   h2.sec { font-size: 22px; font-weight: 700; margin: 26px 0 6px; }
   a.link { color: var(--tint); }
   a.row { color: var(--label); text-decoration: none; }
@@ -210,6 +211,28 @@
   .printbar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 18px; padding: 16px 0 20px; background: linear-gradient(rgba(255,255,255,0), #fff 30%); }
   body.office .printbar { background: linear-gradient(rgba(242,242,247,0), #f2f2f7 30%); }
   .rows.res .rrow .nm { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  /* certificates, class by class */
+  .ckid { background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .ckid .kn { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; }
+  .ckid .none { color: var(--second); font-size: 14px; font-weight: 400; margin-top: 4px; }
+  .chip { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; padding: 9px 0 4px; border-top: .5px solid var(--sep); margin-top: 8px; font: inherit; color: var(--label); }
+  .chip .tickbox { margin-top: 1px; }
+  .chip .ct { flex: 1; }
+  .chip .ct b { font-weight: 600; }
+  .chip .ct small { display: block; color: var(--second); font-size: 13px; margin-top: 2px; }
+  .chip.done .ct, .chip.gone .ct { color: var(--second); }
+  .chip.gone .ct b { text-decoration: line-through; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 9px; margin-left: 6px; vertical-align: 1px; }
+  .tag.ow { background: var(--tint-soft); color: var(--tint); }
+  .tag.ck { background: #fdf0d5; color: #8a5a00; }
+  .tag.ad { background: #ecebfb; color: #5856d6; }
+  .tag.pr { background: #e9e9ee; color: #55555c; }
+  .clinkx { color: var(--tint); font-size: 13px; padding: 2px 0; white-space: nowrap; }
+  .kindbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 4px; }
+  .kindbtns button { border: 1.5px solid var(--sep); border-radius: 10px; padding: 10px; font: inherit; text-align: left; }
+  .kindbtns button.on { border-color: var(--tint); background: var(--tint-soft); }
+  .kindbtns img { display: block; width: 100%; border-radius: 4px; margin-bottom: 6px; }
+  .grp { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: .5px solid var(--sep); }
   .nudge { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
   .nudge span { width: 98px; color: var(--second); font-size: 14px; }
   .nudge b { min-width: 104px; text-align: center; font-weight: 600; }
@@ -659,11 +682,16 @@
     setHeader('', null);
     var kept = null;
     try { kept = JSON.parse(store(HOME_KEY) || 'null'); } catch (e) {}
+    // First visit on this device: the class tiles (and counts) built into the fast site's page show at once;
+    // the live list replaces them a moment later. The built-in copy has no children's names (the site is public).
+    if (!(kept && kept.schools) && window.HOME_SNAPSHOT && window.HOME_SNAPSHOT.schools) { try { kept = JSON.parse(JSON.stringify(window.HOME_SNAPSHOT)); kept.snap = true; } catch (e) {} }
     if (kept && kept.schools) { S.home = overlayHome(kept, -1); route(); } else loading();
     var t = S.nav;
     var sentAt = Date.now();
     if (S.home) overlayHome(S.home, -1);
-    return call('getHome').then(function (h) {
+    // the fast site starts this request at the very top of the page (window.__homeP), before anything else loads
+    var first = window.__homeP && !loadHome.usedP ? (loadHome.usedP = 1, window.__homeP.catch(function () { return call('getHome'); })) : call('getHome');
+    return first.then(function (h) {
       overlayHome(h, sentAt);
       var changed = JSON.stringify(h) !== JSON.stringify(S.home);
       S.home = h;
@@ -713,6 +741,7 @@
       if (!t) { box.innerHTML = ''; if (body) body.style.display = ''; return; }
       if (body) body.style.display = 'none';
       var words = t.split(' ');
+      if (S.home.snap) { box.innerHTML = '<p class="hint">Loading the list of children...</p>'; clearTimeout(run.t); run.t = setTimeout(run, 400); return; }
       var hits = (S.home.pupils || []).filter(function (p) {
         if (MODE.school && p.school !== MODE.school) return false;
         // Each typed word must start one of the child's names ("ham" finds Hamza, not Mohamed).
@@ -1686,24 +1715,29 @@
     S.tab = 'prog';
     setHeader('', null);
     var h = S.home;
-    var html = tabs();
-    if (!h.schools.length) html += '<p class="empty">No pupils loaded yet.</p>';
-    h.schools.filter(function (s) { return !MODE.school || s.name === MODE.school; }).forEach(function (s) {
-      html += '<h2 class="sec">' + esc(MODE.school ? 'Classes' : showName(s.name)) + '</h2>' + (MODE.school ? '<p class="hint" style="margin:0 0 8px">Tap a class to see its results' + (/qur'?an school/i.test(s.name) && !IN_GOOGLE ? ' and print names on certificates' : '') + '.</p>' : '') + '<table class="prog"><tr><th>Side</th><th>Class</th><th>Done</th><th>In progress</th><th>Not started</th></tr>';
-      s.sides.forEach(function (sd) {
-        sd.classes.forEach(function (c) {
-          html += '<tr><td>' + esc(sd.name) + '</td><td><button class="clink" data-res="' + esc(JSON.stringify([s.name, sd.name, c.name])) + '">' + esc(clsName(c.name, s.name, sd.name)) + ' &rsaquo;</button></td><td class="n"><b>' + c.done + '</b> of ' + c.total +
-            '</td><td class="n">' + c.started + '</td><td class="n">' + (c.total - c.done - c.started) + '</td></tr>';
-        });
-      });
-      html += '</table>';
+    // a school's own office link goes straight to its two sides
+    if (MODE.school) { var only = h.schools.filter(function (s) { return s.name === MODE.school; })[0]; if (only) return showProgSchool(only.name); }
+    S.pschool = S.pside2 = null;
+    // like Mark: one box per school, then one per side, then that side's classes
+    var html = tabs() + '<div class="tiles big">';
+    if (!h.schools.length) html += '</div><p class="empty">No pupils loaded yet.</p><div>';
+    h.schools.forEach(function (s) {
+      var t = progSum(s.sides);
+      html += '<button class="tile" data-pschool="' + esc(s.name) + '"><span class="nm">' + esc(showName(s.name)) + '</span>' +
+        '<span class="st">' + t.d + ' of ' + t.n + ' done' + (t.st ? ' &middot; ' + t.st + ' in progress' : '') + '</span>' + pctBar(t.d, t.n, t.st) + '</button>';
     });
-    html += '<p style="margin-top:18px"><a class="link" href="' + esc(h.sheetUrl) + '" target="_blank" rel="noopener">Open the marks spreadsheet</a></p>' +
+    html += '</div>';
+    view.innerHTML = html + progFooter(); wireTabs(); wireProgFooter();
+    view.querySelectorAll('[data-pschool]').forEach(function (b) {
+      b.onclick = function () { showProgSchool(b.getAttribute('data-pschool')); };
+    });
+  }
+  // spreadsheet link, Refresh and Load pupil list: under the office's first progress page
+  function progFooter() {
+    return '<p style="margin-top:18px"><a class="link" href="' + esc(S.home.sheetUrl) + '" target="_blank" rel="noopener">Open the marks spreadsheet</a></p>' +
       '<p><button class="smallbtn" id="refresh">Refresh</button> <button class="smallbtn" id="loadp">Load pupil list</button></p>';
-    view.innerHTML = html; wireTabs();
-    view.querySelectorAll('[data-res]').forEach(function (b) {
-      b.onclick = function () { var a = JSON.parse(b.getAttribute('data-res')); showResults(a[0], a[1], a[2]); };
-    });
+  }
+  function wireProgFooter() {
     $('refresh').onclick = function () { loading(); var sentAt = Date.now(); call('getHomeFresh').then(function (x) { S.home = overlayHome(x, sentAt); keepHome(); showProgress(); }).catch(fail); };
     $('loadp').onclick = function () {
       modal('<h3>Load pupil list</h3><p class="hint">Paste rows from a spreadsheet or CSV with a header row: School, Side, Class, Pupil, Year group, Qur\'an class. ' +
@@ -1719,6 +1753,53 @@
         }).catch(function (e) { closeModal(); toast('Failed: ' + (e && e.message || e), 5000); });
       };
     };
+  }
+
+  function progSum(list) {
+    var t = { n: 0, d: 0, st: 0 };
+    list.forEach(function (sd) { (sd.classes || [sd]).forEach(function (c) { t.n += c.total; t.d += c.done; t.st += c.started; }); });
+    return t;
+  }
+  function progSchool(name) { return S.home.schools.filter(function (s) { return s.name === name; })[0]; }
+
+  // Office progress, one school: a box for the brothers' side and one for the sisters' side
+  function showProgSchool(name) {
+    S.tab = 'prog'; S.pschool = name; S.pside2 = null;
+    var s = progSchool(name); if (!s) return showProgress();
+    if (s.sides.length === 1) return showProgSide(name, s.sides[0].name);
+    setHeader(MODE.school ? '' : '<b>Office progress</b>', MODE.school ? null : showProgress);
+    var html = (MODE.school ? tabs() + certTabs('res') : '<h1 class="page">' + esc(showName(name)) + '</h1><div class="meta">Exam progress &middot; ' + esc(S.home.round) + '</div>') +
+      '<div class="tiles big">';
+    s.sides.forEach(function (sd) {
+      var t = progSum([sd]);
+      html += '<button class="tile" data-gside="' + esc(sd.name) + '"><span class="nm">' + esc(sd.name) + '</span>' +
+        '<span class="st">' + sd.classes.length + (sd.classes.length === 1 ? ' class' : ' classes') + ' &middot; ' + t.d + ' of ' + t.n + ' done' +
+        (t.st ? ' &middot; ' + t.st + ' in progress' : '') + '</span>' + pctBar(t.d, t.n, t.st) + '</button>';
+    });
+    view.innerHTML = html + '</div>' + (MODE.school ? progFooter() : ''); if (MODE.school) { wireTabs(); wireCertTabs(); wireProgFooter(); }
+    view.querySelectorAll('[data-gside]').forEach(function (b) {
+      b.onclick = function () { showProgSide(name, b.getAttribute('data-gside')); };
+    });
+  }
+
+  // Office progress, one side: its classes, tap one for results (and certificates for the Qur'an School)
+  function showProgSide(name, side) {
+    S.tab = 'prog'; S.pschool = name; S.pside2 = side;
+    var s = progSchool(name); if (!s) return showProgress();
+    var sd = s.sides.filter(function (x) { return x.name === side; })[0]; if (!sd) return showProgSchool(name);
+    var one = s.sides.length === 1;
+    setHeader(one && MODE.school ? '' : '<b>' + esc(one ? 'Office progress' : showName(name)) + '</b>', one && MODE.school ? null : function () { one ? showProgress() : showProgSchool(name); });
+    var html = '<h1 class="page">' + esc(side) + '</h1><div class="meta">' + esc(showName(name)) + ' &middot; ' + esc(S.home.round) + '</div>' +
+      '<p class="hint" style="margin:0 0 8px">Tap a class to see its results' + (/qur'?an school/i.test(name) && !IN_GOOGLE ? ' and print names on certificates' : '') + '.</p>' +
+      '<table class="prog"><tr><th>Class</th><th>Done</th><th>In progress</th><th>Not started</th></tr>';
+    sd.classes.forEach(function (c) {
+      html += '<tr><td><button class="clink" data-res="' + esc(c.name) + '">' + esc(clsName(c.name, name, side)) + ' &rsaquo;</button></td><td class="n"><b>' + c.done + '</b> of ' + c.total +
+        '</td><td class="n">' + c.started + '</td><td class="n">' + (c.total - c.done - c.started) + '</td></tr>';
+    });
+    view.innerHTML = html + '</table>';
+    view.querySelectorAll('[data-res]').forEach(function (b) {
+      b.onclick = function () { showResults(name, side, b.getAttribute('data-res')); };
+    });
   }
 
   /* ---------------- office: one class's results, and certificates ---------------- */
@@ -1738,7 +1819,12 @@
     return rows;
   }
   function showResults(school, side, cls) {
-    setHeader('<b>Office</b>', showProgress);
+    setHeader('<b>' + esc(side) + '</b>', function () { showProgSide(school, side); });
+    if (S.home && S.home.snap) {                       // first second or two: names not here yet
+      loading('Loading results...'); var t = S.nav;
+      var w = setInterval(function () { if (S.nav !== t) return clearInterval(w); if (!S.home.snap) { clearInterval(w); showResults(school, side, cls); } }, 250);
+      return;
+    }
     var rows = resultRows(school, side, cls), marked = rows.filter(function (r) { return r.pct !== ''; });
     var canPrint = !IN_GOOGLE && /qur'?an school/i.test(school);
     var key = [school, side, cls].join('|');
@@ -1814,18 +1900,21 @@
     document.querySelectorAll('[data-n]').forEach(function (b) {
       b.onclick = function () { var a = b.getAttribute('data-n'); v[a[0]] = Math.max(-15, Math.min(15, v[a[0]] + (+a.slice(1)))); store('oe:nudge', JSON.stringify(v)); draw(); };
     });
-    $('ntest').onclick = function () { printCerts([{ pupil: 'Test Name Here' }], true); };
+    $('ntest').onclick = function () { printCerts([{ pupil: 'Test Name Here' }], true, askNudge.kind); };
     $('mo').onclick = closeModal;
   }
 
   /* The certificates are pre-printed (Certificate of Achievement / Juz); only the name is printed on, on the
      "Presented to" line. On screen the certificate shows behind the name as a preview; it is never printed.
      Name line measured on the 3508 x 2480 artwork: y 1285 (108.8 mm down), x 1595-3013 (same on both designs). */
-  function printCerts(list, test) {
-    var bg = new URL('cert-qs.jpg', location.href).href, v = getNudge(), sz = getSize(), k = sz.w / 297;
+  /* kind = which pre-printed certificate (CERTS below). The gold juz one also gets the juz number on its dotted gap
+     ("for the hifdh of Juz ......"): dots measured at x 2187-2473, baseline y 1562 on the 3508 x 2480 artwork. */
+  function printCerts(list, test, kind) {
+    var bg = new URL((CERTS[kind] || CERTS.effort).file, location.href).href, v = getNudge(), sz = getSize(), k = sz.w / 297;
     var page = function (r) {
       var n = r.pupil.length, fs = Math.round((n > 26 ? 24 : n > 20 ? 28 : 32) * k * 10) / 10;
       return '<section><img src="' + bg + '" alt=""><div class="nm" style="font-size:' + fs + 'pt">' + esc(r.pupil) + '</div>' +
+        (kind === 'juz' ? '<div class="jz" style="font-size:' + Math.round(26 * k * 10) / 10 + 'pt">' + esc(test ? '29' : r.juz) + '</div>' : '') +
         (test ? '<div class="ln"></div><div class="tx">Test sheet: hold against a certificate. The name and this line should sit on the certificate&rsquo;s line.</div>' : '') + '</section>';
     };
     var w = window.open('', '_blank');
@@ -1836,7 +1925,8 @@
       'section{position:relative;width:' + sz.w + 'mm;height:' + sz.h + 'mm;overflow:hidden;background:#fff;page-break-after:always;break-after:page;margin:0 auto 10mm}' +
       'section:last-child{page-break-after:auto;break-after:auto}' +
       'section img{position:absolute;inset:0;width:100%;height:100%;opacity:.45}' +
-      '.nm,.ln{transform:translate(' + v.x + 'mm,' + v.y + 'mm)}' +
+      '.nm,.ln,.jz{transform:translate(' + v.x + 'mm,' + v.y + 'mm)}' +
+      '.jz{position:absolute;left:62.35%;width:8.15%;bottom:37.4%;font-family:"Open Sans",Arial,sans-serif;font-weight:600;color:#222;text-align:center;line-height:1}' +
       '.nm{position:absolute;left:45.5%;width:40.4%;bottom:48.8%;font-family:"Open Sans",Arial,sans-serif;font-weight:600;color:#222;text-align:center;line-height:1.1;white-space:nowrap}' +
       '.ln{position:absolute;left:45.47%;width:40.42%;top:51.81%;border-top:.3mm solid #000}' +
       '.tx{position:absolute;left:8%;right:8%;bottom:5%;font:' + Math.max(8, Math.round(11 * k)) + 'pt Arial,sans-serif;color:#444;text-align:center}' +
@@ -1846,6 +1936,184 @@
     var imgs = w.document.images, left = imgs.length, go = function () { setTimeout(function () { w.focus(); w.print(); }, 400); };
     var tick = function () { if (--left <= 0) (w.document.fonts && w.document.fonts.ready ? w.document.fonts.ready.then(go) : go()); };
     for (var i = 0; i < imgs.length; i++) { if (imgs[i].complete) tick(); else { imgs[i].onload = imgs[i].onerror = tick; } }
+  }
+
+  /* ---------------- office: certificates, class by class ----------------
+     Each certificate is pre-printed; the office prints the child's name (and the juz number on the gold one).
+     Suggestions come from the teacher registers (the office's rewards check); the office can add any certificate. */
+  var CERTS = {
+    effort: { name: 'Behaviour and effort', file: 'cert-qs.jpg' },
+    p18: { name: 'Read Book page 18', file: 'cert-p18.jpg' },
+    read: { name: 'Read Book complete', file: 'cert-read.jpg' },
+    bridge: { name: 'Bridge Book complete', file: 'cert-bridge.jpg' },
+    juz: { name: 'Hifdh of a juz', file: 'cert-juz.jpg' }
+  };
+  var CERT_ORDER = ['p18', 'read', 'bridge', 'juz', 'effort'];
+  // The Certificates list needs the newer Apps Script (getCerts/saveCerts). Turn on once that is deployed.
+  var CERTS_LIVE = false;
+  function certsOn() { return CERTS_LIVE && MODE.office && MODE.school === 'Quran School' && !IN_GOOGLE; }
+  function certTabs(on) {
+    if (!certsOn()) return '';
+    return '<div class="tabs"><button data-ct="res" class="' + (on === 'res' ? 'on' : '') + '">Exam results</button>' +
+      '<button data-ct="cert" class="' + (on === 'cert' ? 'on' : '') + '">Certificates</button></div>';
+  }
+  function wireCertTabs() {
+    view.querySelectorAll('[data-ct]').forEach(function (b) {
+      b.onclick = function () { b.getAttribute('data-ct') === 'cert' ? showCerts() : showProgress(); };
+    });
+  }
+  function certLabel(c) { return c.cert === 'juz' ? 'Juz ' + c.juz : (CERTS[c.cert] || {}).name || c.cert; }
+  function certKey(c) { return [c.school, c.side, c.cls, c.pupil, c.cert, c.juz || ''].map(function (x) { return String(x).replace(/\s+/g, ' ').trim().toLowerCase(); }).join('|'); }
+  function certOpen(c) { return !c.status; }
+  function certSure(c) { return /owed/i.test(c.from || '') || c.from === 'Added'; }
+  function loadCerts(then) {
+    if (S.certs) return then();
+    loading('Loading certificates...');
+    var t = S.nav;
+    call('getCerts', 'Quran School').then(function (x) { S.certs = x || []; if (S.nav === t) then(); }).catch(function (e) {
+      if (S.nav !== t) return;
+      view.innerHTML = tabs() + certTabs('cert') + '<p class="empty">' + (/unknown call/i.test(String(e && e.message || e)) ?
+        'The certificates list needs the newest version of the exams app. Please ask for it to be updated.' :
+        'Could not load the certificates: ' + esc(e && e.message || e)) + '</p>';
+      wireCertTabs();
+    });
+  }
+  function showCerts() {
+    setHeader('', null);
+    if (S.home && S.home.snap) { loading('Loading...'); var t0 = S.nav; var w = setInterval(function () { if (S.nav !== t0) return clearInterval(w); if (!S.home.snap) { clearInterval(w); showCerts(); } }, 250); return; }
+    loadCerts(function () {
+      var html = tabs() + certTabs('cert') + '<p class="hint" style="margin:0 0 8px">Tap a class to print names on certificates. ' +
+        'Suggestions come from the teacher registers; you can add any certificate for any child.</p>' +
+        '<table class="prog"><tr><th>Side</th><th>Class</th><th>To print</th><th>To check</th><th>Printed</th></tr>';
+      (S.home.schools || []).filter(function (s) { return s.name === 'Quran School'; }).forEach(function (s) {
+        s.sides.forEach(function (sd) {
+          sd.classes.forEach(function (c) {
+            var mine = S.certs.filter(function (x) { return x.side === sd.name && x.cls === c.name; });
+            var pr = mine.filter(function (x) { return certOpen(x) && certSure(x); }).length;
+            var ck = mine.filter(function (x) { return certOpen(x) && !certSure(x); }).length;
+            var dn = mine.filter(function (x) { return x.status === 'Printed'; }).length;
+            html += '<tr><td>' + esc(sd.name) + '</td><td><button class="clink" data-cc="' + esc(JSON.stringify([sd.name, c.name])) + '">' + esc(clsName(c.name, s.name, sd.name)) + ' &rsaquo;</button></td>' +
+              '<td class="n"><b>' + (pr || '') + '</b></td><td class="n">' + (ck || '') + '</td><td class="n">' + (dn || '') + '</td></tr>';
+          });
+        });
+      });
+      html += '</table><p><button class="smallbtn" id="crefresh">Refresh</button></p>';
+      view.innerHTML = html; wireCertTabs();
+      view.querySelectorAll('[data-cc]').forEach(function (b) { b.onclick = function () { var a = JSON.parse(b.getAttribute('data-cc')); showCertClass(a[0], a[1]); }; });
+      $('crefresh').onclick = function () { S.certs = null; showCerts(); };
+    });
+  }
+  function showCertClass(side, cls) {
+    var school = 'Quran School';
+    setHeader('<b>Certificates</b>', showCerts);
+    var kids = (S.home.pupils || []).filter(function (p) { return p.school === school && p.side === side && p.cls === cls; }).map(function (p) { return p.pupil; });
+    var mine = S.certs.filter(function (x) { return x.side === side && x.cls === cls; });
+    mine.forEach(function (x) { if (kids.indexOf(x.pupil) < 0) kids.push(x.pupil); });   // a name the list spells differently
+    var by = {}; mine.forEach(function (x) { (by[x.pupil] = by[x.pupil] || []).push(x); });
+    kids.sort(function (a, b) { return (by[b] ? 1 : 0) - (by[a] ? 1 : 0) || a.localeCompare(b); });
+    S.cticks = S.cticks || {};
+    mine.forEach(function (x) { var k = certKey(x); if (!(k in S.cticks)) S.cticks[k] = certOpen(x) && certSure(x) ? 1 : 0; });
+    var chip = function (c) {
+      var k = certKey(c), open = certOpen(c), on = open && S.cticks[k];
+      var tag = c.status === 'Printed' ? '<span class="tag pr">&#10003; Printed</span>' : c.status ? '<span class="tag pr">Not needed</span>' :
+        c.from === 'Added' ? '<span class="tag ad">Added</span>' : /owed/i.test(c.from) ? '<span class="tag ow">Owed</span>' :
+        /ask/i.test(c.from) ? '<span class="tag ck">Ask the teacher first</span>' : '<span class="tag ck">Check it was not given already</span>';
+      return '<div class="chip' + (c.status === 'Printed' ? ' done' : c.status ? ' gone' : '') + '">' +
+        (open ? '<button class="tickbox' + (on ? ' on' : '') + '" data-tk="' + esc(k) + '">' + (on ? '&#10003;' : '') + '</button>' : '<span class="tickbox" style="opacity:.25"></span>') +
+        '<span class="ct"><b>' + esc(certLabel(c)) + '</b>' + tag + (c.why ? '<small>' + esc(c.why) + '</small>' : '') + '</span>' +
+        (open ? '<button class="clinkx" data-nn="' + esc(k) + '">Not needed</button>' : '<button class="clinkx" data-un="' + esc(k) + '">Undo</button>') + '</div>';
+    };
+    var html = '<h1 class="page">' + esc(clsName(cls, school, side)) + '</h1><div class="meta">' + esc(side) + ' &middot; certificates</div>' +
+      '<p class="hint" style="margin:0 0 8px">Ticked certificates get printed. Tap &ldquo;Add certificate&rdquo; to give a child another one.</p>' +
+      kids.map(function (p, i) {
+        var list = (by[p] || []).slice().sort(function (a, b) { return CERT_ORDER.indexOf(a.cert) - CERT_ORDER.indexOf(b.cert) || (b.juz || 0) - (a.juz || 0); });
+        return '<div class="ckid"><div class="kn"><span>' + esc(p) + '</span><button class="clinkx" data-add="' + i + '">+ Add certificate</button></div>' +
+          (list.length ? list.map(chip).join('') : '<div class="none">Nothing suggested</div>') + '</div>';
+      }).join('') +
+      '<div class="printbar"><button class="pri bigbtn" id="cprint"></button><span class="hint" id="szline" style="margin:0"></span><button class="smallbtn" id="nudge">Printer settings</button></div>';
+    view.innerHTML = html;
+    var find = function (k) { return S.certs.filter(function (x) { return certKey(x) === k; })[0]; };
+    var ticked = function () { return mine.filter(function (x) { return certOpen(x) && S.cticks[certKey(x)]; }); };
+    var paint = function () {
+      var n = ticked().length; $('cprint').disabled = !n;
+      $('cprint').textContent = n ? 'Print ' + n + (n === 1 ? ' certificate' : ' certificates') : 'Tick a certificate to print';
+      var z = getSize(); $('szline').textContent = 'Pre-printed certificates: ' + (z.k === 'C' ? z.w + ' × ' + z.h + ' mm' : z.k) + '.';
+    };
+    var redraw = function () { var y = window.scrollY; showCertClass(side, cls); window.scrollTo(0, y); };
+    var save = function (list, msg) {
+      return call('saveCerts', list).then(function () { if (msg) toast(msg); }).catch(function (e) { toast('Not saved: ' + (e && e.message || e), 5000); });
+    };
+    view.querySelectorAll('[data-tk]').forEach(function (b) {
+      b.onclick = function () { var k = b.getAttribute('data-tk'); S.cticks[k] = S.cticks[k] ? 0 : 1;
+        b.className = 'tickbox' + (S.cticks[k] ? ' on' : ''); b.innerHTML = S.cticks[k] ? '&#10003;' : ''; paint(); };
+    });
+    view.querySelectorAll('[data-nn],[data-un]').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-nn') || b.getAttribute('data-un'), c = find(k); if (!c) return;
+        c.status = b.hasAttribute('data-nn') ? 'Not needed' : ''; S.cticks[k] = c.status ? 0 : (certSure(c) ? 1 : 0);
+        save([c]); redraw();
+      };
+    });
+    view.querySelectorAll('[data-add]').forEach(function (b) {
+      b.onclick = function () { addCert(school, side, cls, kids[+b.getAttribute('data-add')], redraw); };
+    });
+    paint();
+    $('nudge').onclick = function () { askNudge.kind = 'effort'; askNudge(); var t = setInterval(function () { if ($('modal').style.display === 'none') { clearInterval(t); paint(); } }, 400); };
+    $('cprint').onclick = function () {
+      var all = ticked(), groups = CERT_ORDER.map(function (kd) { return { kind: kd, list: all.filter(function (c) { return c.cert === kd; }) }; }).filter(function (g) { return g.list.length; });
+      var printGroup = function (g) {
+        printCerts(g.list.map(function (c) { return { pupil: c.pupil, juz: c.juz }; }), false, g.kind);
+        setTimeout(function () {
+          modal('<h3>Did they print properly?</h3><p>' + g.list.length + ' &times; <b>' + esc(g.kind === 'juz' ? 'gold juz certificate' : CERTS[g.kind].name) + '</b></p>' +
+            '<p class="hint">Tap Yes to mark them printed, so they are not printed twice.</p><div class="acts"><button id="mc">No, not yet</button><button class="pri" id="mo">Yes, printed</button></div>');
+          $('mc').onclick = function () { closeModal(); if (groups.length > 1) pick(); };
+          $('mo').onclick = function () {
+            g.list.forEach(function (c) { c.status = 'Printed'; S.cticks[certKey(c)] = 0; });
+            g.done = true; save(g.list, 'Marked as printed'); closeModal();
+            if (groups.some(function (x) { return !x.done; })) pick(); else redraw();
+          };
+        }, 1500);
+      };
+      var pick = function () {
+        modal('<h3>Print certificates</h3><p class="hint" style="margin:0 0 6px">Each design is printed separately. Put that design&rsquo;s blank certificates in the printer, then tap Print.</p>' +
+          groups.map(function (g, i) {
+            return '<div class="grp"><span><b>' + g.list.length + ' &times; ' + esc(g.kind === 'juz' ? 'Gold juz certificate' : CERTS[g.kind].name) + '</b>' +
+              (g.kind === 'juz' ? '<small style="display:block;color:var(--second)">' + esc(g.list.map(function (c) { return 'Juz ' + c.juz; }).join(', ')) + '</small>' : '') + '</span>' +
+              (g.done ? '<span class="tag pr">&#10003; Printed</span>' : '<button class="pri smallbtn" data-g="' + i + '">Print</button>') + '</div>';
+          }).join('') + '<div class="acts"><button id="mc">Close</button></div>');
+        $('mc').onclick = function () { closeModal(); redraw(); };
+        document.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { closeModal(); printGroup(groups[+b.getAttribute('data-g')]); }; });
+      };
+      if (groups.length === 1) printGroup(groups[0]); else pick();
+    };
+  }
+  function addCert(school, side, cls, pupil, done) {
+    var pickK = 'effort';
+    modal('<h3>Add a certificate</h3><p class="hint" style="margin:0">For <b>' + esc(pupil) + '</b></p>' +
+      '<div class="kindbtns">' + CERT_ORDER.map(function (k) {
+        return '<button data-kind="' + k + '"><img src="' + esc(CERTS[k].file) + '" alt="">' + esc(CERTS[k].name) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="nudge" id="jzrow" style="display:none"><span>Which juz?</span><input id="jzin" type="number" min="1" max="30" style="width:90px" placeholder="e.g. 29"></div>' +
+      '<input id="whyin" placeholder="Reason (optional), e.g. finished juz 29 on 20 Nov">' +
+      '<div class="acts"><button id="mc">Cancel</button><button class="pri" id="mo">Add</button></div>');
+    var draw = function () {
+      document.querySelectorAll('[data-kind]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-kind') === pickK); });
+      $('jzrow').style.display = pickK === 'juz' ? 'flex' : 'none';
+    };
+    document.querySelectorAll('[data-kind]').forEach(function (b) { b.onclick = function () { pickK = b.getAttribute('data-kind'); draw(); if (pickK === 'juz') $('jzin').focus(); }; });
+    draw();
+    $('mc').onclick = closeModal;
+    $('mo').onclick = function () {
+      var jz = pickK === 'juz' ? Math.round(+$('jzin').value) : '';
+      if (pickK === 'juz' && !(jz >= 1 && jz <= 30)) { $('jzin').focus(); return toast('Type the juz number (1 to 30)'); }
+      var c = { school: school, side: side, cls: cls, pupil: pupil, cert: pickK, juz: jz, why: $('whyin').value.replace(/\s+/g, ' ').trim(), from: 'Added', status: '' };
+      var k = certKey(c), have = S.certs.filter(function (x) { return certKey(x) === k; })[0];
+      if (have) { have.status = ''; S.cticks[k] = 1; call('saveCerts', [have]); closeModal(); return done(); }
+      S.certs.push(c); S.cticks[k] = 1;
+      $('mo').disabled = true;
+      call('saveCerts', [c]).then(function () { toast('Added'); }).catch(function (e) { toast('Not saved: ' + (e && e.message || e), 5000); });
+      closeModal(); done();
+    };
   }
 
   $('modal').onclick = function (e) { if (e.target === $('modal')) closeModal(); };
