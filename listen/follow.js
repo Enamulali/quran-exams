@@ -48,7 +48,7 @@
   var el = document.createElement('div');
   el.className = 'rd'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = '<div class="rd-head"><div class="ti"><b id="rdT"></b><span>Tap an āyah to go to it</span></div>' +
-    '<div class="rd-view" role="group" aria-label="View"><button data-v="mushaf">Muṣḥaf</button><button data-v="words">Word by word</button></div>' +
+    '<div class="rd-view" role="group" aria-label="View"><button data-v="mushaf">Muṣḥaf</button><button data-v="words">Text</button></div>' +
     '<button class="rd-x" id="rdX" aria-label="Close the text">Close</button></div><div class="rd-body" id="rdB"></div>';
   document.body.appendChild(el);
 
@@ -80,34 +80,15 @@
     if (r.top < b.top + 30 || r.bottom > b.bottom - 30) body.scrollTo({ top: body.scrollTop + r.top - b.top - b.height / 3, behavior: 'smooth' });
   }
   function tick() {
-    if (!data || !au) return;
-    var t = au.currentTime, i = -1, w = -1;
-    if (data.e && data.e.length) {            // the last word heard at or before now
-      var lo = 0, hi = data.e.length - 1, f = -1;
-      while (lo <= hi) { var mid = (lo + hi) >> 1; if (data.e[mid][0] <= t) { f = mid; lo = mid + 1; } else hi = mid - 1; }
-      if (f >= 0) { i = data.e[f][1]; w = data.e[f][2]; }
-    } else if (data.t) {
-      for (var k = 0; k < data.t.length; k++) { if (t >= data.t[k]) i = k; else break; }
-    }
-    if (view === 'words') {
-      var key = i + ':' + w;
-      if (key !== curW) {
-        curW = key;
-        var old = body.querySelector('.rd-w.on'); if (old) old.classList.remove('on');
-        var nw = body.querySelector('.rd-ay[data-i="' + i + '"] .rd-w[data-k="' + w + '"]'); if (nw) nw.classList.add('on');
-      }
-    }
+    if (!data) return;
+    var i = window.Recite ? Recite.ayah() : -2;          // the āyah whose recording is playing (-1 = basmala)
     if (i === cur) return;
     cur = i;
-    if (view === 'words') {
-      body.querySelectorAll('.rd-ay').forEach(function (s) { s.classList.toggle('on', +s.getAttribute('data-i') === i); });
-      inView(body.querySelector('.rd-ay.on'));
-    } else {
-      body.querySelectorAll('.mp polygon').forEach(function (s) { s.classList.toggle('on', +s.getAttribute('data-i') === i); });
-      inView(body.querySelector('.mp polygon.on'));
-    }
+    body.querySelectorAll('.rd-ay').forEach(function (s) { s.classList.toggle('on', +s.getAttribute('data-i') === i); });
+    body.querySelectorAll('.mp polygon').forEach(function (s) { s.classList.toggle('on', +s.getAttribute('data-i') === i); });
+    inView(body.querySelector(view === 'words' ? '.rd-ay.on' : '.mp polygon.on'));
   }
-  function jump(i) { if (!au || !data.t || i < 0) return; au.currentTime = data.t[i] + 0.05; userScroll = 0; au.play().catch(function () {}); }
+  function jump(i) { if (!window.Recite || i < -1) return; userScroll = 0; Recite.go(i); }
   function draw(d) {
     data = d; cur = -2; curW = '';
     var html = '';
@@ -124,14 +105,14 @@
         d.a.map(function (x, i) {
           var words = d.g ? d.g[i].map(function (w, k) { return '<span class="rd-w" data-k="' + k + '">' + w + '</span>'; }).join(' ') : x;
           return '<span class="rd-ay" data-i="' + i + '">' + words + ' <span class="rd-n">﴿' + ar(i + 1) + '﴾</span></span> ';
-        }).join('') + '</div><p class="rd-tip">Shaykh al-Minshāwī reads each part and the children repeat it. Each word lights up as it is read.</p>';
+        }).join('') + '</div><p class="rd-tip">Shaykh al-Minshāwī reads each āyah and the children repeat it.</p>';
     }
     body.innerHTML = html; body.scrollTop = 0;
     body.querySelectorAll('.rd-ay, .mp polygon').forEach(function (s) { s.addEventListener('click', function () { jump(+s.getAttribute('data-i')); }); });
     tick();
   }
   window.Follow = {
-    attach: function (audio) { au = audio; au.addEventListener('timeupdate', tick); au.addEventListener('seeked', tick); },
+    attach: function (audio) { au = audio; document.addEventListener('recite-ayah', tick); },
     show: function (n, title) {        // load (once) and open the text for sūrah n
       num = n; fit();
       el.querySelector('#rdT').textContent = title || ('Sūrah ' + n);
@@ -144,5 +125,45 @@
     },
     close: function () { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); },
     isOpen: function () { return el.classList.contains('open'); }
+  };
+
+  /* Recite: the with-children recording cut into one file per āyah (everyayah.com, Minshawy_Teacher_128kbps).
+     Plays the basmala, then each āyah in turn; the next file is fetched early so the gap is tiny. */
+  var EA = 'https://everyayah.com/data/Minshawy_Teacher_128kbps/';
+  var pre = new Audio(); pre.preload = 'auto';
+  var R = { n: 0, count: 0, i: -1, list: [], a: null };
+  function file(n, ay) { return EA + ('00' + n).slice(-3) + ('00' + ay).slice(-3) + '.mp3'; }
+  function fire(name, detail) { document.dispatchEvent(new CustomEvent(name, { detail: detail })); }
+  function setTrack(k, go) {
+    R.k = k; R.i = R.list[k][0];
+    R.a.src = R.list[k][1];
+    if (R.list[k + 1]) pre.src = R.list[k + 1][1];
+    fire('recite-ayah', { i: R.i, k: k, of: R.count });
+    progress();
+    if (go) R.a.play().catch(function () {});
+  }
+  function progress() {
+    var a = R.a, part = a && a.duration ? Math.min(1, a.currentTime / a.duration) : 0;
+    fire('recite-progress', { f: R.list.length ? (R.k + part) / R.list.length : 0, i: R.i, of: R.count });
+  }
+  window.Recite = {
+    attach: function (audio) {
+      R.a = audio;
+      audio.addEventListener('timeupdate', progress);
+      audio.addEventListener('ended', function () {
+        if (R.k < R.list.length - 1) setTrack(R.k + 1, true); else fire('recite-end', { n: R.n });
+      });
+    },
+    load: function (n, count, go) {      // sūrah n with `count` āyāt; basmala first except al-Fātiḥah and at-Tawbah
+      R.n = n; R.count = count; R.list = [];
+      if (n !== 1 && n !== 9) R.list.push([-1, file(1, 1)]);
+      for (var k = 1; k <= count; k++) R.list.push([k - 1, file(n, k)]);
+      setTrack(0, go);
+    },
+    play: function () { if (R.a) R.a.play().catch(function () {}); },
+    go: function (i) { var k = R.list.findIndex(function (x) { return x[0] === i; }); if (k >= 0) setTrack(k, true); },
+    seek: function (f) { if (!R.list.length) return; setTrack(Math.min(R.list.length - 1, Math.max(0, Math.floor(f * R.list.length))), !R.a.paused); },
+    ayah: function () { return R.list.length ? R.i : -2; },
+    surah: function () { return R.n; }
   };
 })();
