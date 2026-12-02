@@ -46,6 +46,10 @@
     '.bx{position:absolute;border-radius:.4%;cursor:pointer;transition:background .2s}' +
     '.bx.on,.bx.lit{background:rgba(255,204,0,.34);mix-blend-mode:multiply}' +
     '.bx.out{background:rgba(255,255,255,.62)}' +
+    '.dl{position:absolute;display:flex;flex-direction:row;direction:rtl;align-items:center;justify-content:center;white-space:nowrap;color:#111;line-height:1;pointer-events:none}' +
+    '.dl.j{justify-content:space-between}' +
+    '.dl .qw{pointer-events:auto;padding:0;border-radius:0}.dp .qw.on{background:none;color:inherit}' +
+    '.dhl{position:absolute;border-radius:.4%;background:rgba(255,204,0,.34);mix-blend-mode:multiply;pointer-events:none}' +
     /* our own digital blue page (comparison): the same muṣḥaf letters inside a light-blue frame */
     '.dgf{--pat:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2724%27 height=%2724%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 fill=%27%233a9bd2%27/%3E%3Cpath d=%27M12 3c2.2 3 2.2 6 0 9-2.2-3-2.2-6 0-9zM12 21c-2.2-3-2.2-6 0-9 2.2 3 2.2 6 0 9zM3 12c3-2.2 6-2.2 9 0-3 2.2-6 2.2-9 0zM21 12c-3 2.2-6 2.2-9 0 3-2.2 6-2.2 9 0z%27 fill=%27%23d6f0fb%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%271.6%27 fill=%27%230b4a74%27/%3E%3Cpath d=%27M0 0l4 4M24 0l-4 4M0 24l4-4M24 24l-4-4%27 stroke=%27%2385cbeb%27 stroke-width=%271.4%27/%3E%3C/svg%3E");background:var(--pat) 0 0/1.25em 1.25em;padding:.95em;border-radius:3px;box-shadow:0 0 0 .14em #0b4a74,inset 0 0 0 .1em #0b4a74,0 2px 8px rgba(0,0,0,.12);flex:none}' +
     '.dgf .qp{background:#e9f5fb;color:#111;border-radius:0;box-shadow:0 0 0 .1em #0b4a74,0 0 0 .26em #e9f5fb,0 0 0 .34em #0b4a74}' +
@@ -104,7 +108,7 @@
     var p = document.getElementById('player');
     if (p) document.documentElement.style.setProperty('--rd-bottom', p.offsetHeight + 'px');
   }
-  window.addEventListener('resize', function () { fit(); if (num) sizePages(); });
+  window.addEventListener('resize', function () { fit(); if (num) { sizePages(); if (body.querySelector('.dp')) digitalHi(); } });
 
   function word(w, pg) {
     return '<span class="qw" data-s="' + w[1] + '" data-a="' + w[2] + '" style="font-family:p' + pg + '">' + w[0] + '</span>';
@@ -143,11 +147,20 @@
   function getBlue(pg) { return blue[pg] ? Promise.resolve(blue[pg]) : json('blue/' + ('00' + pg).slice(-3) + '.json?v=2').then(function (d) { blue[pg] = d; return d; }); }
   function bluePage(d) {
     var pc = function (v, of) { return (v / of * 100).toFixed(3) + '%'; };
-    var bx = d.b.map(function (x) {
+    var bx = d.b.filter(function (x) { return !d.dd || x[1] === 0; }).map(function (x) {
       var st = 'left:' + pc(x[2], d.w) + ';top:' + pc(x[3], d.h) + ';width:' + pc(x[4] - x[2], d.w) + ';height:' + pc(x[5] - x[3], d.h);
       return x[1] ? '<i class="bx" data-s="' + x[0] + '" data-a="' + x[1] + '" style="' + st + '"></i>' : '<i class="bx" data-bs="' + x[0] + '" style="' + st + '"></i>';
     }).join('');
-    return '<div class="qpw"><div class="bp" data-p="' + d.p + '" data-r="' + (d.h / d.w) + '"><img src="' + BASE + 'blue/' + ('00' + d.p).slice(-3) + '.webp?v=2" alt="Page ' + d.p + '" decoding="async">' + bx + '</div></div>';
+    var src = 'blue/' + ('00' + d.p).slice(-3) + '.webp?v=2', txt = '';
+    if (d.dd) {                                   // digital: repainted page + lettering in the printed places
+      src = 'blue/d' + ('00' + d.p).slice(-3) + '.webp?v=1';
+      var words = {}; d.q.l.forEach(function (x) { if (x[1] === 'w') words[x[0]] = x[2]; });
+      txt = d.dd.lines.map(function (L) {
+        var st = 'left:' + pc(L[1], d.w) + ';top:' + pc(L[2], d.h) + ';width:' + pc(L[3] - L[1], d.w) + ';height:' + pc(L[4] - L[2], d.h) + ';font-family:p' + d.p;
+        return '<div class="dl" style="' + st + '">' + (words[L[0]] || []).map(function (w) { return '<span class="qw" data-s="' + w[1] + '" data-a="' + w[2] + '">' + w[0] + '</span>'; }).join('') + '</div>';
+      }).join('');
+    }
+    return '<div class="qpw"><div class="bp' + (d.dd ? ' dp' : '') + '" data-p="' + d.p + '" data-r="' + (d.h / d.w) + '"><img src="' + BASE + src + '" alt="Page ' + d.p + '" decoding="async">' + txt + bx + '</div></div>';
   }
   // Fit each page to the screen: as large as possible while the whole page shows.
   function sizePages() {
@@ -155,6 +168,14 @@
     body.querySelectorAll('.bp').forEach(function (p) {
       var r = +p.getAttribute('data-r'), w = Math.min(W, H / r);
       p.style.width = w + 'px'; p.style.height = (w * r) + 'px';
+      if (!p.classList.contains('dp')) return;
+      var ls = [].slice.call(p.querySelectorAll('.dl')); p.style.fontSize = '20px';
+      ls.forEach(function (l) { l.classList.remove('j'); var n = 0; l.querySelectorAll('span').forEach(function (s) { n += s.getBoundingClientRect().width; }); l._n = n; l._w = l.getBoundingClientRect().width; });
+      var mx = Math.max.apply(null, ls.map(function (l) { return l._n; }));
+      var full = ls.filter(function (l) { return l._n > mx * 0.8; }).map(function (l) { return l._w / l._n; }).sort(function (a, b) { return a - b; });
+      var f = 20 * (full.length ? full[Math.floor(full.length / 2)] : 1) * 0.955;
+      p.style.fontSize = f + 'px';
+      ls.forEach(function (l) { var need = l._n * f / 20; if (need > l._w) l.style.fontSize = (f * l._w / need) + 'px'; if (l._n > mx * 0.8) l.classList.add('j'); });
     });
     body.querySelectorAll('.qp').forEach(function (p) {
       p.style.fontSize = '20px'; p.style.width = 'auto';
@@ -170,7 +191,7 @@
     });
   }
   function draw() {
-    if (view === 'page' && MUS !== 'digital' && BINDEX && BINDEX[num]) return drawBlue();   // blue page where ready; otherwise the drawn page
+    if (view === 'page' && BINDEX && BINDEX[num]) return drawBlue();   // blue page where ready; otherwise the drawn page
     var n = num;
     var want = (INDEX && INDEX[n]) || [];
     if (!want.length) { body.className = 'rd-body'; body.innerHTML = '<div class="rd-none">The muṣḥaf for this sūrah is not on here yet. Listen and repeat with the children.</div>'; return; }
@@ -193,7 +214,10 @@
     var n = num, want = (BINDEX && BINDEX[n]) || [];
     if (!want.length) { body.className = 'rd-body'; body.innerHTML = '<div class="rd-none">The muṣḥaf for this sūrah is not on here yet. Listen and repeat with the children.</div>'; return; }
     body.innerHTML = '<div class="rd-none">Loading the muṣḥaf…</div>';
-    Promise.all(want.map(getBlue)).then(function (ds) {
+    var extra = MUS === 'digital' ? Promise.all(want.map(function (pg) { return Promise.all([json('blue/d' + ('00' + pg).slice(-3) + '.json?v=1').catch(function () { return null; }), getPage(pg).catch(function () { return null; }), pageFont(pg)]); })) : Promise.resolve(null);
+    Promise.all([Promise.all(want.map(getBlue)), extra]).then(function (r) {
+      var ds = r[0], ex = r[1];
+      if (ex) ds = ds.map(function (d, i) { return ex[i][0] && ex[i][1] ? Object.assign({ dd: ex[i][0], q: ex[i][1] }, d) : d; });   // no digital page (al-Fātiḥah): the real one
       if (num !== n || view !== 'page') return;
       cur = '';
       body.className = 'rd-body mus';
@@ -208,6 +232,20 @@
       });
     });
   }
+  function digitalHi() {                     // digital page: one block per line over the lit āyah's words
+    body.querySelectorAll('.dhl').forEach(function (e) { e.remove(); });
+    body.querySelectorAll('.dp').forEach(function (pg) {
+      var pr = pg.getBoundingClientRect();
+      pg.querySelectorAll('.dl').forEach(function (l) {
+        var on = l.querySelectorAll('.qw.on'); if (!on.length) return;
+        var a = Infinity, z = -Infinity, lr = l.getBoundingClientRect();
+        on.forEach(function (w) { var r = w.getBoundingClientRect(); a = Math.min(a, r.left); z = Math.max(z, r.right); });
+        var h = document.createElement('i'); h.className = 'dhl';
+        h.style.cssText = 'left:' + (a - pr.left - 3) + 'px;top:' + (lr.top - pr.top) + 'px;width:' + (z - a + 6) + 'px;height:' + lr.height + 'px';
+        pg.appendChild(h);
+      });
+    });
+  }
   function tick(force) {
     if (!num || !window.Recite) return;
     var i = Recite.ayah(), s = Recite.surah(), key = s + ':' + i;
@@ -218,6 +256,7 @@
     var first = null;
     if (i >= 0) body.querySelectorAll('[data-s="' + s + '"][data-a="' + (i + 1) + '"]').forEach(function (w) { w.classList.add('on'); if (!first) first = w; });
     else if (i === -1) { first = body.querySelector('[data-bs="' + s + '"]'); if (first) first.classList.add('lit'); }
+    if (body.querySelector('.dp')) digitalHi();
     if (first && el.classList.contains('open') && Date.now() - userScroll > 4000) {
       var r = first.getBoundingClientRect(), b = body.getBoundingClientRect();
       if (r.top < b.top + 20 || r.bottom > b.bottom - 20) {
