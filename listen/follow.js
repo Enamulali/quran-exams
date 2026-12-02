@@ -140,14 +140,14 @@
     var pg = '<div class="qp" data-p="' + d.p + '">' + rows.join('') + '<div class="no">' + d.p + '</div></div>';
     return '<div class="qpw">' + (MUS === 'digital' ? '<div class="dgf">' + pg + '</div>' : pg) + '</div>';
   }
-  function getBlue(pg) { return blue[pg] ? Promise.resolve(blue[pg]) : json('blue/' + ('00' + pg).slice(-3) + '.json?v=1').then(function (d) { blue[pg] = d; return d; }); }
+  function getBlue(pg) { return blue[pg] ? Promise.resolve(blue[pg]) : json('blue/' + ('00' + pg).slice(-3) + '.json?v=2').then(function (d) { blue[pg] = d; return d; }); }
   function bluePage(d) {
     var pc = function (v, of) { return (v / of * 100).toFixed(3) + '%'; };
     var bx = d.b.map(function (x) {
       var st = 'left:' + pc(x[2], d.w) + ';top:' + pc(x[3], d.h) + ';width:' + pc(x[4] - x[2], d.w) + ';height:' + pc(x[5] - x[3], d.h);
       return x[1] ? '<i class="bx" data-s="' + x[0] + '" data-a="' + x[1] + '" style="' + st + '"></i>' : '<i class="bx" data-bs="' + x[0] + '" style="' + st + '"></i>';
     }).join('');
-    return '<div class="qpw"><div class="bp" data-p="' + d.p + '" data-r="' + (d.h / d.w) + '"><img src="' + BASE + 'blue/' + ('00' + d.p).slice(-3) + '.webp?v=1" alt="Page ' + d.p + '" decoding="async">' + bx + '</div></div>';
+    return '<div class="qpw"><div class="bp" data-p="' + d.p + '" data-r="' + (d.h / d.w) + '"><img src="' + BASE + 'blue/' + ('00' + d.p).slice(-3) + '.webp?v=2" alt="Page ' + d.p + '" decoding="async">' + bx + '</div></div>';
   }
   // Fit each page to the screen: as large as possible while the whole page shows.
   function sizePages() {
@@ -237,7 +237,7 @@
       num = n; fit();
       el.querySelector('#rdT').textContent = title || ('Sūrah ' + n);
       el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
-      var ready = INDEX ? Promise.resolve() : Promise.all([json('qpc/index.json?v=1'), json('qpc/basmala.json'), json('blue/index.json?v=1').catch(function () { return {}; })]).then(function (r) { INDEX = r[0]; BAS = r[1].basmala; BINDEX = r[2]; });
+      var ready = INDEX ? Promise.resolve() : Promise.all([json('qpc/index.json?v=1'), json('qpc/basmala.json'), json('blue/index.json?v=2').catch(function () { return {}; })]).then(function (r) { INDEX = r[0]; BAS = r[1].basmala; BINDEX = r[2]; });
       ready.then(draw).catch(function () { body.innerHTML = '<div class="rd-none">The muṣḥaf could not load. Check the signal and try again.</div>'; });
     },
     close: function () { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); },
