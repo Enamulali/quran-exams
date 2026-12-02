@@ -155,14 +155,14 @@
 <audio id="au" preload="none"></audio>
 <script>
 // Always show the newest version: browsers keep this page for up to 10 minutes, so ask the server directly once.
-var PAGE_VERSION = '2026-12-03b';
+var PAGE_VERSION = '2026-12-03c';
 fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
   var m = t.match(/PAGE_VERSION = '([^']+)'/);
   if (m && m[1] !== PAGE_VERSION) location.replace(location.pathname + '?v=' + m[1]);
 }).catch(function () {});
 </script>
 <script src="children.js?v=2026-12-02d"></script>
-<script src="follow.js?v=2026-12-03b"></script>
+<script src="follow.js?v=2026-12-03c"></script>
 <script>
 // Juz 'Amma (78-114) and al-Fatihah: number, name, Arabic, ayahs
 var S = [[1,'Al-Fātiḥah','الفاتحة',7],[78,'An-Nabaʾ','النبأ',40],[79,'An-Nāziʿāt','النازعات',46],[80,'ʿAbasa','عبس',42],[81,'At-Takwīr','التكوير',29],
@@ -176,7 +176,7 @@ var S = [[1,'Al-Fātiḥah','الفاتحة',7],[78,'An-Nabaʾ','النبأ',40]
 // sūrahs from the higher juz that children in the older classes are on (the recording covers the whole Qur'an)
 var MORE = [[24,'An-Nūr','النور',64],[28,'Al-Qaṣaṣ','القصص',88],[29,'Al-ʿAnkabūt','العنكبوت',69],[43,'Az-Zukhruf','الزخرف',89],[44,'Ad-Dukhān','الدخان',59],
   [45,'Al-Jāthiyah','الجاثية',37],[49,'Al-Ḥujurāt','الحجرات',18],[54,'Al-Qamar','القمر',55],[55,'Ar-Raḥmān','الرحمن',78],[56,'Al-Wāqiʿah','الواقعة',96],
-  [57,'Al-Ḥadīd','الحديد',29],[58,'Al-Mujādilah','المجادلة',22],[59,'Al-Ḥashr','الحشر',24],[63,'Al-Munāfiqūn','المنافقون',11],[64,'At-Taghābun','التغابن',18],
+  [57,'Al-Ḥadīd','الحديد',29],[58,'Al-Mujādilah','المجادلة',22],[59,'Al-Ḥashr','الحشر',24],[60,'Al-Mumtaḥanah','الممتحنة',13],[61,'Aṣ-Ṣaff','الصف',14],[62,'Al-Jumuʿah','الجمعة',11],[63,'Al-Munāfiqūn','المنافقون',11],[64,'At-Taghābun','التغابن',18],
   [65,'Aṭ-Ṭalāq','الطلاق',12],[66,'At-Taḥrīm','التحريم',12],[67,'Al-Mulk','الملك',30],[68,'Al-Qalam','القلم',52],[69,'Al-Ḥāqqah','الحاقة',52],
   [70,'Al-Maʿārij','المعارج',44],[71,'Nūḥ','نوح',28],[72,'Al-Jinn','الجن',28],[73,'Al-Muzzammil','المزمل',20],[74,'Al-Muddaththir','المدثر',56],
   [75,'Al-Qiyāmah','القيامة',40],[76,'Al-Insān','الإنسان',31],[77,'Al-Mursalāt','المرسلات',50]];
@@ -187,7 +187,8 @@ var SRC = 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/';   // al-Mushaf
 var WEEK = [
   ['Ustaadh Abu Yahya', 'Juz ʿAmma', [80, 81, 82, 85, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98]],
   ['Ustaadh Sofian', 'Short sūrahs', [96, 98, 100, 103, 104, 105, 106, 107, 109, 110]],
-  ['Ustaadh Hussein', 'Higher Juz ʿAmma', [78, 79, 85, 86, 88, 89, 90, 98, 99, 100, 101]]
+  ['Ustaadh Hussein', 'Higher Juz ʿAmma', [78, 79, 85, 86, 88, 89, 90, 98, 99, 100, 101]],
+  ['Ustaadh Khalid', 'Juz 28 and 29', [64, 66, 70, 71, 72, 73]]
 ];
 
 var au = document.getElementById('au'), queue = [], qi = -1, rows = [];
@@ -208,7 +209,11 @@ function drawWeek() {
 function drawAll() {
   var list = S.map(function (s) { return s[0]; }).filter(function (n) { return n !== 1; }).sort(function (a, b) { return b - a; });
   $('all').innerHTML = '<div class="head"><h2>Start here</h2></div><div class="list" data-q="1">' + row(1) + '</div>' +
-    '<div class="head"><h2>Juz ʿAmma</h2><span class="note">From An-Nās, the way children learn</span></div><div class="list" data-q="' + list.join(',') + '">' + list.map(function (n) { return row(n); }).join('') + '</div>';
+    '<div class="head"><h2>Juz ʿAmma</h2><span class="note">From An-Nās, the way children learn</span></div><div class="list" data-q="' + list.join(',') + '">' + list.map(function (n) { return row(n); }).join('') + '</div>' +
+    [['Juz 29', 77, 67], ['Juz 28', 66, 58]].map(function (j) {
+      var l = []; for (var n = j[1]; n >= j[2]; n--) l.push(n);
+      return '<div class="head"><h2>' + j[0] + '</h2><span class="note">From ' + BY[j[1]][1] + ' back to ' + BY[j[2]][1] + '</span></div><div class="list" data-q="' + l.join(',') + '">' + l.map(function (n) { return row(n); }).join('') + '</div>';
+    }).join('');
 }
 function wire() {
   rows = Array.prototype.slice.call(document.querySelectorAll('.row'));

@@ -16,6 +16,7 @@
     ':root[data-theme="dark"] .rd{--qbg:#121212}' +
     '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rd{--qbg:#121212}}' +
     '.rd.open{transform:none}' +
+    '.rd{touch-action:pinch-zoom;overscroll-behavior:contain}html.rd-lock,html.rd-lock body{overflow:hidden}' +
     '.rd-head{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px 16px;background:var(--cell);border-bottom:.5px solid var(--sep)}' +
     '.rd-head .ti{flex:1;min-width:0}.rd-head b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rd-head span{font-size:12px;color:var(--label2)}' +
     '.rd-view{display:flex;background:var(--fill);border-radius:9px;padding:2px;flex:none}' +
@@ -24,10 +25,20 @@
     ':root[data-theme="dark"] .rd-view button[aria-pressed="true"]{background:#636366}' +
     '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rd-view button[aria-pressed="true"]{background:#636366}}' +
     '.rd-x{min-width:44px;height:44px;border-radius:22px;display:grid;place-items:center;font-size:15px;font-weight:600;color:var(--accent);flex:none}' +
-    '.rd-body{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}' +
-    '.rd-body.mus{scroll-snap-type:y mandatory}' +
+    '.rd-body{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}' +
+    '.pgr{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:pinch-zoom}' +
+    '.trk{display:flex;flex-direction:row-reverse;height:100%;transition:transform .38s cubic-bezier(.32,.72,0,1);will-change:transform}' +
+    '.trk.now{transition:none}' +
+    '.pnav{flex:none;display:flex;flex-direction:column;align-items:center;gap:0;padding:2px 12px 4px}' +
+    '.pnav .pnr{display:flex;align-items:center;gap:6px}' +
+    '.pnav button{width:44px;height:36px;border-radius:18px;display:grid;place-items:center;color:var(--accent)}' +
+    '.pnav button:disabled{color:var(--label3)}.pnav button svg{width:20px;height:20px}' +
+    '.pnav .pc{min-width:96px;text-align:center;font:13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--label2);font-variant-numeric:tabular-nums}' +
+    '.pnav .cr{font:10.5px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--label3);text-align:center}' +
+    '@media (hover: hover) and (pointer: fine){.pnav button:not(:disabled):hover{background:var(--fill)}}' +
     /* a muṣḥaf page */
-    '.qpw{height:100%;display:flex;align-items:center;justify-content:center;scroll-snap-align:start;padding:8px 0;box-sizing:border-box}' +
+    '.qpw{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box;min-width:0}' +
+    '.two .qpw{flex-basis:50%}.two .qpw.r{justify-content:flex-start;padding-left:2px}.two .qpw.l{justify-content:flex-end;padding-right:2px}' +
     '.qp{background:var(--qbg);color:var(--label);border-radius:6px;box-shadow:0 0 0 .5px var(--sep),0 1px 3px rgba(0,0,0,.06);padding:.55em .7em .3em;box-sizing:border-box}' +
     '.qp .ln{height:1.86em;display:flex;align-items:center;justify-content:center;direction:rtl;white-space:nowrap;gap:.18em}' +
     '.qp .ln.j{justify-content:space-between;gap:0}' +
@@ -83,9 +94,7 @@
 
   var view = 'text'; try { view = localStorage.getItem('qs:view2') === 'page' ? 'page' : 'text'; } catch (e) {}   // Text = this sūrah on its own (first); Muṣḥaf = the whole printed page
   var MUS = 'digital'; try { MUS = /[?&]mus=real/.test(location.search) ? 'blue' : 'digital'; } catch (e) {}   // owner's choice: the digital page; ?mus=real shows the printed page
-  var BINDEX = null, blue = {}, num = 0, cur = '', userScroll = 0, INDEX = null, BAS = '', pages = {}, fontsAsked = {};
-  body.addEventListener('touchstart', function () { userScroll = Date.now(); }, { passive: true });
-  body.addEventListener('wheel', function () { userScroll = Date.now(); }, { passive: true });
+  var BINDEX = null, blue = {}, num = 0, cur = '', userScroll = 0, K = 0, PER = 1, NS = 0, INDEX = null, BAS = '', pages = {}, fontsAsked = {};
   el.querySelector('#rdX').onclick = function () { Follow.close(); };
   el.querySelectorAll('[data-v]').forEach(function (b) {
     b.onclick = function () { view = b.getAttribute('data-v'); try { localStorage.setItem('qs:view2', view); } catch (e) {} mark(); if (num) draw(); };
@@ -108,7 +117,7 @@
     var p = document.getElementById('player');
     if (p) document.documentElement.style.setProperty('--rd-bottom', p.offsetHeight + 'px');
   }
-  window.addEventListener('resize', function () { fit(); if (num) { sizePages(); if (body.querySelector('.dp')) digitalHi(); } });
+  window.addEventListener('resize', function () { fit(); if (num) { layout(); if (body.querySelector('.dp')) digitalHi(); } });
 
   function word(w, pg) {
     return '<span class="qw" data-s="' + w[1] + '" data-a="' + w[2] + '" style="font-family:p' + pg + '">' + w[0] + '</span>';
@@ -162,9 +171,67 @@
     }
     return '<div class="qpw"><div class="bp' + (d.dd ? ' dp' : '') + '" data-p="' + d.p + '" data-r="' + (d.h / d.w) + '"><img src="' + BASE + src + '" alt="Page ' + d.p + '" decoding="async">' + txt + bx + '</div></div>';
   }
-  // Fit each page to the screen: as large as possible while the whole page shows.
+  var CHEV = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + (d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '"/></svg>'; };
+  function mount(slides, credit) {             // pages in a row, first on the right; no scrolling
+    NS = slides.length; K = 0;
+    body.className = 'rd-body';
+    body.innerHTML = '<div class="pgr"><div class="trk now">' + slides.join('') + '</div></div>' +
+      '<div class="pnav"><div class="pnr"><button class="nx" aria-label="Next page">' + CHEV(-1) + '</button><span class="pc"></span>' +
+      '<button class="pv" aria-label="Previous page">' + CHEV(1) + '</button></div><div class="cr">' + credit + '</div></div>';
+    body.querySelector('.nx').onclick = function () { userScroll = Date.now(); turn(K + PER); };
+    body.querySelector('.pv').onclick = function () { userScroll = Date.now(); turn(K - PER); };
+    swipe(body.querySelector('.pgr'));
+    layout();
+  }
+  function layout() {                          // one page, or an open spread when the screen is wide
+    var g = body.querySelector('.pgr'); if (!g) return;
+    var w = g.clientWidth, h = g.clientHeight;
+    PER = NS > 1 && w >= 700 && w > h * 1.12 ? 2 : 1;
+    g.classList.toggle('two', PER === 2);
+    g.querySelectorAll('.qpw').forEach(function (q, i) { q.classList.toggle('r', i % 2 === 0); q.classList.toggle('l', i % 2 === 1); });
+    sizePages(); turn(K, true);
+  }
+  function turn(k, now) {
+    var t = body.querySelector('.trk'); if (!t) return;
+    k = Math.max(0, Math.min(k, NS - 1)); k -= k % PER; K = k;
+    t.classList.toggle('now', !!now);
+    t.style.transform = 'translateX(' + (K * 100 / PER) + '%)';
+    var last = Math.min(NS, K + PER), pc = body.querySelector('.pc');
+    pc.textContent = NS < 2 ? '' : PER === 2 && last - K === 2 ? 'Pages ' + (K + 1) + '–' + last + ' of ' + NS : 'Page ' + (K + 1) + ' of ' + NS;
+    body.querySelector('.nx').disabled = K + PER >= NS; body.querySelector('.pv').disabled = K === 0;
+    body.querySelector('.pnav .pnr').style.display = NS > PER ? '' : 'none';
+    if (now) { t.offsetWidth; t.classList.remove('now'); }
+  }
+  function swipe(g) {                          // drag the page with the finger; right = next page (Arabic book)
+    var x0 = null, y0 = 0, dx = 0, t = g.querySelector('.trk'), id = null;
+    g.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; x0 = e.clientX; y0 = e.clientY; dx = 0; id = e.pointerId; });
+    g.addEventListener('pointermove', function (e) {
+      if (x0 === null || e.pointerId !== id) return;
+      dx = e.clientX - x0;
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - y0)) {
+        t.classList.add('now');
+        var edge = (dx > 0 && K + PER >= NS) || (dx < 0 && K === 0) ? 0.3 : 1;      // resist at the first/last page
+        t.style.transform = 'translateX(calc(' + (K * 100 / PER) + '% + ' + dx * edge + 'px))';
+      }
+    });
+    var end = function (e) {
+      if (x0 === null || e.pointerId !== id) return;
+      x0 = null; t.classList.remove('now');
+      if (Math.abs(dx) > 50) { userScroll = Date.now(); turn(dx > 0 ? K + PER : K - PER); g.addEventListener('click', stop, true); }
+      else turn(K);
+    };
+    var stop = function (e) { e.stopPropagation(); e.preventDefault(); g.removeEventListener('click', stop, true); };
+    g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!el.classList.contains('open') || !body.querySelector('.trk')) return;
+    if (e.key === 'ArrowLeft') { userScroll = Date.now(); turn(K + PER); }
+    else if (e.key === 'ArrowRight') { userScroll = Date.now(); turn(K - PER); }
+  });
+  // Fit each page to the screen: as large as possible while the whole page (or spread) shows.
   function sizePages() {
-    var W = body.clientWidth - 16, H = body.clientHeight - 16;
+    var g = body.querySelector('.pgr') || body;
+    var W = g.clientWidth / PER - 16, H = g.clientHeight - 16;
     body.querySelectorAll('.bp').forEach(function (p) {
       var r = +p.getAttribute('data-r'), w = Math.min(W, H / r);
       p.style.width = w + 'px'; p.style.height = (w * r) + 'px';
@@ -201,12 +268,8 @@
     }).then(function (ds) {
       if (num !== n) return;
       cur = '';
-      body.className = 'rd-body mus';
-      if (view === 'page') body.innerHTML = ds.map(fullPage).join('');
-      else { var started = false; body.innerHTML = ds.map(function (d) { var h = pageHtml(d, n, !started); if (h) started = true; return h; }).join(''); }
-      body.innerHTML += '<p class="rd-tip">The Madinah muṣḥaf · Quran fonts provided by Quran Foundation</p>';
-      sizePages();
-      body.scrollTop = 0;
+      var started = false, sl = view === 'page' ? ds.map(fullPage) : ds.map(function (d) { var h = pageHtml(d, n, !started); if (h) started = true; return h; }).filter(Boolean);
+      mount(sl, 'Quran fonts provided by Quran Foundation');
       hook(); tick(true); dim();
     }).catch(function () { if (num === n) body.innerHTML = '<div class="rd-none">The muṣḥaf could not load. Check the signal and try again.</div>'; });
   }
@@ -220,15 +283,14 @@
       if (ex) ds = ds.map(function (d, i) { return ex[i][0] && ex[i][1] ? Object.assign({ dd: ex[i][0], q: ex[i][1] }, d) : d; });   // no digital page (al-Fātiḥah): the real one
       if (num !== n || view !== 'page') return;
       cur = '';
-      body.className = 'rd-body mus';
-      body.innerHTML = ds.map(bluePage).join('') + '<p class="rd-tip">Muṣḥaf al-Madīnah an-Nabawiyyah · King Fahd Complex for the Printing of the Holy Qur’an</p>';
-      sizePages(); body.scrollTop = 0; hook(); tick(true); dim();
+      mount(ds.map(bluePage), 'Muṣḥaf al-Madīnah · King Fahd Complex' + (MUS === 'digital' ? ' · fonts: Quran Foundation' : ''));
+      hook(); tick(true); dim();
     }).catch(function () { if (num === n) body.innerHTML = '<div class="rd-none">The muṣḥaf could not load. Check the signal and try again.</div>'; });
   }
   function hook() {
     body.querySelectorAll('.qw,.bx[data-a]').forEach(function (s) {
       s.addEventListener('click', function () {
-        if (+s.getAttribute('data-s') === (window.Recite && Recite.surah())) { userScroll = 0; Recite.go(+s.getAttribute('data-a') - 1); }
+        if (+s.getAttribute('data-s') === (window.Recite && Recite.surah())) { userScroll = Date.now(); Recite.go(+s.getAttribute('data-a') - 1); }
       });
     });
   }
@@ -257,11 +319,9 @@
     if (i >= 0) body.querySelectorAll('[data-s="' + s + '"][data-a="' + (i + 1) + '"]').forEach(function (w) { w.classList.add('on'); if (!first) first = w; });
     else if (i === -1) { first = body.querySelector('[data-bs="' + s + '"]'); if (first) first.classList.add('lit'); }
     if (body.querySelector('.dp')) digitalHi();
-    if (first && el.classList.contains('open') && Date.now() - userScroll > 4000) {
-      var r = first.getBoundingClientRect(), b = body.getBoundingClientRect();
-      if (r.top < b.top + 20 || r.bottom > b.bottom - 20) {
-        var pw = first.closest('.qpw'); if (pw) body.scrollTo({ top: pw.offsetTop - body.offsetTop, behavior: 'smooth' });
-      }
+    if (first && (force === true || Date.now() - userScroll > 5000)) {      // turn to the page being recited
+      var pw = first.closest('.qpw'), all = [].slice.call(body.querySelectorAll('.qpw')), k = all.indexOf(pw);
+      if (k >= 0 && (k < K || k >= K + PER)) turn(k, force === true);
     }
   }
   // āyāt outside the chosen part (Repeat panel) are faded
@@ -275,11 +335,11 @@
     show: function (n, title) {
       num = n; fit();
       el.querySelector('#rdT').textContent = title || ('Sūrah ' + n);
-      el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
-      var ready = INDEX ? Promise.resolve() : Promise.all([json('qpc/index.json?v=1'), json('qpc/basmala.json'), json('blue/index.json?v=3').catch(function () { return {}; })]).then(function (r) { INDEX = r[0]; BAS = r[1].basmala; BINDEX = r[2]; });
+      el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); document.documentElement.classList.add('rd-lock');
+      var ready = INDEX ? Promise.resolve() : Promise.all([json('qpc/index.json?v=2'), json('qpc/basmala.json'), json('blue/index.json?v=3').catch(function () { return {}; })]).then(function (r) { INDEX = r[0]; BAS = r[1].basmala; BINDEX = r[2]; });
       ready.then(draw).catch(function () { body.innerHTML = '<div class="rd-none">The muṣḥaf could not load. Check the signal and try again.</div>'; });
     },
-    close: function () { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); },
+    close: function () { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); document.documentElement.classList.remove('rd-lock'); },
     isOpen: function () { return el.classList.contains('open'); }
   };
 
