@@ -46,7 +46,7 @@
     '.bx{position:absolute;border-radius:.4%;cursor:pointer;transition:background .2s}' +
     '.bx.on,.bx.lit{background:rgba(255,204,0,.34);mix-blend-mode:multiply}' +
     '.bx.out{background:rgba(255,255,255,.62)}' +
-    '.dl{position:absolute;display:flex;flex-direction:row;direction:rtl;align-items:center;justify-content:center;white-space:nowrap;color:#111;line-height:1;pointer-events:none}' +
+    '.dl{position:absolute;display:flex;flex-direction:row;direction:rtl;align-items:center;justify-content:center;white-space:nowrap;color:#111;line-height:1;pointer-events:none;transform:translateY(-.05em)}' +   /* the font sits its letters a little low */
     '.dl.j{justify-content:space-between}' +
     '.dl .qw{pointer-events:auto;padding:0;border-radius:0}.dp .qw.on{background:none;color:inherit}' +
     '.dhl{position:absolute;border-radius:.4%;background:rgba(255,204,0,.34);mix-blend-mode:multiply;pointer-events:none}' +
@@ -144,16 +144,16 @@
     var pg = '<div class="qp" data-p="' + d.p + '">' + rows.join('') + '<div class="no">' + d.p + '</div></div>';
     return '<div class="qpw">' + (MUS === 'digital' ? '<div class="dgf">' + pg + '</div>' : pg) + '</div>';
   }
-  function getBlue(pg) { return blue[pg] ? Promise.resolve(blue[pg]) : json('blue/' + ('00' + pg).slice(-3) + '.json?v=2').then(function (d) { blue[pg] = d; return d; }); }
+  function getBlue(pg) { return blue[pg] ? Promise.resolve(blue[pg]) : json('blue/' + ('00' + pg).slice(-3) + '.json?v=3').then(function (d) { blue[pg] = d; return d; }); }
   function bluePage(d) {
     var pc = function (v, of) { return (v / of * 100).toFixed(3) + '%'; };
     var bx = d.b.filter(function (x) { return !d.dd || x[1] === 0; }).map(function (x) {
       var st = 'left:' + pc(x[2], d.w) + ';top:' + pc(x[3], d.h) + ';width:' + pc(x[4] - x[2], d.w) + ';height:' + pc(x[5] - x[3], d.h);
       return x[1] ? '<i class="bx" data-s="' + x[0] + '" data-a="' + x[1] + '" style="' + st + '"></i>' : '<i class="bx" data-bs="' + x[0] + '" style="' + st + '"></i>';
     }).join('');
-    var src = 'blue/' + ('00' + d.p).slice(-3) + '.webp?v=2', txt = '';
+    var src = 'blue/' + ('00' + d.p).slice(-3) + '.webp?v=3', txt = '';
     if (d.dd) {                                   // digital: repainted page + lettering in the printed places
-      src = 'blue/d' + ('00' + d.p).slice(-3) + '.webp?v=1';
+      src = 'blue/d' + ('00' + d.p).slice(-3) + '.webp?v=3';
       var words = {}; d.q.l.forEach(function (x) { if (x[1] === 'w') words[x[0]] = x[2]; });
       txt = d.dd.lines.map(function (L) {
         var st = 'left:' + pc(L[1], d.w) + ';top:' + pc(L[2], d.h) + ';width:' + pc(L[3] - L[1], d.w) + ';height:' + pc(L[4] - L[2], d.h) + ';font-family:p' + d.p;
@@ -214,7 +214,7 @@
     var n = num, want = (BINDEX && BINDEX[n]) || [];
     if (!want.length) { body.className = 'rd-body'; body.innerHTML = '<div class="rd-none">The muṣḥaf for this sūrah is not on here yet. Listen and repeat with the children.</div>'; return; }
     body.innerHTML = '<div class="rd-none">Loading the muṣḥaf…</div>';
-    var extra = MUS === 'digital' ? Promise.all(want.map(function (pg) { return Promise.all([json('blue/d' + ('00' + pg).slice(-3) + '.json?v=1').catch(function () { return null; }), getPage(pg).catch(function () { return null; }), pageFont(pg)]); })) : Promise.resolve(null);
+    var extra = MUS === 'digital' ? Promise.all(want.map(function (pg) { return Promise.all([json('blue/d' + ('00' + pg).slice(-3) + '.json?v=3').catch(function () { return null; }), getPage(pg).catch(function () { return null; }), pageFont(pg)]); })) : Promise.resolve(null);
     Promise.all([Promise.all(want.map(getBlue)), extra]).then(function (r) {
       var ds = r[0], ex = r[1];
       if (ex) ds = ds.map(function (d, i) { return ex[i][0] && ex[i][1] ? Object.assign({ dd: ex[i][0], q: ex[i][1] }, d) : d; });   // no digital page (al-Fātiḥah): the real one
@@ -276,7 +276,7 @@
       num = n; fit();
       el.querySelector('#rdT').textContent = title || ('Sūrah ' + n);
       el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
-      var ready = INDEX ? Promise.resolve() : Promise.all([json('qpc/index.json?v=1'), json('qpc/basmala.json'), json('blue/index.json?v=2').catch(function () { return {}; })]).then(function (r) { INDEX = r[0]; BAS = r[1].basmala; BINDEX = r[2]; });
+      var ready = INDEX ? Promise.resolve() : Promise.all([json('qpc/index.json?v=1'), json('qpc/basmala.json'), json('blue/index.json?v=3').catch(function () { return {}; })]).then(function (r) { INDEX = r[0]; BAS = r[1].basmala; BINDEX = r[2]; });
       ready.then(draw).catch(function () { body.innerHTML = '<div class="rd-none">The muṣḥaf could not load. Check the signal and try again.</div>'; });
     },
     close: function () { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); },
