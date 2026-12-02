@@ -29,16 +29,18 @@
     '.qp{background:var(--qbg);color:var(--label);border-radius:6px;box-shadow:0 0 0 .5px var(--sep),0 1px 3px rgba(0,0,0,.06);padding:.55em .7em .3em;box-sizing:border-box}' +
     '.qp .ln{height:1.86em;display:flex;align-items:center;justify-content:center;direction:rtl;white-space:nowrap;gap:.18em}' +
     '.qp .ln.j{justify-content:space-between;gap:0}' +
-    '.qp .ln.h{font-family:qsn;font-size:1.22em;height:1.52em}' +
+    /* sūrah heading: "سورة" on the right, then the name — two glyphs from the sūrah-names font, laid out right to left */
+    '.sh{display:flex;flex-direction:row;direction:rtl;justify-content:center;align-items:center;gap:.32em;font-family:qsn;line-height:1;white-space:nowrap}' +
+    '.qp .ln.h{font-size:1.3em;height:1.6em}' +
     '.qp .ln.b{font-family:quh;font-size:.9em;height:2.06em}' +
-    '.qp .no{text-align:center;font:.48em/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--label2)}' +
+    '.qp .no{text-align:center;font:12px/2.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--label2)}' +
     /* words, in both views */
     '.qw{border-radius:.18em;cursor:pointer;transition:background .2s,color .2s;padding:0 .02em}' +
     '.qw.on{background:var(--accent-soft);color:var(--accent)}' +
     '.lit{color:var(--accent)}' +
     /* text view: the same muṣḥaf letters, large, flowing */
     '.qt{max-width:980px;margin:0 auto;padding:18px 16px 60px;color:var(--label);direction:rtl;text-align:justify;text-align-last:center;font-size:clamp(30px,7.2vw,52px);line-height:2.15}' +
-    '.qt .th{display:block;text-align:center;font-family:qsn;font-size:1.25em;line-height:1.6}' +
+    '.qt .th{font-size:1.25em;padding:.25em 0 .2em}' +
     '.qt .tb{display:block;text-align:center;font-family:quh;font-size:.85em;margin-bottom:.2em}' +
     '.rd-tip{font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--label2);text-align:center;margin:6px 16px 18px;text-wrap:pretty;direction:ltr}' +
     '.rd-none{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--label2);text-align:center;padding:40px 10px}' +
@@ -84,16 +86,21 @@
   function word(w, pg) {
     return '<span class="qw" data-s="' + w[1] + '" data-a="' + w[2] + '" style="font-family:p' + pg + '">' + w[0] + '</span>';
   }
-  function pageHtml(d) {
-    var rows = [], last = d.p === 1 ? 8 : 15;
-    for (var ln = 1; ln <= last; ln++) {
-      var x = null;
-      for (var k = 0; k < d.l.length; k++) if (d.l[k][0] === ln) { x = d.l[k]; break; }
-      if (!x) { rows.push('<div class="ln"></div>'); continue; }
-      if (x[1] === 'h') rows.push('<div class="ln h" data-hs="' + x[2] + '">surah' + ('00' + x[2]).slice(-3) + '</div>');
-      else if (x[1] === 'b') rows.push('<div class="ln b" data-bs="' + x[2] + '">' + BAS + '</div>');
-      else rows.push('<div class="ln w">' + x[2].map(function (w) { return word(w, d.p); }).join('') + '</div>');
+  function heading(n) { return '<span>surah</span><span>' + ('00' + n).slice(-3) + '</span>'; }
+  // One card per muṣḥaf page, holding only this sūrah's lines (its own line breaks kept);
+  // the first card opens with the sūrah's heading and the basmala, as the apps show it.
+  function pageHtml(d, n, first) {
+    var rows = [];
+    if (first) {
+      rows.push('<div class="ln h sh">' + heading(n) + '</div>');
+      if (n !== 1 && n !== 9) rows.push('<div class="ln b" data-bs="' + n + '">' + BAS + '</div>');
     }
+    d.l.forEach(function (x) {
+      if (x[1] !== 'w') return;
+      var ws = x[2].filter(function (w) { return w[1] === n; });
+      if (ws.length) rows.push('<div class="ln w">' + ws.map(function (w) { return word(w, d.p); }).join('') + '</div>');
+    });
+    if (rows.length === (first ? (n !== 1 && n !== 9 ? 2 : 1) : 0)) return '';
     return '<div class="qpw"><div class="qp" data-p="' + d.p + '">' + rows.join('') + '<div class="no">' + d.p + '</div></div></div>';
   }
   // Fit each page to the screen: as large as possible while the whole page shows.
@@ -123,13 +130,14 @@
       cur = '';
       if (view === 'mushaf') {
         body.className = 'rd-body mus';
-        body.innerHTML = ds.map(pageHtml).join('') + '<p class="rd-tip">The Madinah muṣḥaf · Quran fonts provided by Quran Foundation</p>';
+        var started = false;
+        body.innerHTML = ds.map(function (d) { var h = pageHtml(d, n, !started); if (h) started = true; return h; }).join('') + '<p class="rd-tip">The Madinah muṣḥaf · Quran fonts provided by Quran Foundation</p>';
         sizePages();
       } else {
         body.className = 'rd-body';
         var words = [];
         ds.forEach(function (d) { d.l.forEach(function (x) { if (x[1] === 'w') x[2].forEach(function (w) { if (w[1] === n) words.push(word(w, d.p)); }); }); });
-        body.innerHTML = '<div class="qt"><span class="th">surah' + ('00' + n).slice(-3) + '</span>' +
+        body.innerHTML = '<div class="qt"><div class="th sh">' + heading(n) + '</div>' +
           (n !== 1 && n !== 9 ? '<span class="tb" data-bs="' + n + '">' + BAS + '</span>' : '') + words.join(' ') + '</div>' +
           '<p class="rd-tip">Quran fonts provided by Quran Foundation</p>';
       }
