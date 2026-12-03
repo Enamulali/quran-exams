@@ -59,6 +59,14 @@
   .chip.now { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
   .chip.on { background: var(--accent); color: #fff; }
   .none { font-size: 15px; color: var(--label2); }
+  /* any sūrah, by juz: so a child can carry on even if the register is behind */
+  .jcard h2 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
+  .jcard .sub2 { font-size: 14px; color: var(--label2); margin: 2px 0 12px; text-wrap: pretty; }
+  .jseg { display: flex; background: var(--fill); border-radius: 10px; padding: 2px; margin-bottom: 6px; }
+  .jseg button { flex: 1; min-height: 36px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--label2); }
+  .jseg button[aria-pressed="true"] { background: var(--cell); color: var(--label); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  :root[data-theme="dark"] .jseg button[aria-pressed="true"] { background: #636366; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .jseg button[aria-pressed="true"] { background: #636366; } }
   /* every sūrah from where the child is, back down to An-Nās */
   .slist { margin: 0 -14px; }
   .srow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 8px 14px; text-align: left; position: relative; border-radius: 12px; }
@@ -146,13 +154,13 @@
 <audio id="au" preload="none"></audio>
 <script>
 // Always show the newest version (browsers keep pages for up to 10 minutes)
-var PAGE_VERSION = '2026-12-03i';
+var PAGE_VERSION = '2026-12-03j';
 fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
   var m = t.match(/PAGE_VERSION = '([^']+)'/); if (m && m[1] !== PAGE_VERSION) location.replace(location.pathname + '?v=' + m[1]);
 }).catch(function () {});
 </script>
-<script src="portal.js?v=2026-12-03i"></script>
-<script src="../listen/follow.js?v=2026-12-03i"></script>
+<script src="portal.js?v=2026-12-03j"></script>
+<script src="../listen/follow.js?v=2026-12-03j"></script>
 <script>
 var SUR = {1:['Al-Fātiḥah','الفاتحة',7],24:['An-Nūr','النور',64],28:['Al-Qaṣaṣ','القصص',88],29:['Al-ʿAnkabūt','العنكبوت',69],43:['Az-Zukhruf','الزخرف',89],44:['Ad-Dukhān','الدخان',59],
  45:['Al-Jāthiyah','الجاثية',37],49:['Al-Ḥujurāt','الحجرات',18],54:['Al-Qamar','القمر',55],55:['Ar-Raḥmān','الرحمن',78],56:['Al-Wāqiʿah','الواقعة',96],57:['Al-Ḥadīd','الحديد',29],
@@ -206,7 +214,9 @@ function signInView(adding) {
     '<button class="btn" id="go">Sign in</button>' +
     '<div class="bad" id="bad"></div></form>' +
     (adding ? '<div class="actions"><button class="link" id="cancel">Back to my children</button></div>' : '') +
+    (adding ? '' : '<div style="height:18px"></div>' + juzHtml()) +
     '<p class="note">Only children in the brothers’ Qur’an School are on here so far. If signing in does not work, ask the office to check the date of birth they have for your child.</p>';
+  wireRows(document);
   $('nm').focus();
   if ($('cancel')) $('cancel').onclick = home;
   $('f').onsubmit = function (e) {
@@ -253,7 +263,7 @@ function hwHtml(h) {
   return out + '</div>';
 }
 function playPart(btn) {
-  var p = JSON.parse(btn.getAttribute('data-p')), card = btn.closest('.kid');
+  var p = JSON.parse(btn.getAttribute('data-p')), card = btn;
   curCard = card; curHw = btn;
   if (p.q) { queue = p.q.slice(); qi = 0; load(queue[0], true); return; }
   queue = [p.s]; qi = 0; load(p.s, false);
@@ -268,6 +278,36 @@ function srow(n, now) {
   return '<button class="srow' + (now ? ' now' : '') + '" data-n="' + n + '"><span class="num">' + n + '</span><span class="nm"><span class="en">' + esc(s[0]) +
     (now ? '<span class="tg">Learning now</span>' : '') + '</span><span class="meta">' + s[2] + ' āyāt</span></span><span class="ar" lang="ar" dir="rtl">' + s[1] + '</span></button>';
 }
+var JUZ = [['ʿAmma', 30, [1].concat(range(78, 114))], ['Tabārak', 29, range(67, 77)], ['Qad Samiʿa', 28, range(58, 66)]];
+function range(a, b) { var r = []; for (var n = a; n <= b; n++) r.push(n); return r; }
+var juzPick = 0; try { juzPick = +localStorage.getItem('parents:juz') || 0; } catch (e) {}
+function juzHtml() {
+  var j = JUZ[juzPick] || JUZ[0];
+  return '<section class="card jcard"><h2>All sūrahs</h2><p class="sub2">Carry on from anywhere, even if the list above is behind.</p>' +
+    '<div class="jseg" role="group" aria-label="Juz">' + JUZ.map(function (x, i) { return '<button data-j="' + i + '" aria-pressed="' + (i === juzPick) + '">' + x[0] + '</button>'; }).join('') + '</div>' +
+    '<div class="lbl">Juz ' + j[1] + ' · ' + j[0] + '</div><div class="slist" data-q="' + j[2].join(',') + '">' + j[2].map(function (n) { return srow(n); }).join('') + '</div></section>';
+}
+function wireRows(root) {
+  root.querySelectorAll('.hwp').forEach(function (b) { b.onclick = function () { playPart(b); }; });
+  root.querySelectorAll('.srow').forEach(function (b) {
+    b.onclick = function () {
+      curHw = null;
+      var list = b.closest('.slist'), n = +b.getAttribute('data-n');
+      if (list === curCard && n === queue[qi] && !au.paused) { au.pause(); return; }
+      var q = list.getAttribute('data-q').split(',').map(Number);
+      curCard = list; queue = q; qi = q.indexOf(n); load(n, true);
+    };
+  });
+  root.querySelectorAll('.jseg button').forEach(function (b) {
+    b.onclick = function () {
+      juzPick = +b.getAttribute('data-j'); try { localStorage.setItem('parents:juz', juzPick); } catch (e) {}
+      var old = b.closest('.jcard'), w = document.createElement('div'); w.innerHTML = juzHtml();
+      old.parentNode.replaceChild(w.firstChild, old);
+      wireRows(document.querySelector('.jcard')); mark();
+    };
+  });
+}
+
 /* ---------- home: each signed-in child, with their sūrahs to play ---------- */
 function chip(n, now) { var s = SUR[n]; return s ? '<button class="chip' + (now ? ' now' : '') + '" data-n="' + n + '">' + s[0] + '</button>' : ''; }
 function home() {
@@ -286,31 +326,22 @@ function home() {
         return '<section class="card kid" data-q="' + list.join(',') + '"><h2>' + esc(c.n) + '</h2><div class="cls">' + esc(c.t) + '’s class</div>' +
           hwHtml(c.hw) +
           '<div class="lbl">' + (start ? 'Sūrahs · ' + SUR[start][0] + ' to An-Nās' : 'Start with these') + '</div>' +
-          '<div class="slist">' + list.map(function (n) { return srow(n, c.now.indexOf(n) >= 0); }).join('') + '</div>' +
+          '<div class="slist" data-q="' + list.join(',') + '">' + list.map(function (n) { return srow(n, c.now.indexOf(n) >= 0); }).join('') + '</div>' +
           (c.note ? '<p class="note">' + esc(c.note) + '</p>' : '') + '</section>';
       }).join('') +
       '<p class="note">“Learning now” and the homework come from the teacher’s register. Tap any sūrah to listen; it then carries on towards An-Nās.</p>' +
+      juzHtml() +
       '<div class="actions"><button class="link" id="add">Add another child</button><button class="link" id="out">Sign out</button></div>';
     $('add').onclick = function () { signInView(true); };
     $('out').onclick = function () { keep([]); au.pause(); Follow.close(); $('player').classList.remove('show'); signInView(false); };
-    document.querySelectorAll('.hwp').forEach(function (b) { b.onclick = function () { playPart(b); }; });
-    document.querySelectorAll('.srow').forEach(function (b) {
-      b.onclick = function () {
-        curHw = null;
-        var card = b.closest('.kid'), n = +b.getAttribute('data-n');
-        if (card === curCard && n === queue[qi] && !au.paused) { au.pause(); return; }
-        var q = card.getAttribute('data-q') ? card.getAttribute('data-q').split(',').map(Number) : [];
-        if (q.indexOf(n) < 0) q = [1, 114, 113, 112];
-        curCard = card; queue = q; qi = q.indexOf(n); load(n, true);
-      };
-    });
+    wireRows(document);
     mark();
   });
 }
 
 /* ---------- player ---------- */
 function fmt(t) { if (!isFinite(t)) return '0:00'; t = Math.floor(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
-function mark() { var n = queue[qi]; document.querySelectorAll('.srow').forEach(function (b) { b.classList.toggle('on', !curHw && b.closest('.kid') === curCard && +b.getAttribute('data-n') === n); }); document.querySelectorAll('.hwp').forEach(function (b) { b.classList.toggle('on', b === curHw); }); }
+function mark() { var n = queue[qi]; document.querySelectorAll('.srow').forEach(function (b) { b.classList.toggle('on', !curHw && b.closest('.slist') === curCard && +b.getAttribute('data-n') === n); }); document.querySelectorAll('.hwp').forEach(function (b) { b.classList.toggle('on', b === curHw); }); }
 function load(n, go) {
   var s = SUR[n]; $('perr').style.display = 'none';
   $('pName').textContent = s[0] + ' · ' + s[1]; $('pSub').textContent = 'Sūrah ' + n + ' · ' + s[2] + ' āyāt';
