@@ -236,7 +236,7 @@
 <audio id="au" preload="none"></audio>
 <script>
 // A newer version: say so and let them tap to update (never reload by itself, so listening isn't cut off)
-var PAGE_VERSION = '2026-12-03l';
+var PAGE_VERSION = '2026-12-03m';
 (function () {
   var shown = false;
   function check() {
@@ -256,8 +256,8 @@ var PAGE_VERSION = '2026-12-03l';
   setInterval(check, 180000);
 })();
 </script>
-<script src="portal.js?v=2026-12-03l"></script>
-<script src="../listen/follow.js?v=2026-12-03l"></script>
+<script src="portal.js?v=2026-12-03m"></script>
+<script src="../listen/follow.js?v=2026-12-03m"></script>
 <script>
 var SUR = {1:['Al-Fātiḥah','الفاتحة',7],24:['An-Nūr','النور',64],28:['Al-Qaṣaṣ','القصص',88],29:['Al-ʿAnkabūt','العنكبوت',69],43:['Az-Zukhruf','الزخرف',89],44:['Ad-Dukhān','الدخان',59],
  45:['Al-Jāthiyah','الجاثية',37],49:['Al-Ḥujurāt','الحجرات',18],54:['Al-Qamar','القمر',55],55:['Ar-Raḥmān','الرحمن',78],56:['Al-Wāqiʿah','الواقعة',96],57:['Al-Ḥadīd','الحديد',29],
@@ -480,7 +480,9 @@ function show() {
   mark(); window.scrollTo(0, 0);
 }
 function signOut() { keep([]); kids = []; au.pause(); Follow.close(); $('player').classList.remove('show'); go('home'); }
-window.addEventListener('hashchange', show);
+window.addEventListener('hashchange', function () { if (Follow.isOpen()) Follow.close(); show(); });
+// a tap in the sidebar or tab bar always shows that page, even if the muṣḥaf is open over it (it keeps playing)
+['nav', 'tabs'].forEach(function (id) { $(id).addEventListener('click', function (e) { if (e.target.closest('a,button') && Follow.isOpen()) Follow.close(); }); });
 matchMedia('(min-width: 900px)').addEventListener('change', show);
 
 function fmt(t) { if (!isFinite(t)) return '0:00'; t = Math.floor(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
