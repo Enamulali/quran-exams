@@ -194,7 +194,7 @@
     body.className = 'rd-body';
     body.innerHTML = '<div class="pgr"><div class="trk now">' + slides.join('') + '</div></div>' +
       '<div class="pnav"><div class="pnr"><button class="nx" aria-label="Next page">' + CHEV(-1) + '</button><span class="pc"></span>' +
-      '<button class="pv" aria-label="Previous page">' + CHEV(1) + '</button></div><div class="cr">' + credit + '</div></div>';
+      '<button class="pv" aria-label="Previous page">' + CHEV(1) + '</button></div></div>';   // no credit line under the page (owner, 3 Dec 2026)
     body.querySelector('.nx').onclick = function () { userScroll = Date.now(); turn(K + PER); };
     body.querySelector('.pv').onclick = function () { userScroll = Date.now(); turn(K - PER); };
     swipe(body.querySelector('.pgr'));
@@ -400,7 +400,7 @@
   var REC = 'minshawi'; try { var r0 = localStorage.getItem('qs:reciter'); if (RECITERS[r0]) REC = r0; } catch (e) {}
   var pre = new Audio(); pre.preload = 'auto';
   var R = { n: 0, count: 0, i: -1, k: 0, list: [], a: null, from: 1, to: 0, times: 1, loop: false, done: 0 };
-  try { var t0 = +localStorage.getItem('qs:times'); if ([1, 5, 10, 20].indexOf(t0) > 0) R.times = t0; } catch (e) {}
+  // repeat always starts at Once (owner, 3 Dec 2026); the choice is not remembered between visits
   function file(n, ay) { return RECITERS[REC].base + ('00' + n).slice(-3) + ('00' + ay).slice(-3) + '.mp3'; }
   function fire(name, detail) { document.dispatchEvent(new CustomEvent(name, { detail: detail })); }
   function first() { return R.list.length > 1 && R.list[0][0] === -1 ? 1 : 0; }   // first āyah track (after any basmala)
@@ -458,9 +458,9 @@
       var k = R.list.findIndex(function (x) { return x[0] === was; });
       setTrack(k >= 0 ? k : first(), playing); changed();
     },
-    setTimes: function (t) { R.times = t; if (R.done >= t) R.done = 0; try { localStorage.setItem('qs:times', t); } catch (e) {} changed(); },
+    setTimes: function (t) { R.times = t; if (R.done >= t) R.done = 0; changed(); },
     setLoop: function (on) { R.loop = !!on; changed(); },
-    reset: function () { R.times = 1; R.loop = false; try { localStorage.removeItem('qs:times'); } catch (e) {} if (R.from !== 1 || R.to !== R.count) Recite.setRange(1, R.count); changed(); },
+    reset: function () { R.times = 1; R.loop = false; if (R.from !== 1 || R.to !== R.count) Recite.setRange(1, R.count); changed(); },
     settings: function () { return { n: R.n, count: R.count, from: R.from, to: R.to, times: R.times, loop: R.loop }; },
     reciters: RECITERS,
     reciter: function () { return REC; },
