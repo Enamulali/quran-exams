@@ -84,10 +84,12 @@
 
   var el = document.createElement('div');
   el.className = 'rd'; el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = '<div class="rd-head"><div class="ti"><b id="rdT"></b><span>Tap a word to go to its āyah</span></div>' +
+  el.innerHTML = '<div class="rd-head"><div class="ti"><b id="rdT"></b><span>Tap an āyah to play it · hold it to start or end there</span></div>' +
     '<div class="rd-view" role="group" aria-label="View"><button data-v="text">Text</button><button data-v="page">Muṣḥaf</button></div>' +
     '<button class="rd-x" id="rdX" aria-label="Close">Close</button></div>' +
-    '<div class="rd-rng">Āyāt <select id="rgFrom" aria-label="From āyah"></select> to <select id="rgTo" aria-label="To āyah"></select><button class="rg-all" id="rgAll">Whole sūrah</button></div>' +
+    '<div class="rd-rng"><div class="rg-l">Āyāt <select id="rgFrom" aria-label="From āyah"></select> to <select id="rgTo" aria-label="To āyah"></select>' +
+    '<button class="rg-x" id="rgAll" aria-label="Whole sūrah" title="Whole sūrah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>' +
+    '<button class="rg-rep" id="rgRep" aria-label="Play each āyah once" title="How many times each āyah plays"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg><span>Once</span></button></div>' +
     '<div class="rd-body" id="rdB"></div>';
   document.body.appendChild(el);
   var body = el.querySelector('#rdB');
@@ -373,7 +375,7 @@
     var end = (R.from > 1 || R.to < R.count) ? 'Āyāt ' + R.from + '–' + R.to : 'of ' + R.count;
     fire('recite-progress', { f: R.list.length ? (R.k + part) / R.list.length : 0, i: R.i, of: R.count, txt: txt, end: end });
   }
-  function changed() { fire('recite-repeat', { on: custom() }); progress(); }
+  function changed() { fire('recite-repeat', { on: custom(), loop: R.loop }); progress(); }
   window.Recite = {
     attach: function (audio) {
       R.a = audio;
@@ -413,86 +415,92 @@
     settings: function () { return { n: R.n, count: R.count, from: R.from, to: R.to, times: R.times, loop: R.loop }; }
   };
 
-  /* The Repeat panel: a sheet from the bottom (phone) or a small card above the player (iPad, laptop).
-     Three rows only: which āyāt, how many times each, loop. Changes apply straight away. */
+  /* Repeat, without a sheet: the āyāt and how many times each one plays sit in the bar above the page; the player's
+     repeat button is a plain Loop switch. Press and hold an āyah for Start here · End here · Play from here. */
   var rs = document.createElement('style');
   rs.textContent =
-    '.rp-scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .25s}' +
-    '.rp-scrim.open{opacity:1;pointer-events:auto}' +
-    '.rp{position:fixed;left:0;right:0;bottom:0;z-index:41;margin:0 auto;max-width:440px;background:var(--cell);color:var(--label);border-radius:14px 14px 0 0;' +
-    'padding:6px 16px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -1px 0 var(--sep),0 -8px 30px rgba(0,0,0,.12);' +
-    'transform:translateY(105%);transition:transform .32s cubic-bezier(.32,.72,0,1);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif}' +
-    '.rp.open{transform:none}' +
-    '@media (min-width:700px){.rp{bottom:calc(var(--rd-bottom,120px) + 10px);border-radius:14px;padding-bottom:14px;box-shadow:0 0 0 .5px var(--sep),0 10px 40px rgba(0,0,0,.18);transform:translateY(12px);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.23,1,.32,1),opacity .18s}' +
-    '.rp.open{transform:none;opacity:1;pointer-events:auto}}' +
-    '.rp-top{display:flex;align-items:center;height:48px}.rp-top b{flex:1;font-size:17px}' +
-    '.rp-done{min-height:44px;padding:0 4px;font-weight:600;color:var(--accent)}' +
-    '.rp-row{padding:12px 0;border-top:.5px solid var(--sep)}' +
-    '.rp-lab{font-size:15px;color:var(--label2);margin-bottom:8px}' +
-    '.rp-range{display:flex;align-items:center;gap:10px;font-size:17px}' +
-    '.rd-rng{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;background:var(--cell);border-bottom:.5px solid var(--sep);font-size:15px;color:var(--label2)}' +
-    '.rd-rng .rg-all{min-height:36px;padding:0 6px;font-size:15px;color:var(--accent)}.rd-rng .rg-all[hidden]{display:none}' +
-    '.rp-range select,.rd-rng select{appearance:none;-webkit-appearance:none;font-family:inherit;font-size:17px;font-weight:600;line-height:1;color:var(--label);background:var(--fill);border:0;border-radius:10px;' +
-    'min-height:44px;min-width:76px;padding:0 30px 0 14px;text-align:center;' +
+    '.rd-rng{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:var(--cell);border-bottom:.5px solid var(--sep);font-size:15px;color:var(--label2)}' +
+    '.rg-l{display:flex;align-items:center;gap:7px;min-width:0}' +
+    '.rd-rng select{appearance:none;-webkit-appearance:none;font-family:inherit;font-size:16px;font-weight:600;line-height:1;color:var(--label);background:var(--fill);border:0;border-radius:10px;' +
+    'min-height:36px;min-width:60px;padding:0 26px 0 12px;text-align:center;' +
     'background-image:linear-gradient(45deg,transparent 50%,var(--label2) 50%),linear-gradient(135deg,var(--label2) 50%,transparent 50%);' +
-    'background-position:calc(100% - 17px) 20px,calc(100% - 12px) 20px;background-size:5px 5px;background-repeat:no-repeat}' +
-    '.rd-rng select{min-height:36px;min-width:64px;font-size:16px;background-position:calc(100% - 17px) 16px,calc(100% - 12px) 16px}' +
-    '.rp-seg{display:flex;background:var(--fill);border-radius:10px;padding:2px}' +
-    '.rp-seg button{flex:1;min-height:40px;border-radius:8px;font-size:15px;font-weight:500;color:var(--label)}' +
-    '.rp-seg button[aria-pressed="true"]{background:var(--cell);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}' +
-    ':root[data-theme="dark"] .rp-seg button[aria-pressed="true"]{background:#636366}' +
-    '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rp-seg button[aria-pressed="true"]{background:#636366}}' +
-    '.rp-sw{display:flex;align-items:center;gap:12px;min-height:44px}.rp-sw div{flex:1}.rp-sw small{display:block;font-size:13px;color:var(--label2)}' +
-    '.rp-tg{position:relative;width:51px;height:31px;border-radius:16px;background:var(--fill);flex:none;transition:background .2s}' +
-    '.rp-tg::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s cubic-bezier(.23,1,.32,1)}' +
-    '.rp-tg[aria-checked="true"]{background:#34c759}.rp-tg[aria-checked="true"]::after{transform:translateX(20px)}' +
-    '.rp-off{display:block;width:100%;min-height:44px;margin-top:4px;border-top:.5px solid var(--sep);padding-top:6px;color:var(--accent);font-size:17px}' +
-    '.rp-off[disabled]{color:var(--label3);cursor:default}' +
+    'background-position:calc(100% - 15px) 16px,calc(100% - 10px) 16px;background-size:5px 5px;background-repeat:no-repeat}' +
+    '.rg-x{width:32px;height:32px;border-radius:16px;display:grid;place-items:center;color:var(--label2);background:var(--fill)}.rg-x[hidden]{display:none}.rg-x svg{width:14px;height:14px}' +
+    '.rg-rep{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px 0 10px;border-radius:18px;background:var(--fill);color:var(--label);font-size:15px;font-weight:600;flex:none;' +
+    'transition:background .15s,color .15s,transform .1s}' +
+    '.rg-rep svg{width:18px;height:18px}.rg-rep:active{transform:scale(.96)}' +
+    '.rg-rep.on{background:var(--accent);color:#fff}' +
     '.qw.out{opacity:.28}' +
-    '@media (prefers-reduced-motion: reduce){.rp,.rp-scrim,.rp-tg,.rp-tg::after{transition:none}}';
+    /* press-and-hold menu */
+    '.hold{position:fixed;z-index:45;display:flex;background:var(--cell);border-radius:12px;box-shadow:0 0 0 .5px var(--sep),0 8px 28px rgba(0,0,0,.2);overflow:hidden;' +
+    'transform:translate(-50%,-100%) scale(.96);opacity:0;transition:transform .14s cubic-bezier(.23,1,.32,1),opacity .12s;pointer-events:none}' +
+    '.hold.open{transform:translate(-50%,-100%);opacity:1;pointer-events:auto}' +
+    '.hold button{min-height:44px;padding:0 14px;font:600 15px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--accent);white-space:nowrap}' +
+    '.hold button+button{border-left:.5px solid var(--sep)}' +
+    '.pgr,.pgr *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}' +
+    '@media (hover: hover) and (pointer: fine){.hold button:hover{background:var(--fill)}}' +
+    '@media (prefers-reduced-motion: reduce){.hold,.rg-rep{transition:none}}';
   document.head.appendChild(rs);
-  var scrim = document.createElement('div'); scrim.className = 'rp-scrim';
-  var sh = document.createElement('div'); sh.className = 'rp'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Repeat'); sh.setAttribute('aria-hidden', 'true');
-  sh.innerHTML = '<div class="rp-top"><b>Repeat</b><button class="rp-done" id="rpDone">Done</button></div>' +
-    '<div class="rp-row"><div class="rp-lab">Āyāt</div><div class="rp-range">From <select id="rpFrom" aria-label="From āyah"></select> to <select id="rpTo" aria-label="To āyah"></select></div></div>' +
-    '<div class="rp-row"><div class="rp-lab">Play each āyah</div><div class="rp-seg" role="group" aria-label="Play each āyah">' +
-    [1, 5, 10, 20].map(function (t) { return '<button data-t="' + t + '">' + (t === 1 ? 'Once' : t + ' times') + '</button>'; }).join('') + '</div></div>' +
-    '<div class="rp-row"><div class="rp-sw"><div>Loop<small>Start again when it finishes</small></div><button class="rp-tg" id="rpLoop" role="switch" aria-checked="false" aria-label="Loop"></button></div></div>' +
-    '<button class="rp-off" id="rpOff">Turn off repeat</button>';
-  document.body.appendChild(scrim); document.body.appendChild(sh);
-  var $r = function (id) { return sh.querySelector('#' + id); };
   function opts(sel, lo, hi, v) {
     var h = ''; for (var k = lo; k <= hi; k++) h += '<option' + (k === v ? ' selected' : '') + '>' + k + '</option>';
     sel.innerHTML = h;
   }
-  function paint() {
-    var s = Recite.settings();
-    opts($r('rpFrom'), 1, s.count, s.from); opts($r('rpTo'), 1, s.count, s.to);
-    sh.querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-t') === s.times); });
-    $r('rpLoop').setAttribute('aria-checked', s.loop);
-    $r('rpOff').disabled = !Recite.custom();
-  }
-  $r('rpFrom').onchange = function () { var f = +this.value, t = +$r('rpTo').value; Recite.setRange(f, Math.max(f, t)); };
-  $r('rpTo').onchange = function () { var t = +this.value, f = +$r('rpFrom').value; Recite.setRange(Math.min(f, t), t); };
-  sh.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { Recite.setTimes(+b.getAttribute('data-t')); }; });
-  $r('rpLoop').onclick = function () { Recite.setLoop(this.getAttribute('aria-checked') !== 'true'); };
-  $r('rpOff').onclick = function () { Recite.reset(); RepeatPanel.close(); };
-  $r('rpDone').onclick = scrim.onclick = function () { RepeatPanel.close(); };
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sh.classList.contains('open')) RepeatPanel.close(); });
-  document.addEventListener('recite-repeat', function () { if (sh.classList.contains('open')) paint(); });
-  // the same āyāt choice at the top of the read-along
-  var gF = el.querySelector('#rgFrom'), gT = el.querySelector('#rgTo'), gA = el.querySelector('#rgAll');
+  var gF = el.querySelector('#rgFrom'), gT = el.querySelector('#rgTo'), gA = el.querySelector('#rgAll'), gR = el.querySelector('#rgRep');
+  var TIMES = [1, 5, 10, 20];
   function paintTop() {
     var s = Recite.settings(); if (!s.count) return;
     opts(gF, 1, s.count, s.from); opts(gT, 1, s.count, s.to);
     gA.hidden = s.from === 1 && s.to === s.count;
+    gR.querySelector('span').textContent = s.times === 1 ? 'Once' : s.times + '×';
+    gR.classList.toggle('on', s.times > 1);
+    gR.setAttribute('aria-label', s.times === 1 ? 'Play each āyah once' : 'Play each āyah ' + s.times + ' times');
   }
   gF.onchange = function () { var f = +gF.value; Recite.setRange(f, Math.max(f, +gT.value)); };
   gT.onchange = function () { var t = +gT.value; Recite.setRange(Math.min(+gF.value, t), t); };
   gA.onclick = function () { Recite.setRange(1, Recite.settings().count); };
+  gR.onclick = function () { var t = Recite.settings().times; Recite.setTimes(TIMES[(TIMES.indexOf(t) + 1) % TIMES.length]); };
   document.addEventListener('recite-repeat', paintTop);
-  window.RepeatPanel = {
-    open: function () { if (!Recite.settings().count) return; paint(); sh.classList.add('open'); scrim.classList.add('open'); sh.setAttribute('aria-hidden', 'false'); $r('rpDone').focus({ preventScroll: true }); },
-    close: function () { sh.classList.remove('open'); scrim.classList.remove('open'); sh.setAttribute('aria-hidden', 'true'); }
+
+  // press and hold an āyah (or right-click): Start here · End here · Play from here
+  var hold = document.createElement('div'); hold.className = 'hold'; hold.setAttribute('role', 'menu');
+  hold.innerHTML = '<button data-h="s" role="menuitem">Start here</button><button data-h="e" role="menuitem">End here</button><button data-h="p" role="menuitem">Play from here</button>';
+  document.body.appendChild(hold);
+  var holdA = 0;
+  function showHold(a, x, y) {
+    holdA = a;
+    var w = 300, cx = Math.max(w / 2 + 8, Math.min(innerWidth - w / 2 - 8, x));
+    hold.style.left = cx + 'px'; hold.style.top = Math.max(60, y - 14) + 'px';
+    hold.classList.add('open');
+    if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
+  }
+  function hideHold() { hold.classList.remove('open'); }
+  hold.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-h]'); if (!b) return;
+    var s = Recite.settings(), a = holdA, k = b.getAttribute('data-h');
+    if (k === 's') Recite.setRange(a, Math.max(a, s.to));
+    else if (k === 'e') Recite.setRange(Math.min(s.from, a), a);
+    else { if (a < s.from || a > s.to) Recite.setRange(1, s.count); Recite.go(a - 1); }
+    hideHold();
+  });
+  document.addEventListener('pointerdown', function (e) { if (!hold.contains(e.target)) hideHold(); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideHold(); });
+  var press = null;
+  body.addEventListener('pointerdown', function (e) {
+    var t = e.target.closest('.qw[data-a],.bx[data-a]');
+    if (!t || +t.getAttribute('data-s') !== Recite.surah() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    var x = e.clientX, y = e.clientY, a = +t.getAttribute('data-a');
+    press = { x: x, y: y, t: setTimeout(function () { press.fired = true; showHold(a, x, y); }, 480) };
+  });
+  body.addEventListener('pointermove', function (e) { if (press && !press.fired && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) { clearTimeout(press.t); press = null; } });
+  ['pointerup', 'pointercancel'].forEach(function (ev) { body.addEventListener(ev, function () { if (press) { clearTimeout(press.t); if (press.fired) body.addEventListener('click', swallow, true); press = null; } }); });
+  function swallow(e) { e.stopPropagation(); e.preventDefault(); body.removeEventListener('click', swallow, true); }
+  body.addEventListener('contextmenu', function (e) {
+    var t = e.target.closest('.qw[data-a],.bx[data-a]'); e.preventDefault();
+    if (t && +t.getAttribute('data-s') === Recite.surah()) showHold(+t.getAttribute('data-a'), e.clientX, e.clientY);
+  });
+
+  window.RepeatPanel = {                       // the player's repeat button: Loop on/off
+    open: function () { if (Recite.settings().count) Recite.setLoop(!Recite.settings().loop); },
+    close: function () {}
   };
 })();
