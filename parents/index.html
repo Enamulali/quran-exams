@@ -179,7 +179,7 @@
   /* homework: what the teacher set, ready to play */
   .hw { margin-top: 14px; }
   .hw .lbl { margin-top: 0; }
-  .hwt { font-size: 14px; color: var(--label2); margin: -2px 0 8px; text-wrap: pretty; }
+  .hwt { font-size: 17px; color: var(--label); margin: 0; text-wrap: pretty; }
   .hwb { display: flex; flex-direction: column; gap: 8px; }
   .hwp { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--accent-soft); border-radius: 14px; padding: 10px 14px 10px 10px; min-height: 56px; transition: transform .1s; }
   .hwp:active { transform: scale(.985); }
@@ -253,7 +253,7 @@
 <audio id="au" preload="none"></audio>
 <script>
 // A newer version: say so and let them tap to update (never reload by itself, so listening isn't cut off)
-var PAGE_VERSION = '2026-12-03s';
+var PAGE_VERSION = '2026-12-03t';
 (function () {
   var shown = false;
   function check() {
@@ -273,8 +273,8 @@ var PAGE_VERSION = '2026-12-03s';
   setInterval(check, 180000);
 })();
 </script>
-<script src="portal.js?v=2026-12-03s"></script>
-<script src="../listen/follow.js?v=2026-12-03s"></script>
+<script src="portal.js?v=2026-12-03t"></script>
+<script src="../listen/follow.js?v=2026-12-03t"></script>
 <script>
 var SUR = {1:['Al-Fātiḥah','الفاتحة',7],24:['An-Nūr','النور',64],28:['Al-Qaṣaṣ','القصص',88],29:['Al-ʿAnkabūt','العنكبوت',69],43:['Az-Zukhruf','الزخرف',89],44:['Ad-Dukhān','الدخان',59],
  45:['Al-Jāthiyah','الجاثية',37],49:['Al-Ḥujurāt','الحجرات',18],54:['Al-Qamar','القمر',55],55:['Ar-Raḥmān','الرحمن',78],56:['Al-Wāqiʿah','الواقعة',96],57:['Al-Ḥadīd','الحديد',29],
@@ -324,7 +324,6 @@ var BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 function signInView(adding) {
   $('view').classList.add('sic');
   $('view').innerHTML = '<div class="si"><h1>' + (adding ? 'Add a child' : 'Homework') + '</h1>' +
-    '<p class="sub">Sign in with your child’s first name and date of birth.</p>' +
     '<form class="card" id="f" autocomplete="off">' +
     '<div class="field"><label for="nm">Pupil’s first name</label><input id="nm" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="e.g. Yusuf" enterkeyhint="next"></div>' +
     '<div class="field"><label for="dob">Pupil’s date of birth</label><input id="dob" inputmode="numeric" maxlength="10" placeholder="ddmmyyyy, e.g. 16052024" enterkeyhint="go"></div>' +
@@ -381,7 +380,7 @@ function rcHtml(r) {
 function hwHtml(h) {
   if (!h) return '';
   var out = '<div class="hw"><div class="lbl">Homework · ' + esc(h.d) + '</div>';
-  if (!h.p.length || h.p.length > 1 || /[a-z]{4,}.*\d|revis|pg|page/i.test(h.txt)) out += '<p class="hwt">The teacher wrote: “' + esc(h.txt) + '”</p>';
+  if (!h.p.length) out += '<p class="hwt">' + esc(h.txt) + '</p>';          // nothing to play (e.g. "Pg 3"): the teacher's words are the homework
   if (h.p.length) out += '<div class="hwb">' + h.p.map(partBtn).join('') + '</div>';
   if (h.prev) out += '<div class="lbl" style="margin-top:14px">Last sūrah homework · ' + esc(h.prev.d) + '</div><div class="hwb">' + h.prev.p.map(partBtn).join('') + '</div>';
   return out + '</div>';
@@ -462,21 +461,20 @@ function pageKid(i) {
   var L = kidList(c);
   $('view').innerHTML =
     (kids.length > 1 ? '<div class="kids">' + kids.map(function (k, j) { return '<a href="#kid/' + j + '"' + (j === i ? ' aria-current="page"' : '') + '>' + esc(k.n.split(' ')[0]) + '</a>'; }).join('') + '</div>' : '') +
-    '<h1>' + esc(c.n) + '</h1>' + (c.demo ? '<p class="demo">An example pupil. The homework and lessons are made up.</p>' : '') +
+    '<h1>' + esc(c.n) + '</h1>' +
     (c.rc || c.hw ? '<div class="card">' + (c.rc ? rcHtml(c.rc) : '') + (c.hw ? hwHtml(c.hw) : '') + '</div>' : '') +
     '<div class="sect">' + (L.start ? 'Sūrahs · ' + SUR[L.start][0] + ' to An-Nās' : 'Start with these') + '</div>' +
     '<div class="group"><div class="slist" data-q="' + L.list.join(',') + '">' + L.list.map(function (n) { return srow(n, c.now.indexOf(n) >= 0); }).join('') + '</div></div>' +
-    '<p class="note">“Learning now” and the homework come from the teacher’s register. If it is behind, carry on from the right place under Sūrahs.</p>' +
     '<div class="actions phone-only"><a class="link" href="#add" style="display:inline-flex;align-items:center;text-decoration:none">Add a child</a><button class="link" id="out">Sign out</button></div>' +
     '<div class="phone-only" style="display:flex;justify-content:center;margin-top:12px">' + THEME_HTML() + '</div>';
 }
 function pageJuzList() {
-  $('view').innerHTML = '<h1>Sūrahs</h1><p class="sub">Listen to any sūrah, juz by juz.</p><div class="group" style="margin-top:18px">' +
+  $('view').innerHTML = '<h1>Sūrahs</h1><div class="group" style="margin-top:18px">' +
     JUZ.map(function (j) { return '<a class="jrow" href="#juz/' + j[1] + '"><span class="jn">' + j[1] + '</span><span><b>Juz ' + j[0] + '</b><small>' + SUR[j[2][j[2][0] === 1 ? 1 : 0]][0] + ' to ' + SUR[j[2][j[2].length - 1]][0] + ' · ' + j[2].length + ' sūrahs</small></span>' + CHEV + '</a>'; }).join('') + '</div>';
 }
 function pageJuz(num) {
   var j = JUZ.filter(function (x) { return x[1] === num; })[0]; if (!j) return go('juz');
-  $('view').innerHTML = '<a class="back" href="#juz">' + BACK + 'Sūrahs</a><h1>Juz ' + j[0] + '</h1><p class="sub">Juz ' + j[1] + ' · tap a sūrah to listen; it carries on to the next.</p>' +
+  $('view').innerHTML = '<a class="back" href="#juz">' + BACK + 'Sūrahs</a><h1>Juz ' + j[0] + '</h1>' +
     '<div class="group" style="margin-top:18px"><div class="slist" data-q="' + j[2].join(',') + '">' + j[2].map(function (n) { return srow(n); }).join('') + '</div></div>';
 }
 function navHtml() {
