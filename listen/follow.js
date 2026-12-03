@@ -18,7 +18,21 @@
     '.rd.open{transform:none}' +
     '.rd{touch-action:pinch-zoom;overscroll-behavior:contain}html.rd-lock,html.rd-lock body{overflow:hidden}' +
     '.rd-head{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px 16px;background:var(--cell);border-bottom:.5px solid var(--sep)}' +
-    '.rd-head .ti{flex:1;min-width:0}.rd-head b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rd-head span{font-size:12px;color:var(--label2)}' +
+    '.rd-head .ti{flex:1;min-width:0}.rd-head b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.ti2{display:flex;align-items:center;gap:8px;margin-top:3px;min-width:0}' +
+    '.tip{font-size:12px;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '@media (max-width:599px){.tip{display:none}}' +
+    '.tst{flex:none;min-height:26px;padding:0 11px;border-radius:13px;background:var(--fill);color:var(--label);font-size:13px;font-weight:600;transition:background .15s,color .15s,transform .1s}' +
+    '.tst:active{transform:scale(.96)}.tst[aria-pressed="true"]{background:var(--accent);color:#fff}' +
+    /* hidden words: blank bars where the words were; āyah markers stay */
+    '.qw.hid{color:transparent!important;background:var(--fill);border-radius:.35em}' +
+    '.dp .qw.hid{background:rgba(11,74,116,.11)}' +
+    '.bx.hid{background:#e4f2fa;box-shadow:inset 0 0 0 1px rgba(11,74,116,.10);border-radius:.6%}' +
+    ':root[data-theme="dark"] .bx.hid{background:#c9dde8}' +
+    '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bx.hid{background:#c9dde8}}' +
+    '.toast{position:absolute;left:50%;bottom:12px;transform:translate(-50%,8px);max-width:calc(100% - 32px);background:rgba(28,28,30,.92);color:#fff;font-size:14px;line-height:1.35;' +
+    'padding:9px 14px;border-radius:12px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:5}' +
+    '.toast.show{opacity:1;transform:translate(-50%,0)}' +
     '.rd-view{display:flex;background:var(--fill);border-radius:9px;padding:2px;flex:none}' +
     '.rd-view button{min-height:32px;padding:0 12px;border-radius:7px;font-size:13px;font-weight:500;color:var(--label2)}' +
     '.rd-view button[aria-pressed="true"]{background:var(--cell);color:var(--label);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}' +
@@ -84,7 +98,8 @@
 
   var el = document.createElement('div');
   el.className = 'rd'; el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = '<div class="rd-head"><div class="ti"><b id="rdT"></b><span>Tap an āyah to play it · hold it to start or end there</span></div>' +
+  el.innerHTML = '<div class="rd-head"><div class="ti"><b id="rdT"></b><div class="ti2"><button class="tst" id="rdTest" aria-pressed="false">Test me</button>' +
+    '<span class="tip" id="rdTip">Tap an āyah to play it · hold it to start or end there</span></div></div>' +
     '<div class="rd-view" role="group" aria-label="View"><button data-v="text">Text</button><button data-v="page">Muṣḥaf</button></div>' +
     '<button class="rd-x" id="rdX" aria-label="Close">Close</button></div>' +
     '<div class="rd-rng"><div class="rg-l">Āyāt <select id="rgFrom" aria-label="From āyah"></select> to <select id="rgTo" aria-label="To āyah"></select>' +
@@ -122,7 +137,7 @@
   window.addEventListener('resize', function () { fit(); if (num) { layout(); if (body.querySelector('.dp')) digitalHi(); } });
 
   function word(w, pg) {
-    return '<span class="qw" data-s="' + w[1] + '" data-a="' + w[2] + '" style="font-family:p' + pg + '">' + w[0] + '</span>';
+    return '<span class="qw" data-s="' + w[1] + '" data-a="' + w[2] + '"' + (w[3] ? ' data-e="1"' : '') + ' style="font-family:p' + pg + '">' + w[0] + '</span>';
   }
   function heading(n) { return '<span>surah</span><span>' + ('00' + n).slice(-3) + '</span>'; }
   // One card per muṣḥaf page, holding only this sūrah's lines (its own line breaks kept);
@@ -168,7 +183,7 @@
       var words = {}; d.q.l.forEach(function (x) { if (x[1] === 'w') words[x[0]] = x[2]; });
       txt = d.dd.lines.map(function (L) {
         var st = 'left:' + pc(L[1], d.w) + ';top:' + pc(L[2], d.h) + ';width:' + pc(L[3] - L[1], d.w) + ';height:' + pc(L[4] - L[2], d.h) + ';font-family:p' + d.p;
-        return '<div class="dl" style="' + st + '">' + (words[L[0]] || []).map(function (w) { return '<span class="qw" data-s="' + w[1] + '" data-a="' + w[2] + '">' + w[0] + '</span>'; }).join('') + '</div>';
+        return '<div class="dl" style="' + st + '">' + (words[L[0]] || []).map(function (w) { return '<span class="qw" data-s="' + w[1] + '" data-a="' + w[2] + '"' + (w[3] ? ' data-e="1"' : '') + '>' + w[0] + '</span>'; }).join('') + '</div>';
       }).join('');
     }
     return '<div class="qpw"><div class="bp' + (d.dd ? ' dp' : '') + '" data-p="' + d.p + '" data-r="' + (d.h / d.w) + '"><img src="' + BASE + src + '" alt="Page ' + d.p + '" decoding="async">' + txt + bx + '</div></div>';
@@ -272,7 +287,7 @@
       cur = '';
       var started = false, sl = view === 'page' ? ds.map(fullPage) : ds.map(function (d) { var h = pageHtml(d, n, !started); if (h) started = true; return h; }).filter(Boolean);
       mount(sl, 'Quran fonts provided by Quran Foundation');
-      hook(); tick(true); dim();
+      hook(); tick(true); dim(); hideWords();
     }).catch(function () { if (num === n) body.innerHTML = '<div class="rd-none">The muṣḥaf could not load. Check the signal and try again.</div>'; });
   }
   function drawBlue() {
@@ -286,13 +301,42 @@
       if (num !== n || view !== 'page') return;
       cur = '';
       mount(ds.map(bluePage), 'Muṣḥaf al-Madīnah · King Fahd Complex' + (MUS === 'digital' ? ' · fonts: Quran Foundation' : ''));
-      hook(); tick(true); dim();
+      hook(); tick(true); dim(); hideWords();
     }).catch(function () { if (num === n) body.innerHTML = '<div class="rd-none">The muṣḥaf could not load. Check the signal and try again.</div>'; });
   }
+  // ---- Test me ----
+  var TEST = false, SHOWN = {}, testBtn = el.querySelector('#rdTest'), toastT = 0;
+  function hideWords() {
+    if (!num || !window.Recite) return;
+    var r = Recite.range(), s = Recite.surah();
+    body.querySelectorAll('.qw[data-a],.bx[data-a]').forEach(function (w) {
+      var a = +w.getAttribute('data-a');
+      w.classList.toggle('hid', TEST && +w.getAttribute('data-s') === s && a >= r[0] && a <= r[1] && !SHOWN[a] && !w.hasAttribute('data-e'));
+    });
+    if (body.querySelector('.dp')) digitalHi();
+  }
+  function toast(msg) {
+    var g = body.querySelector('.pgr'); if (!g) return;
+    var t = g.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); g.appendChild(t); }
+    t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+  function setTest(on) {
+    TEST = on; SHOWN = {};
+    testBtn.setAttribute('aria-pressed', on); testBtn.textContent = on ? 'Show words' : 'Test me';
+    el.querySelector('#rdTip').textContent = on ? 'Say it from memory, then tap an āyah to check it' : 'Tap an āyah to play it · hold it to start or end there';
+    if (on && window.Recite) { var a = document.getElementById('au'); if (a && !a.paused) a.pause(); }
+    hideWords();
+    if (on) toast('Say it from memory. Tap an āyah to check it.');
+  }
+  testBtn.onclick = function () { setTest(!TEST); };
+  document.addEventListener('recite-repeat', function () { if (TEST) hideWords(); });
   function hook() {
     body.querySelectorAll('.qw,.bx[data-a]').forEach(function (s) {
       s.addEventListener('click', function () {
-        if (+s.getAttribute('data-s') === (window.Recite && Recite.surah())) { userScroll = Date.now(); Recite.go(+s.getAttribute('data-a') - 1); }
+        if (+s.getAttribute('data-s') !== (window.Recite && Recite.surah())) return;
+        var a = +s.getAttribute('data-a');
+        if (TEST) { var r = Recite.range(); if (a >= r[0] && a <= r[1]) { SHOWN[a] = !SHOWN[a]; hideWords(); } return; }
+        userScroll = Date.now(); Recite.go(a - 1);
       });
     });
   }
@@ -335,6 +379,7 @@
   window.Follow = {
     attach: function () { document.addEventListener('recite-ayah', function () { tick(); }); document.addEventListener('recite-repeat', dim); },
     show: function (n, title) {
+      if (n !== num && TEST) setTest(false);
       num = n; fit();
       el.querySelector('#rdT').textContent = title || ('Sūrah ' + n);
       el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); document.documentElement.classList.add('rd-lock');
