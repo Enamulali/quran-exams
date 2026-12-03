@@ -118,6 +118,11 @@
   label { display: block; font-size: 13px; font-weight: 600; color: var(--label2); margin: 0 0 6px 2px; }
   .field + .field { margin-top: 14px; }
   input { width: 100%; font: 17px/1.2 var(--sf); padding: 13px 14px; border-radius: 10px; border: 1px solid var(--sep); background: var(--bg); color: var(--label); }
+  /* sign-in: one small centred column, in the middle of the screen */
+  .wrap.sic { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding-bottom: calc(var(--tabh) + 24px); }
+  .si { width: 100%; max-width: 400px; margin: 0 auto; }
+  .si h1, .si .sub { text-align: center; }
+  .si .card { margin-top: 22px; }
   .hint { font-size: 13px; color: var(--label2); margin: 6px 2px 0; }
   .btn { display: block; width: 100%; min-height: 50px; margin-top: 18px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 600; font-size: 17px; }
   .btn:active { transform: scale(.98); }
@@ -248,7 +253,7 @@
 <audio id="au" preload="none"></audio>
 <script>
 // A newer version: say so and let them tap to update (never reload by itself, so listening isn't cut off)
-var PAGE_VERSION = '2026-12-03r';
+var PAGE_VERSION = '2026-12-03s';
 (function () {
   var shown = false;
   function check() {
@@ -268,8 +273,8 @@ var PAGE_VERSION = '2026-12-03r';
   setInterval(check, 180000);
 })();
 </script>
-<script src="portal.js?v=2026-12-03r"></script>
-<script src="../listen/follow.js?v=2026-12-03r"></script>
+<script src="portal.js?v=2026-12-03s"></script>
+<script src="../listen/follow.js?v=2026-12-03s"></script>
 <script>
 var SUR = {1:['Al-Fātiḥah','الفاتحة',7],24:['An-Nūr','النور',64],28:['Al-Qaṣaṣ','القصص',88],29:['Al-ʿAnkabūt','العنكبوت',69],43:['Az-Zukhruf','الزخرف',89],44:['Ad-Dukhān','الدخان',59],
  45:['Al-Jāthiyah','الجاثية',37],49:['Al-Ḥujurāt','الحجرات',18],54:['Al-Qamar','القمر',55],55:['Ar-Raḥmān','الرحمن',78],56:['Al-Wāqiʿah','الواقعة',96],57:['Al-Ḥadīd','الحديد',29],
@@ -317,15 +322,15 @@ function keep(list) { try { localStorage.setItem(KEEP, JSON.stringify(list)); } 
 var CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 function signInView(adding) {
-  $('view').innerHTML = '<h1>' + (adding ? 'Add a child' : 'Homework') + '</h1>' +
-    '<p class="sub">Sign in with the pupil’s first name and date of birth to see their homework and sūrahs.</p>' +
+  $('view').classList.add('sic');
+  $('view').innerHTML = '<div class="si"><h1>' + (adding ? 'Add a child' : 'Homework') + '</h1>' +
+    '<p class="sub">Sign in with your child’s first name and date of birth.</p>' +
     '<form class="card" id="f" autocomplete="off">' +
     '<div class="field"><label for="nm">Pupil’s first name</label><input id="nm" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="e.g. Yusuf" enterkeyhint="next"></div>' +
-    '<div class="field"><label for="dob">Pupil’s date of birth</label><input id="dob" inputmode="numeric" maxlength="10" placeholder="ddmmyyyy, e.g. 16052024" enterkeyhint="go"><p class="hint">Day, month and year as 8 numbers. 16 May 2024 is 16052024. To see an example, sign in with Yusuf and 16052024.</p></div>' +
+    '<div class="field"><label for="dob">Pupil’s date of birth</label><input id="dob" inputmode="numeric" maxlength="10" placeholder="ddmmyyyy, e.g. 16052024" enterkeyhint="go"></div>' +
     '<button class="btn" id="go">Sign in</button>' +
     '<div class="bad" id="bad"></div></form>' +
-    '<p class="note">Only children in the brothers’ Qur’an School are on here so far. If signing in does not work, ask the office to check the date of birth they have for your child. Any sūrah can be listened to under Sūrahs without signing in.</p>' +
-    (!adding ? '<div class="phone-only" style="display:flex;justify-content:center;margin-top:22px">' + THEME_HTML() + '</div>' : '');
+    (!adding ? '<div class="phone-only" style="display:flex;justify-content:center;margin-top:22px">' + THEME_HTML() + '</div>' : '') + '</div>';
   if (matchMedia('(min-width: 900px)').matches || adding) $('nm').focus();
   $('f').onsubmit = function (e) {
     e.preventDefault();
@@ -490,6 +495,7 @@ function show() {
   if (r === 'home') r = kids.length ? 'kid/0' : 'home';
   if (r === 'juz' && wide) r = 'juz/30';                       // the sidebar lists the juz already
   route = r;
+  $('view').classList.remove('sic');                           // only the sign-in page is centred
   if (/^kid\/\d+$/.test(r)) pageKid(+r.split('/')[1]);
   else if (r === 'juz') pageJuzList();
   else if (/^juz\/\d+$/.test(r)) pageJuz(+r.split('/')[1]);
