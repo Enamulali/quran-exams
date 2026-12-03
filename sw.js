@@ -1,5 +1,5 @@
 
-var CACHE = 'quran-exams-v53';
+var CACHE = 'quran-exams-v54';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'favicon-32.png', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
@@ -12,6 +12,7 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;   // marks always go straight to Google
+  if (u.searchParams.has('check')) return;                                   // the update check: always the server's copy
   if (/\/papers(\/|\.js)/.test(u.pathname)) return;                       // exam papers: always the newest copy
   if (/\/(listen|parents)(\/|$)/.test(u.pathname)) return;                           // the listening page looks after itself
   if (e.request.mode === 'navigate') {

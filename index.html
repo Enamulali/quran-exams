@@ -16,12 +16,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Qur’an exams">
 <meta property="og:description" content="Oral Qur’an and Read Book exams for the Saturday School and Qur’an School.">
-<meta property="og:image" content="https://exams.salaficentre.org/share.png?v=53">
+<meta property="og:image" content="https://exams.salaficentre.org/share.png?v=54">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Qur’an exams">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://exams.salaficentre.org/share.png?v=53">
+<meta name="twitter:image" content="https://exams.salaficentre.org/share.png?v=54">
 
 <meta charset="utf-8"><script>try{window.__homeP=fetch('https://script.google.com/macros/s/AKfycbyHRLRhGernnzupfMUu-4qzHyN7xmK2AjhOdabiODL2-_MrOLl5o2yvF6Q5F14hcUHZ/exec',{method:'POST',body:JSON.stringify({action:'rpc',fn:'getHome',args:[]})}).then(function(r){return r.json()}).then(function(o){if(o&&o.rpcError)throw new Error(o.rpcError);return o})}catch(e){}</script><script>window.HOME_SNAPSHOT={"round": "Term 1 Dec 2026", "schools": [{"name": "Quran School", "sides": [{"name": "Brothers' side", "classes": [{"name": "Abu Yahya", "total": 11, "done": 0, "started": 0}, {"name": "Hussein", "total": 13, "done": 0, "started": 0}, {"name": "Kamaal", "total": 11, "done": 9, "started": 1}, {"name": "Khalid", "total": 12, "done": 0, "started": 0}, {"name": "Shakiel", "total": 10, "done": 0, "started": 0}, {"name": "Sofian", "total": 15, "done": 0, "started": 0}]}, {"name": "Sisters' side", "classes": [{"name": "Feiruz", "total": 12, "done": 0, "started": 0}, {"name": "Hayaat", "total": 15, "done": 0, "started": 0}, {"name": "Layla", "total": 11, "done": 0, "started": 0}, {"name": "Marwa", "total": 15, "done": 0, "started": 0}, {"name": "Nejat", "total": 11, "done": 0, "started": 0}, {"name": "Shakeela", "total": 13, "done": 0, "started": 0}, {"name": "Suaad", "total": 11, "done": 0, "started": 0}, {"name": "Umm Farooq", "total": 12, "done": 0, "started": 0}, {"name": "Umm Junaid", "total": 13, "done": 0, "started": 0}, {"name": "Umm Rewaa", "total": 6, "done": 0, "started": 0}]}]}, {"name": "Saturday School", "sides": [{"name": "Brothers' side", "classes": [{"name": "1A Year 3", "total": 12, "done": 0, "started": 3}, {"name": "1B Year 4", "total": 11, "done": 0, "started": 1}, {"name": "2A Year 5", "total": 15, "done": 1, "started": 0}, {"name": "2B Year 6", "total": 14, "done": 0, "started": 0}, {"name": "3A Years 7-8", "total": 21, "done": 0, "started": 0}, {"name": "3B Years 9+", "total": 7, "done": 0, "started": 0}]}, {"name": "Sisters' side", "classes": [{"name": "1A Year 3", "total": 20, "done": 0, "started": 2}, {"name": "1B Year 4", "total": 13, "done": 0, "started": 3}, {"name": "2A Year 5", "total": 14, "done": 2, "started": 4}, {"name": "2B Year 6", "total": 15, "done": 2, "started": 0}, {"name": "3A Years 7-8", "total": 22, "done": 1, "started": 2}, {"name": "3B Years 9-11", "total": 17, "done": 1, "started": 1}]}]}], "comingSoon": [], "pupils": [], "teachers": {}};</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2240,15 +2240,43 @@
   }
 })();
 </script>
+<style>
+  .upd { position: fixed; z-index: 80; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); transform: translateX(-50%); width: min(560px, calc(100% - 24px));
+    min-height: 50px; padding: 0 18px; border: 0; border-radius: 16px; background: var(--tint, #007aff); color: #fff; font: 600 17px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    box-shadow: 0 8px 28px rgba(0,0,0,.22); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; animation: updIn .3s cubic-bezier(.23,1,.32,1); }
+  .upd:active { transform: translateX(-50%) scale(.98); }
+  @keyframes updIn { from { opacity: 0; transform: translate(-50%, -12px); } }
+  @media (prefers-reduced-motion: reduce) { .upd { animation: none; } }
+</style>
 <script>
-  if ('serviceWorker' in navigator && !(window.google && google.script)) {
-    // When a new version of the app arrives, reload once so nobody runs the old one.
-    var hadController = !!navigator.serviceWorker.controller, reloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (!hadController || reloaded) return; reloaded = true; location.reload();
-    });
+var APP_BUILD = '0aca851e3d';
+(function () {
+  if (window.google && google.script) return;
+  var shown = false;
+  function banner() {
+    if (shown) return; shown = true;
+    var b = document.createElement('button'); b.className = 'upd'; b.type = 'button';
+    b.textContent = 'A newer version is ready \u00b7 Tap to update';
+    b.onclick = function () { location.reload(); };
+    document.body.appendChild(b);
+  }
+  function check() {
+    if (shown || !navigator.onLine) return;
+    fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+      var m = t.match(/APP_BUILD = '([^']+)'/);
+      if (m && m[1] !== APP_BUILD) banner();
+    }).catch(function () {});
+  }
+  addEventListener('load', check);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  setInterval(check, 180000);
+  if ('serviceWorker' in navigator) {
+    // A new offline copy arriving also means a new version: say so instead of reloading.
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (hadController) check(); });
     navigator.serviceWorker.register('sw.js').then(function (reg) { reg.update(); }).catch(function () {});
   }
+})();
 </script>
 </body>
 </html>
