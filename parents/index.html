@@ -184,7 +184,7 @@
   .navi.sub { min-height: 36px; padding-left: 48px; font-size: 14px; }
   .tabs a[hidden] { display: none; }
   /* homework: what the teacher set, ready to play */
-  .hw { margin-top: 14px; }
+  .hw { margin-top: 14px; } .card > .hw:first-child { margin-top: 0; }
   .hw .lbl { margin-top: 0; }
   .hwt { font-size: 17px; color: var(--label); margin: 0; text-wrap: pretty; }
   .hwb { display: flex; flex-direction: column; gap: 8px; }
@@ -261,7 +261,7 @@
 <audio id="au" preload="none"></audio>
 <script>
 // A newer version: say so and let them tap to update (never reload by itself, so listening isn't cut off)
-var PAGE_VERSION = '2026-12-03x';
+var PAGE_VERSION = '2026-12-03y';
 (function () {
   var shown = false;
   function check() {
@@ -281,8 +281,8 @@ var PAGE_VERSION = '2026-12-03x';
   setInterval(check, 180000);
 })();
 </script>
-<script src="portal.js?v=2026-12-03x"></script>
-<script src="../listen/follow.js?v=2026-12-03x"></script>
+<script src="portal.js?v=2026-12-03y"></script>
+<script src="../listen/follow.js?v=2026-12-03y"></script>
 <script>
 var SUR = {1:['Al-Fātiḥah','الفاتحة',7],24:['An-Nūr','النور',64],28:['Al-Qaṣaṣ','القصص',88],29:['Al-ʿAnkabūt','العنكبوت',69],43:['Az-Zukhruf','الزخرف',89],44:['Ad-Dukhān','الدخان',59],
  45:['Al-Jāthiyah','الجاثية',37],49:['Al-Ḥujurāt','الحجرات',18],54:['Al-Qamar','القمر',55],55:['Ar-Raḥmān','الرحمن',78],56:['Al-Wāqiʿah','الواقعة',96],57:['Al-Ḥadīd','الحديد',29],
