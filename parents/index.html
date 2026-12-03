@@ -15,19 +15,19 @@
   :root {
     --bg: #f2f2f7; --cell: #ffffff; --label: #1d1d1f; --label2: rgba(60,60,67,.72); --label3: rgba(60,60,67,.35);
     --sep: rgba(60,60,67,.18); --fill: rgba(118,118,128,.12); --accent: #1f6fd1; --accent-soft: rgba(31,111,209,.10);
-    --bar: rgba(249,249,251,.86); --shadow: 0 1px 0 rgba(0,0,0,.04); --danger: #d70015; --side: #f7f7fa;
+    --bar: rgba(249,249,251,.86); --shadow: 0 1px 0 rgba(0,0,0,.04); --danger: #d70015; --side: #f7f7fa; --ok: #248a3d; --ok-soft: rgba(36,138,61,.12); --amber: #b25000; --amber-soft: rgba(255,149,0,.16); --bad-soft: rgba(215,0,21,.10);
     --sf: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
     --bg: #000000; --cell: #1c1c1e; --label: #f5f5f7; --label2: rgba(235,235,245,.62); --label3: rgba(235,235,245,.3);
     --sep: rgba(84,84,88,.55); --fill: rgba(118,118,128,.24); --accent: #5b9be8; --accent-soft: rgba(91,155,232,.16);
-    --bar: rgba(28,28,30,.86); --shadow: none; --danger: #ff6961; --side: #111113; color-scheme: dark;
+    --bar: rgba(28,28,30,.86); --shadow: none; --danger: #ff6961; --side: #111113; --ok: #30d158; --ok-soft: rgba(48,209,88,.16); --amber: #ff9f0a; --amber-soft: rgba(255,159,10,.18); --bad-soft: rgba(255,105,97,.16); color-scheme: dark;
   } }
   :root[data-theme="dark"] {
     --bg: #000000; --cell: #1c1c1e; --label: #f5f5f7; --label2: rgba(235,235,245,.62); --label3: rgba(235,235,245,.3);
     --sep: rgba(84,84,88,.55); --fill: rgba(118,118,128,.24); --accent: #5b9be8; --accent-soft: rgba(91,155,232,.16);
-    --bar: rgba(28,28,30,.86); --shadow: none; --danger: #ff6961; --side: #111113; color-scheme: dark;
+    --bar: rgba(28,28,30,.86); --shadow: none; --danger: #ff6961; --side: #111113; --ok: #30d158; --ok-soft: rgba(48,209,88,.16); --amber: #ff9f0a; --amber-soft: rgba(255,159,10,.18); --bad-soft: rgba(255,105,97,.16); color-scheme: dark;
   }
   * { box-sizing: border-box; }
   html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
@@ -159,6 +159,17 @@
   .srow.now .num { background: var(--accent-soft); color: var(--accent); }
   .srow.on { background: var(--accent-soft); } .srow.on .num { background: var(--accent); color: #fff; } .srow.on .en { color: var(--accent); }
   @media (hover: hover) and (pointer: fine) { .srow:hover { background: var(--fill); } .srow.on:hover { background: var(--accent-soft); } }
+  /* how the recitation went in class: the colour the teacher gave it in the register (reg_colours.py) */
+  .rcb .lbl { margin-top: 0; }
+  .rcs { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; font-size: 16px; font-weight: 600; }
+  .rcs::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+  .rcs.g { color: var(--ok); background: var(--ok-soft); } .rcs.a { color: var(--amber); background: var(--amber-soft); } .rcs.r { color: var(--danger); background: var(--bad-soft); }
+  .rcw { font-size: 15px; color: var(--label); margin: 8px 0 0; text-wrap: pretty; }
+  .rch { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; color: var(--label2); }
+  .rch i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .rch i.g { background: var(--ok); } .rch i.a { background: #ff9500; } .rch i.r { background: var(--danger); }
+  .rch span { margin-right: 4px; }
+  .rcb + .hw { border-top: 1px solid var(--sep); padding-top: 16px; margin-top: 16px; }
   /* homework: what the teacher set, ready to play */
   .hw { margin-top: 14px; }
   .hw .lbl { margin-top: 0; }
@@ -236,7 +247,7 @@
 <audio id="au" preload="none"></audio>
 <script>
 // A newer version: say so and let them tap to update (never reload by itself, so listening isn't cut off)
-var PAGE_VERSION = '2026-12-03n';
+var PAGE_VERSION = '2026-12-03p';
 (function () {
   var shown = false;
   function check() {
@@ -256,8 +267,8 @@ var PAGE_VERSION = '2026-12-03n';
   setInterval(check, 180000);
 })();
 </script>
-<script src="portal.js?v=2026-12-03n"></script>
-<script src="../listen/follow.js?v=2026-12-03n"></script>
+<script src="portal.js?v=2026-12-03p"></script>
+<script src="../listen/follow.js?v=2026-12-03p"></script>
 <script>
 var SUR = {1:['Al-Fātiḥah','الفاتحة',7],24:['An-Nūr','النور',64],28:['Al-Qaṣaṣ','القصص',88],29:['Al-ʿAnkabūt','العنكبوت',69],43:['Az-Zukhruf','الزخرف',89],44:['Ad-Dukhān','الدخان',59],
  45:['Al-Jāthiyah','الجاثية',37],49:['Al-Ḥujurāt','الحجرات',18],54:['Al-Qamar','القمر',55],55:['Ar-Raḥmān','الرحمن',78],56:['Al-Wāqiʿah','الواقعة',96],57:['Al-Ḥadīd','الحديد',29],
@@ -351,6 +362,16 @@ function partBtn(p) {
   return '<button class="hwp" data-p="' + esc(JSON.stringify(p)) + '"><span class="pl">' + PLAY + '</span><span><b>' + esc(t) +
     (p.rev ? '<span class="rv">Revision</span>' : '') + '</b><small>' + (p.rev && !p.q ? 'Once through' : sub) + '</small></span></button>';
 }
+var RC = { g: 'Passed', a: 'Needs more practice', r: 'Not passed yet' };
+function rcHtml(r) {
+  var h = r.h || [];
+  return '<div class="rcb"><div class="lbl">In class · ' + esc(r.d) + '</div>' +
+    '<span class="rcs ' + r.r + '">' + RC[r.r] + '</span>' +
+    (r.txt ? '<p class="rcw">' + esc(r.txt) + '</p>' : '') +
+    (h.length > 1 ? '<div class="rch" role="img" aria-label="Last ' + h.length + ' lessons: ' + esc(h.map(function (x) { return x[0] + ' ' + RC[x[1]]; }).join(', ')) + '"><span>Last ' + h.length + ' lessons</span>' +
+      h.map(function (x) { return '<i class="' + x[1] + '" title="' + esc(x[0] + ' · ' + RC[x[1]]) + '"></i>'; }).join('') + '</div>' : '') +
+    '</div>';
+}
 function hwHtml(h) {
   if (!h) return '';
   var out = '<div class="hw"><div class="lbl">Homework · ' + esc(h.d) + '</div>';
@@ -436,7 +457,7 @@ function pageKid(i) {
   $('view').innerHTML =
     (kids.length > 1 ? '<div class="kids">' + kids.map(function (k, j) { return '<a href="#kid/' + j + '"' + (j === i ? ' aria-current="page"' : '') + '>' + esc(k.n.split(' ')[0]) + '</a>'; }).join('') + '</div>' : '') +
     '<h1>' + esc(c.n) + '</h1>' +
-    (c.hw ? '<div class="card">' + hwHtml(c.hw) + '</div>' : '') +
+    (c.rc || c.hw ? '<div class="card">' + (c.rc ? rcHtml(c.rc) : '') + (c.hw ? hwHtml(c.hw) : '') + '</div>' : '') +
     '<div class="sect">' + (L.start ? 'Sūrahs · ' + SUR[L.start][0] + ' to An-Nās' : 'Start with these') + '</div>' +
     '<div class="group"><div class="slist" data-q="' + L.list.join(',') + '">' + L.list.map(function (n) { return srow(n, c.now.indexOf(n) >= 0); }).join('') + '</div></div>' +
     '<p class="note">“Learning now” and the homework come from the teacher’s register. If it is behind, carry on from the right place under Sūrahs.</p>' +
