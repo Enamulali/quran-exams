@@ -14,7 +14,7 @@ self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;   // marks always go straight to Google
   if (u.searchParams.has('check')) return;                                   // the update check: always the server's copy
   if (/\/papers(\/|\.js)/.test(u.pathname)) return;                       // exam papers: always the newest copy
-  if (/\/(listen|parents)(\/|$)/.test(u.pathname)) return;                           // the listening page looks after itself
+  if (/\/(listen|parents|parents-afternoon)(\/|$)/.test(u.pathname)) return;                           // the listening page looks after itself
   if (e.request.mode === 'navigate') {
     // The page itself: always the newest copy when there is signal (so a change shows on the next open);
     // the kept copy only if the network is down or takes over 3 seconds.

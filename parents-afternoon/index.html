@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Parents' Afternoon</title>
+<style>
+/* VOICE everyday office tool for staff who are not techy: calm, plain words, big buttons
+   COLOUR grey page, white panels, one blue for actions and done ticks, orange for needs a look, red only to cancel
+   TYPE Apple system font, sizes 30 / 20 / 15 / 13
+   LAYOUT parents: one narrow column. Office: sidebar of steps + content; phone: steps list, tap in, back */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);--sub:light-dark(#6e6e73,#98989d);--line:light-dark(#d2d2d7,#38383a);--soft:light-dark(#f5f5f7,#2c2c2e);--acc:light-dark(#0071e3,#0a84ff);--accs:light-dark(#e8f1fc,#0b2a4a);--warn:light-dark(#b25000,#ff9f0a);--bad:light-dark(#d70015,#ff453a);--wa:light-dark(#128c4a,#30d158)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(16px,3vw);padding-top:max(12px,env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top h1{font-size:20px;margin:0;font-weight:700;flex:1 1 auto}
+.top small{font-size:13px;color:var(--sub)}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1240px;margin:0 auto;gap:24px;padding:24px max(16px,3vw)}
+.side{display:flex;flex-direction:column;gap:6px}
+.step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;text-align:left;background:var(--card);border:1px solid transparent;border-radius:12px;padding:12px;text-decoration:none;color:var(--ink)}
+.step.on{border-color:var(--acc)}
+.num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;background:var(--soft)}
+.num.done{background:var(--acc);color:#fff}
+.step b{display:block;font-weight:600}
+.step small{display:block;font-size:13px;color:var(--sub)}
+.step small.warn{color:var(--warn)}
+.note{color:var(--warn);font-weight:600;margin:0 0 10px}
+.main{display:flex;flex-direction:column;gap:16px}
+.main h2{font-size:30px;line-height:1.1;margin:0 0 4px;letter-spacing:-.02em}
+.card{background:var(--card);border-radius:14px;padding:18px}
+.card h3{font-size:20px;margin:0 0 12px}
+.card p{margin:0 0 10px}.card p:last-child{margin-bottom:0}
+.msg{font-family:inherit;white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.5;margin:0;overflow-wrap:anywhere}
+textarea.msg{width:100%;border:1px solid var(--line);min-height:200px;resize:vertical;overflow:hidden}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--acc);color:#fff;font-weight:600;text-decoration:none}
+.btn.q{background:var(--soft);color:var(--acc)}
+.btn.red{background:var(--soft);color:var(--bad)}
+.btn.wa{background:var(--wa);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn[disabled]{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.list{display:flex;flex-direction:column}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .who{font-weight:600}
+.item .kids{font-size:13px;color:var(--sub)}
+.item .kids .warn,.warn{color:var(--warn)}
+.item .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tick{color:var(--acc);font-weight:600;font-size:14px;white-space:nowrap}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.form label,.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.form input,.form select,.tt input{font-size:16px;font-weight:400;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);min-height:44px;width:100%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:13px}
+th{font-weight:600;white-space:nowrap}
+td.t{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.grid td.c{min-width:92px;padding:5px 4px}
+.grid td.c small{display:block;color:var(--acc)}
+.grid td.c button{all:unset;cursor:pointer;display:block;border-radius:6px;padding:4px 6px;background:var(--accs);line-height:1.3}
+.grid td.c button:focus-visible{outline:2px solid var(--acc)}
+.grid tr.br td{background:var(--soft);font-weight:600;text-align:center}
+.ck td{text-align:center;vertical-align:middle}
+.ck td:first-child{text-align:left;font-weight:600;white-space:nowrap}
+.ck input{width:20px;height:20px;accent-color:var(--acc)}
+.tt td{vertical-align:middle;padding:6px 6px 6px 0;border:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1}
+.back{display:none;color:var(--acc);text-decoration:none;font-weight:600;padding:4px 0}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:15}
+.sheet.on{display:flex}
+.sheet .card{width:min(560px,100%);max-height:85vh;overflow:auto;border-radius:16px 16px 0 0;padding:22px;padding-bottom:max(22px,env(safe-area-inset-bottom))}
+.ph{max-width:440px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:14px}
+.ph h2{font-size:30px;line-height:1.1;margin:8px 0 0;letter-spacing:-.02em}
+.ph h3{margin:8px 0 0;font-size:20px}
+.ph input[type=text],.ph input[type=password],.ph select{width:100%;font-size:17px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:50px}
+.ph .btn{min-height:50px;font-size:17px}
+.dob{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:8px}
+.err{color:var(--bad);font-weight:600;margin:0}
+.pick{display:flex;flex-direction:column;background:var(--card);border-radius:14px;overflow:hidden}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.opt.on{border-color:var(--acc);background:var(--accs);color:var(--acc)}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.times button{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.times button b{font-size:17px}
+.times button small{font-size:13px;color:var(--sub)}
+.times button.on{border-color:var(--acc);background:var(--accs)}
+.times button.on b,.times button.on small{color:var(--acc)}
+.appts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0}
+.appts dt{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.appts dd{margin:0}
+.bar{background:var(--accs);color:var(--acc);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
+.bar a{color:var(--acc)}
+.chk{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-top:1px solid var(--line)}
+.chk:first-child{border-top:0}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.link{all:unset;cursor:pointer;color:var(--acc);font-weight:600;text-align:center;padding:8px}
+.wait{color:var(--sub);text-align:center;padding:30px 0}
+.upd{position:fixed;z-index:70;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);width:min(560px,calc(100% - 24px));min-height:50px;padding:0 18px;border-radius:16px;border:0;background:var(--acc);color:#fff;font-size:17px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.22);animation:updIn .3s cubic-bezier(.23,1,.32,1)}
+.upd:active{transform:translateX(-50%) scale(.98)}
+@keyframes updIn{from{opacity:0;transform:translate(-50%,-12px)}}
+@media(max-width:600px){.item{grid-template-columns:minmax(0,1fr)}.item .acts{justify-content:flex-start}}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);padding-top:16px}.wrap.in .side{display:none}.wrap:not(.in) .main{display:none}.back{display:inline-block}.main h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.upd{animation:none}}
+@media print{.top,.side,.back,.noprint,.toast,.upd{display:none!important}.wrap{display:block;padding:0}body{background:#fff;color:#000}.card{padding:0}.grid td.c button{background:none;padding:0}th,td{font-size:11px;padding:3px}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wait">Loading…</div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="card" id="sheetBody"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+// A newer version: say so and let them tap to update (never reload by itself)
+var PAGE_VERSION = '2026-12-10a';
+(function () {
+  var shown = false;
+  function check() {
+    if (shown) return;
+    fetch(location.pathname + '?check=' + Date.now(), {cache: 'no-store'}).then(function (r) { return r.text(); }).then(function (t) {
+      var m = t.match(/PAGE_VERSION = '([^']+)'/);
+      if (!m || m[1] === PAGE_VERSION) return;
+      shown = true;
+      var b = document.createElement('button'); b.className = 'upd'; b.type = 'button';
+      b.textContent = 'A newer version is ready · Tap to update';
+      b.onclick = function () { var q = new URLSearchParams(location.search); q.set('v', m[1]); location.replace(location.pathname + '?' + q + location.hash); };
+      document.body.appendChild(b);
+    }).catch(function () {});
+  }
+  addEventListener('load', check);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  setInterval(check, 180000);
+})();
+</script>
+<script src="logic.js?v=2026-12-10a"></script>
+<script>
+{
+const EXEC = 'https://script.google.com/macros/s/AKfycbyHRLRhGernnzupfMUu-4qzHyN7xmK2AjhOdabiODL2-_MrOLl5o2yvF6Q5F14hcUHZ/exec';
+const LINK = 'https://exams.salaficentre.org/parents-afternoon/';
+const OFFICE = new URLSearchParams(location.search).has('office');
+async function call(fn, ...args) {
+  let r;
+  try { r = await fetch(EXEC, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'pa', fn, args})}); }
+  catch (e) { throw new Error('No connection. Please try again.'); }
+  const j = await r.json();
+  if (j && j.error) throw new Error(j.error);
+  return j;
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const {toM, toT} = PA;
+const h12 = t => { let [h, m] = t.split(':').map(Number); const pm = h >= 12; h = h % 12 || 12; return h + ':' + String(m).padStart(2, '0') + (pm ? 'pm' : 'am'); };
+const hm = t => { let [h, m] = t.split(':').map(Number); h = h % 12 || 12; return h + ':' + String(m).padStart(2, '0'); };
+const dayName = d => { if (!d) return ''; const [y, mo, da] = d.split('-').map(Number); return new Date(y, mo - 1, da).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}); };
+const today = () => { const x = new Date(); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+const prevDay = d => { const [y, m, da] = d.split('-').map(Number); const x = new Date(y, m - 1, da - 1); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+const first = n => n.split(' ')[0];
+const andList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const kidLabel = names => {
+  const sur = names.map(n => n.split(' ').slice(1).join(' '));
+  if (names.length > 1 && sur.every(x => x === sur[0])) return andList(names.map(first)) + ' ' + sur[0];
+  return andList(names);
+};
+const classOrder = (a, b) => { const r = c => /^reception/i.test(c) ? -1 : (parseInt((c.match(/\d+/) || ['99'])[0], 10)); return r(a) - r(b) || (a < b ? -1 : 1); };
+let toastT;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
+function openSheet(html) { $('sheetBody').innerHTML = html; $('sheet').classList.add('on'); }
+function closeSheet() { $('sheet').classList.remove('on'); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into WhatsApp.'); }
+  catch (e) { openSheet('<h3>Copy this message</h3><textarea class="msg" id="cpy" readonly>' + esc(text) + '</textarea><p>Press Ctrl+C, then paste it into WhatsApp.</p><button class="btn" data-a="close">Done</button>'); const t = $('cpy'); t.focus(); t.select(); }
+}
+const waLink = (phone, text) => 'https://wa.me/44' + phone.slice(1) + '?text=' + encodeURIComponent(text);
+// the list of times, with a prayer break shown where it falls between two of them
+function dl(set, ap, many, subj) {
+  const step = +set.slot; let out = '', prev = null;
+  for (const a of ap) {
+    if (prev != null) { const b = PA.breaks(set).find(x => x.at >= toM(prev) + step && x.at < toM(a.t)); if (b) out += '<dt>' + h12(toT(b.at)) + '</dt><dd>' + esc(b.name) + ' break</dd>'; }
+    out += '<dt>' + h12(a.t) + '</dt><dd>' + esc(a.tc + (subj[a.tc] ? ' (' + subj[a.tc] + ')' : '')) + (many ? '<br>' + esc(andList(a.k.map(first))) : '') + '</dd>';
+    prev = a.t;
+  }
+  return '<dl class="appts">' + out + '</dl>';
+}
+
+/* ---------- choosing times (parents, and the office booking for a family) ---------- */
+// B: {kids:[{n,c,ok}], st, mode, ap, set, subj, names, pick, opts, busy, changing, office, fam}
+let B = null;
+function bookScreen(top, bar) {
+  const v = B, many = v.kids.length > 1;
+  if (v.st === 'booked' && !v.changing) {
+    return top + bar + '<div class="card"><h3>Your times, ' + (v.mode === 'Phone' ? 'by phone' : 'in person') + '</h3>' + dl(v.set, v.ap, many, v.subj) + '</div>' +
+      (v.mode === 'Phone' ? '<p>Each teacher will call you at the time shown.</p>' : '') +
+      '<div class="two"><button class="btn q" data-a="change">Change times</button><button class="btn red" data-a="cantCome">We can\'t come</button></div>';
+  }
+  if (v.st === 'none' && !v.changing) return top + bar + '<div class="card"><p>' + (v.office ? 'They said they don\'t need an appointment.' : 'You told us you don\'t need an appointment.') + '</p></div><button class="btn" data-a="change">Book after all</button>';
+  const okKids = v.kids.filter(k => k.ok);
+  if (!okKids.length) return top + bar + '<div class="card"><p>' + (v.office ? 'Their class has no teachers ticked yet. Tick them in step 1.' : 'Please message the office to book.') + '</p></div>';
+  if (!v.names) v.names = okKids.map(k => k.n);
+  const tb = o => '<button class="' + (v.pick === o.start ? 'on' : '') + '" data-a="pickTime" data-s="' + o.start + '"><b>' + hm(o.start) + '</b><small>till ' + hm(o.end) + '</small></button>';
+  let times = '';
+  if (v.mode && v.names.length) {
+    if (v.busy) times = '<p class="wait">Finding times…</p>';
+    else if (!v.opts) times = '';
+    else if (!v.opts.length) times = '<p>No times left. ' + (v.office ? '' : 'Please message the office.') + '</p>';
+    else {
+      const am = v.opts.filter(o => toM(o.start) < 720), pm = v.opts.filter(o => toM(o.start) >= 720);
+      times = (am.length ? '<div style="font-weight:600">Morning</div><div class="times">' + am.map(tb).join('') + '</div>' : '') +
+              (pm.length ? '<div style="font-weight:600">Afternoon</div><div class="times">' + pm.map(tb).join('') + '</div>' : '');
+    }
+  }
+  const sel = v.opts && v.pick ? v.opts.find(o => o.start === v.pick) : null;
+  return top + bar +
+    (many ? '<h3>Booking for</h3><div class="pick">' + v.kids.map(k => '<label class="chk"><input type="checkbox" data-a="kid" data-k="' + esc(k.n) + '"' + (v.names.includes(k.n) ? ' checked' : '') + (k.ok ? '' : ' disabled') + '><span>' + esc(k.n) + (k.ok ? '' : ', please message the office') + '</span></label>').join('') + '</div>' : '') +
+    '<h3>How will you meet the teachers?</h3><div class="two"><button class="opt' + (v.mode === 'In person' ? ' on' : '') + '" data-a="mode" data-m="In person">In person</button><button class="opt' + (v.mode === 'Phone' ? ' on' : '') + '" data-a="mode" data-m="Phone">By phone</button></div>' +
+    (v.mode && v.names.length ? '<h3>Choose a start time</h3>' + times : '') +
+    (sel ? '<div class="card"><h3>' + (v.office ? 'Their times' : 'Your times') + '</h3>' + dl(v.set, sel.ap, v.names.length > 1, v.subj) + '</div><button class="btn" data-a="book">Book these times</button>' : '') +
+    (v.office || v.st === 'none' ? '' : '<button class="btn q" data-a="cantCome">We don\'t need an appointment</button>');
+}
+async function loadTimes() {
+  if (!B.mode || !B.names || !B.names.length) { B.opts = null; return draw(); }
+  B.busy = true; B.opts = null; draw();
+  try { B.opts = OFFICE ? officeOptions() : (await call('pOptions', token(), B.names, B.mode)).options; }
+  catch (e) { toast(e.message); B.opts = null; }
+  B.busy = false; draw();
+}
+
+/* ---------- parents ---------- */
+const TK = 'pa-token';
+const token = () => { try { return localStorage.getItem(TK) || ''; } catch (e) { return ''; } };
+const setToken = t => { try { t ? localStorage.setItem(TK, t) : localStorage.removeItem(TK); } catch (e) {} };
+let PS = {err: '', busy: false, first: '', d: '', m: '', y: ''};
+function fromView(view) {
+  B = {kids: view.kids, st: view.st, mode: view.mode || null, ap: view.ap, set: view.set, subj: view.subj, names: null, pick: null, opts: null, busy: false, changing: false, office: false};
+}
+function parentScreen() {
+  if (!B) {
+    const yr = new Date().getFullYear(), months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const opt = (v, l, cur) => '<option value="' + v + '"' + (String(cur) === String(v) ? ' selected' : '') + '>' + l + '</option>';
+    return '<div class="ph"><h2>Parents\' Afternoon</h2><p style="margin:0">Book your times with your child\'s teachers.</p>' +
+      '<label class="fld" for="pf">Your child\'s first name<input type="text" id="pf" autocomplete="off" autocapitalize="words" value="' + esc(PS.first) + '"></label>' +
+      '<div class="fld">Their date of birth<div class="dob">' +
+      '<select id="pd" aria-label="Day">' + opt('', 'Day', PS.d) + Array.from({length: 31}, (_, i) => opt(i + 1, i + 1, PS.d)).join('') + '</select>' +
+      '<select id="pm" aria-label="Month">' + opt('', 'Month', PS.m) + months.map((x, i) => opt(i + 1, x, PS.m)).join('') + '</select>' +
+      '<select id="py" aria-label="Year">' + opt('', 'Year', PS.y) + Array.from({length: 17}, (_, i) => opt(yr - 2 - i, yr - 2 - i, PS.y)).join('') + '</select>' +
+      '</div></div>' + (PS.err ? '<p class="err" role="alert">' + esc(PS.err) + '</p>' : '') +
+      '<button class="btn" data-a="find"' + (PS.busy ? ' disabled' : '') + '>' + (PS.busy ? 'Checking…' : 'Continue') + '</button></div>';
+  }
+  const s = B.set;
+  const top = '<h2>Parents\' Afternoon</h2><div>' + (s.date ? esc(dayName(s.date)) + ', ' + h12(s.start) + ' to ' + h12(s.end) : '') + '</div>';
+  const out = '<button class="link" data-a="signOut">Not your child?</button>';
+  if (!s.date) return '<div class="ph">' + top + '<div class="card"><p>Bookings aren\'t open yet. We\'ll message you when they are.</p></div>' + out + '</div>';
+  if (s.date < today()) return '<div class="ph">' + top + '<div class="card"><p>This Parents\' Afternoon has finished. We\'ll message you about the next one.</p></div>' + out + '</div>';
+  return '<div class="ph">' + bookScreen(top, '') + out + '</div>';
+}
+
+/* ---------- office ---------- */
+const CK = 'pa-staff';
+const code = () => { try { return localStorage.getItem(CK) || ''; } catch (e) { return ''; } };
+let S = null, OE = '';
+const SET = () => S.conf.set;
+const famOf = id => S.fams.find(f => f.id === id);
+const booked = () => S.fams.filter(f => f.st === 'booked');
+const open = () => S.fams.filter(f => f.st === 'open' && !f.gone);
+const subjMap = () => { const m = {}; S.conf.teachers.forEach(t => { m[t.n] = t.s; }); return m; };
+const tLabel = n => { const s = subjMap()[n]; return s ? n + ' (' + s + ')' : n; };
+const range = f => f.ap.length ? h12(f.ap[0].t) + ' to ' + h12(toT(toM(f.ap[f.ap.length - 1].t) + (+SET().slot))) : '';
+const sign = () => 'BārakAllāhu feekum,\n' + SET().school;
+const day = () => dayName(SET().date);
+const canBook = k => !!(S.conf.classes[k.c] || []).length;
+function officeOptions() {
+  const f = famOf(B.fam), kids = f.kids.filter(k => B.names.includes(k.n));
+  return PA.options(SET(), S.conf.classes, booked(), f.id, kids);
+}
+function msgInvite() {
+  const s = SET();
+  return S.conf.invite ?? ('As-salāmu ‘alaykum,\n\nParents\' Afternoon is on ' + day() + ', from ' + h12(s.start) + ' to ' + h12(s.end) + '. You will see each of your child\'s teachers for ' + s.slot + ' minutes, in person or by phone.\n\nPlease choose your times here:\n' + LINK + '\n\nYou will need your child\'s first name and date of birth. If you have more than one child with us, book them together and their teachers will be one after another.\n\nIf the link doesn\'t work for you, reply with your child\'s name and a time that suits you, and we\'ll book it for you.' + (s.bookBy ? '\n\nPlease book by ' + dayName(s.bookBy) + '.' : '') + '\n\n' + sign());
+}
+function msgChase(f) {
+  const names = andList(f.kids.map(k => first(k.n)));
+  return 'As-salāmu ‘alaykum,\n\nWe haven\'t had a booking yet for ' + names + '\'s Parents\' Afternoon on ' + day() + '.\n\nPlease choose your times here:\n' + LINK + '\n\nOr reply with a time that suits you and we\'ll book it for you. If you don\'t need an appointment, just let us know.\n\n' + sign();
+}
+function msgConfirm(f) {
+  const many = f.kids.length > 1, phone = f.mode === 'Phone';
+  const lines = f.ap.map(a => h12(a.t) + '  ' + tLabel(a.tc) + (many ? ', ' + andList(a.k.map(first)) : '')).join('\n');
+  return 'As-salāmu ‘alaykum,\n\nHere are your Parents\' Afternoon times for ' + day() + (phone ? ', by phone' : ', in person') + ':\n\n' + lines + '\n\n' + (phone ? 'Each teacher will call you at the time shown. Please keep your phone close by.' : 'Please arrive a few minutes before ' + h12(f.ap[0].t) + '.') + '\n\nIf you can no longer come, please let us know so we can give the times to another family.\n\n' + sign();
+}
+function teacherAppts(n) {
+  const out = [];
+  for (const f of booked()) for (const a of f.ap) if (a.tc === n) out.push({t: a.t, f, k: a.k});
+  return out.sort((a, b) => toM(a.t) - toM(b.t));
+}
+function msgTeacher(n) {
+  const list = teacherAppts(n), rows = [], bs = PA.breaks(SET()).sort((a, b) => a.at - b.at);
+  let bi = 0;
+  for (const x of list) {
+    while (bi < bs.length && bs[bi].at <= toM(x.t)) { rows.push(hm(toT(bs[bi].at)) + ' to ' + hm(toT(bs[bi].at + bs[bi].len)) + '  ' + bs[bi].name); bi++; }
+    rows.push(hm(x.t) + '  ' + kidLabel(x.k) + (x.f.mode === 'Phone' ? ' (phone call' + (x.f.phone ? ', ' + PA.showPhone(x.f.phone) : '') + ')' : ''));
+  }
+  return 'As-salāmu ‘alaykum ' + n + ',\n\nYour Parents\' Afternoon list for ' + day() + ':\n\n' + (rows.join('\n') || 'No appointments yet.') + '\n\nFor phone appointments, please call the parent at the time shown.\n\nBārakAllāhu feekum';
+}
+function msgReminder() {
+  return 'As-salāmu ‘alaykum,\n\nA reminder that Parents\' Afternoon is tomorrow, ' + day() + ', from ' + h12(SET().start) + '.\n\nYour times are in the message we sent you. If you booked by phone, each teacher will call you at the time shown.\n\nIf you can no longer come, please let us know today so we can give your times to another family.\n\n' + sign();
+}
+function saveConf(patch) {
+  Object.assign(S.conf, patch);
+  call('oConf', code(), patch).catch(e => toast('Not saved: ' + e.message));
+}
+function famPatch(f, patch) {
+  Object.assign(f, patch);
+  if (patch.st && patch.st !== 'booked') { f.ap = []; f.sent = false; }
+  call('oFam', code(), f.id, patch).catch(e => toast('Not saved: ' + e.message));
+}
+async function reload(fresh) {
+  try { S = await call(fresh ? 'oRefresh' : 'oLoad', code()); OE = ''; }
+  catch (e) { OE = e.message; if (/code/i.test(e.message)) { try { localStorage.removeItem(CK); } catch (x) {} } S = null; }
+  draw();
+}
+const STEPS = [
+  {id: 'set-up', n: 'Set the day', sub: () => SET().date ? day() + ', ' + hm(SET().start) + ' to ' + hm(SET().end) : 'Choose the date', warn: () => !SET().date, done: () => !!SET().date},
+  {id: 'invite', n: 'Invite parents', sub: () => S.conf.inviteDone ? 'Sent' : 'Message ready', done: () => S.conf.inviteDone},
+  {id: 'chase', n: 'Chase who hasn\'t booked', sub: () => open().length ? open().length + ' families to chase' : 'Everyone has replied', warn: () => S.conf.inviteDone && open().length > 0, done: () => !open().length},
+  {id: 'confirm', n: 'Send each family their times', sub: () => { const b = booked(), s = b.filter(f => f.sent).length; return s + ' of ' + b.length + ' sent'; }, warn: () => booked().some(f => !f.sent), done: () => booked().length && booked().every(f => f.sent)},
+  {id: 'teachers', n: 'Send teachers their lists', sub: () => S.conf.tSent.length + ' of ' + S.conf.teachers.length + ' sent', done: () => S.conf.teachers.every(t => S.conf.tSent.includes(t.n))},
+  {id: 'day', n: 'The day', sub: () => booked().reduce((a, f) => a + f.ap.length, 0) + ' appointments', done: () => false},
+  {id: 'reminder', n: 'Reminder the day before', sub: () => S.conf.remindDone ? 'Sent' : 'Message ready', done: () => S.conf.remindDone}
+];
+function side(cur) {
+  return '<nav class="side" aria-label="Steps">' + STEPS.map((s, i) => '<a class="step' + (s.id === cur ? ' on' : '') + '" href="#' + s.id + '"><span class="num' + (s.done() ? ' done' : '') + '">' + (s.done() ? '✓' : i + 1) + '</span><div><b>' + esc(s.n) + '</b><small class="' + (s.warn && s.warn() ? 'warn' : '') + '">' + esc(s.sub()) + '</small></div></a>').join('') + '</nav>';
+}
+const head = (id, extra) => { const s = STEPS.find(x => x.id === id); return '<a class="back" href="#steps">‹ Steps</a><h2>' + esc(s.n) + '</h2>' + (extra || ''); };
+const needDate = () => SET().date ? '' : '<p class="note">Choose the date in step 1 first.</p>';
+const kidsLine = f => f.kids.map(k => esc(k.n) + (k.c ? esc(', ' + k.c) + (k.dob ? '' : ' <span class="warn">(no date of birth, book for them)</span>') : ' <span class="warn">(no class in the register)</span>')).join(' · ');
+const sendBtns = (f, text, act, label) => (f.phone ? '<a class="btn sm wa" target="_blank" rel="noopener" href="' + esc(waLink(f.phone, text)) + '" data-a="' + act + '" data-f="' + esc(f.id) + '" data-wa="1">WhatsApp</a><button class="btn q sm" data-a="' + act + '" data-f="' + esc(f.id) + '">Copy</button>' : '<button class="btn sm" data-a="' + act + '" data-f="' + esc(f.id) + '">' + label + '</button>');
+// a teacher who would see more families than there are times in the day
+function roomNote() {
+  const n = PA.slots(SET()).length, need = {};
+  S.fams.forEach(f => { if (f.gone || f.st === 'none') return; const seen = {}; f.kids.forEach(k => (S.conf.classes[k.c] || []).forEach(t => { seen[t] = 1; })); Object.keys(seen).forEach(t => { need[t] = (need[t] || 0) + 1; }); });
+  const tight = Object.keys(need).filter(t => need[t] > n).sort((a, b) => need[b] - need[a]);
+  if (!tight.length) return '';
+  return '<p class="note" style="margin:12px 0 0">' + esc(andList(tight.map(t => t + ' (' + need[t] + ' families)'))) + ' would need more than the ' + n + ' times in the day if every family books. Make the day longer, the appointments shorter, or share the class between two teachers.</p>';
+}
+const V = {};
+V['set-up'] = () => {
+  const ts = S.conf.teachers, counts = {};
+  S.fams.forEach(f => { if (!f.gone) f.kids.forEach(k => { if (k.c) counts[k.c] = (counts[k.c] || 0) + 1; }); });
+  const cls = [...new Set([...Object.keys(S.conf.classes), ...Object.keys(counts)])].sort(classOrder);
+  const s = SET(), anyBooked = S.fams.some(f => f.st !== 'open');
+  return head('set-up') + '<div class="card"><h3>When</h3><div class="form">' +
+    '<label>Date<input type="date" id="fDate" value="' + esc(s.date) + '"></label>' +
+    '<label>Starts<input type="time" id="fStart" value="' + esc(s.start) + '"></label>' +
+    '<label>Finishes<input type="time" id="fEnd" value="' + esc(s.end) + '"></label>' +
+    '<label>Each appointment<select id="fSlot">' + [5, 10, 15].map(m => '<option value="' + m + '"' + (+s.slot === m ? ' selected' : '') + '>' + m + ' minutes</option>').join('') + '</select></label>' +
+    '<label>Dhuhr break<input type="time" id="fDhuhr" value="' + esc(s.dhuhr) + '"></label>' +
+    '<label>Asr break<input type="time" id="fAsr" value="' + esc(s.asr) + '"></label>' +
+    '<label>Each break<select id="fBrk">' + [15, 20, 30].map(m => '<option value="' + m + '"' + (+s.brk === m ? ' selected' : '') + '>' + m + ' minutes</option>').join('') + '</select></label>' +
+    '<label>Book by<input type="date" id="fBy" value="' + esc(s.bookBy) + '"></label>' +
+    '</div></div>' +
+    '<div class="card"><h3>Teachers</h3><table class="tt"><tbody>' + ts.map((t, i) => '<tr><td><input type="text" aria-label="Teacher\'s name" data-tn="' + i + '" value="' + esc(t.n) + '"></td><td><input type="text" aria-label="Subject" data-ts="' + i + '" value="' + esc(t.s) + '"></td><td><button class="btn red sm" data-a="delT" data-i="' + i + '">Remove</button></td></tr>').join('') + '</tbody></table><div class="row" style="margin-top:10px"><button class="btn q sm" data-a="addT">Add a teacher</button></div></div>' +
+    '<div class="card"><h3>Which teachers each class sees</h3><div class="scroll"><table class="ck"><thead><tr><th>Class</th>' + ts.map(t => '<th>' + esc(t.n) + '<br><span style="font-weight:400">' + esc(t.s) + '</span></th>').join('') + '</tr></thead><tbody>' +
+    cls.map(c => { const tc = S.conf.classes[c] || []; return '<tr><td' + (counts[c] && !tc.length ? ' class="warn"' : '') + '>' + esc(c) + (counts[c] ? ' (' + counts[c] + ')' : '') + '</td>' + ts.map(t => '<td><input type="checkbox" aria-label="' + esc(c + ' sees ' + t.n) + '" data-c="' + esc(c) + '" data-t="' + esc(t.n) + '"' + (tc.includes(t.n) ? ' checked' : '') + '></td>').join('') + '</tr>'; }).join('') +
+    '</tbody></table></div>' + roomNote() + '</div>' +
+    '<div class="card"><h3>From the register</h3><p>' + S.fams.filter(f => !f.gone).reduce((a, f) => a + f.kids.length, 0) + ' children in ' + S.fams.filter(f => !f.gone).length + ' families, read at ' + esc(S.read) + '.</p>' +
+    (S.gaps.length ? '<details><summary class="warn">' + S.gaps.length + ' children need fixing in the register</summary><div class="list">' + S.gaps.map(x => '<div class="item"><span class="who">' + esc(x[0]) + '</span><span class="kids">' + esc(x[1]) + '</span></div>').join('') + '</div></details>' : '') +
+    '<div class="row" style="margin-top:12px"><button class="btn q sm" data-a="refresh">Read the register again</button></div></div>' +
+    '<div class="card"><h3>Next time</h3><p>Clears every booking and tick, and keeps the teachers and classes.</p><button class="btn red" data-a="newRound"' + (anyBooked || S.conf.inviteDone ? '' : ' disabled') + '>Start a new Parents\' Afternoon</button></div>';
+};
+V.invite = () => head('invite') + '<div class="card"><h3>Send this to the parents\' WhatsApp group</h3>' + needDate() + '<textarea class="msg" id="inviteTxt" aria-label="Invite message">' + esc(msgInvite()) + '</textarea><div class="row" style="margin-top:12px"><button class="btn" data-a="copyInvite">Copy message</button>' + (S.conf.invite != null ? '<button class="btn q" data-a="resetInvite">Back to the standard wording</button>' : '') + (S.conf.inviteDone ? '<span class="tick">✓ Sent</span>' : '') + '</div></div>';
+V.chase = () => {
+  const o = open();
+  if (!o.length) return head('chase') + '<div class="card"><p>Every family has booked or said they don\'t need an appointment.</p></div>';
+  return head('chase') + needDate() + '<div class="card"><h3>' + o.length + ' families haven\'t booked</h3><div class="list">' + o.map(f => '<div class="item"><div><div class="who">' + esc(f.parent) + (f.phone ? '' : ' <span class="warn" style="font-weight:400">no mobile on the register</span>') + '</div><div class="kids">' + kidsLine(f) + '</div></div><div class="acts">' + (f.chased ? '<span class="tick">✓ Reminded</span>' : '') + sendBtns(f, msgChase(f), 'chase', 'Copy reminder') + '<button class="btn q sm" data-a="bookFor" data-f="' + esc(f.id) + '">Book for them</button><button class="btn q sm" data-a="noAppt" data-f="' + esc(f.id) + '">No appointment</button></div></div>').join('') + '</div></div>';
+};
+V.confirm = () => {
+  const b = booked().slice().sort((x, y) => toM(x.ap[0]?.t || '00:00') - toM(y.ap[0]?.t || '00:00'));
+  const todo = b.filter(f => !f.sent), done = b.filter(f => f.sent);
+  const row = f => '<div class="item"><div><div class="who">' + esc(f.parent) + '</div><div class="kids">' + esc(range(f) + ' · ' + (f.mode === 'Phone' ? 'phone' : 'in person') + ' · ' + kidLabel(f.kids.map(k => k.n))) + '</div></div><div class="acts">' + (f.sent ? '<span class="tick">✓ Sent</span>' : '') + sendBtns(f, msgConfirm(f), 'confirm', f.sent ? 'Copy again' : 'Copy message') + '<button class="btn q sm" data-a="show" data-f="' + esc(f.id) + '">See message</button></div></div>';
+  return head('confirm') + (todo.length ? '<div class="card"><h3>' + todo.length + ' to send</h3><div class="list">' + todo.map(row).join('') + '</div></div>' : '<div class="card"><p>' + (b.length ? 'Every family has their times.' : 'No bookings yet.') + '</p></div>') +
+    (done.length ? '<div class="card"><details><summary>' + done.length + ' sent</summary><div class="list">' + done.map(row).join('') + '</div></details></div>' : '');
+};
+V.teachers = () => head('teachers') + '<div class="card"><div class="list">' + S.conf.teachers.map(t => { const l = teacherAppts(t.n), n = l.length; return '<div class="item"><div><div class="who">' + esc(tLabel(t.n)) + '</div><div class="kids">' + n + (n === 1 ? ' appointment' : ' appointments') + (n ? ', ' + hm(l[0].t) + ' to ' + hm(toT(toM(l[n - 1].t) + +SET().slot)) : '') + '</div></div><div class="acts">' + (S.conf.tSent.includes(t.n) ? '<span class="tick">✓ Sent</span>' : '') + '<button class="btn sm" data-a="copyT" data-t="' + esc(t.n) + '">Copy list</button><button class="btn q sm" data-a="showT" data-t="' + esc(t.n) + '">See list</button></div></div>'; }).join('') + '</div></div>';
+V.day = () => {
+  const ts = S.conf.teachers.map(t => t.n), step = +SET().slot, at = {};
+  for (const f of booked()) for (const a of f.ap) at[a.tc + '|' + a.t] = {f, k: a.k};
+  let rows = '', last = toM(SET().end);
+  for (const f of booked()) for (const a of f.ap) last = Math.max(last, toM(a.t) + step);
+  for (let m = toM(SET().start); m < last; m += step) {
+    const b = PA.inBreak(SET(), m);
+    if (b) { if (m === b.at) rows += '<tr class="br"><td class="t">' + hm(toT(m)) + '</td><td colspan="' + ts.length + '">' + esc(b.name) + ', ' + hm(toT(b.at)) + ' to ' + hm(toT(b.at + b.len)) + '</td></tr>'; continue; }
+    const t = toT(m);
+    rows += '<tr><td class="t">' + hm(t) + '</td>' + ts.map(n => { const x = at[n + '|' + t]; return '<td class="c">' + (x ? '<button data-a="fam" data-f="' + esc(x.f.id) + '">' + esc(x.k.length > 1 ? x.k.map(first).join(' & ') : x.k[0]) + (x.f.mode === 'Phone' ? '<small>phone</small>' : '') + '</button>' : '') + '</td>'; }).join('') + '</tr>';
+  }
+  const n = booked().reduce((a, f) => a + f.ap.length, 0);
+  return head('day', '<p>' + (SET().date ? esc(day()) + '. ' : '') + booked().length + ' families booked, ' + n + ' appointments.' + (open().length ? ' ' + open().length + ' families haven’t booked yet.' : '') + '</p><div class="row noprint"><button class="btn q sm" data-a="print">Print</button></div>') +
+    '<div class="card"><div class="scroll"><table class="grid"><thead><tr><th>Time</th>' + ts.map(n => '<th>' + esc(n) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+};
+V.reminder = () => head('reminder') + needDate() + '<div class="card"><h3>' + (SET().date ? 'Send this to the parents\' group on ' + esc(dayName(prevDay(SET().date))) : 'Send this to the parents\' group the day before') + '</h3><pre class="msg">' + esc(msgReminder()) + '</pre><div class="row" style="margin-top:12px"><button class="btn" data-a="copyRem">Copy message</button>' + (S.conf.remindDone ? '<span class="tick">✓ Sent</span>' : '') + '</div></div>';
+function famSheet(f) {
+  return '<h3>' + esc(f.parent) + '</h3><p>' + esc(kidLabel(f.kids.map(k => k.n))) + ' · ' + (f.mode === 'Phone' ? 'phone' : 'in person') + (f.phone ? ' · ' + esc(PA.showPhone(f.phone)) : '') + '</p>' + dl(SET(), f.ap, f.kids.length > 1, subjMap()) + '<div class="row" style="margin-top:16px">' + sendBtns(f, msgConfirm(f), 'confirm', 'Copy their times') + (f.gone ? '' : '<button class="btn q sm" data-a="bookFor" data-f="' + esc(f.id) + '">Change times</button>') + '<button class="btn red sm" data-a="cancel" data-f="' + esc(f.id) + '">Cancel booking</button><button class="btn q sm" data-a="close">Close</button></div>';
+}
+function officeScreen() {
+  if (!S) {
+    if (!code() || OE) return '<div class="ph"><h2>Parents\' Afternoon</h2><label class="fld" for="sc">Staff code<input type="password" id="sc" inputmode="numeric" autocomplete="off"></label>' + (OE ? '<p class="err" role="alert">' + esc(OE) + '</p>' : '') + '<button class="btn" data-a="code">Open</button></div>';
+    return '<div class="wait">Reading the register…</div>';
+  }
+  const h = location.hash.replace('#', '');
+  if (h.startsWith('book/') && B && B.office) {
+    const f = famOf(B.fam);
+    const bar = '<div class="bar"><span>Booking for ' + esc(f.parent) + '</span><a href="#chase">Back to the office</a></div>';
+    return '<div class="ph">' + bookScreen(bar + '<h2>' + esc(kidLabel(f.kids.map(k => k.n))) + '</h2>', '') + '</div>';
+  }
+  const cur = V[h] ? h : (window.innerWidth > 820 ? (SET().date ? 'invite' : 'set-up') : null);
+  if (cur && cur !== h) history.replaceState(null, '', '#' + cur);      // stay on this step when it redraws
+  return '<div class="wrap' + (cur ? ' in' : '') + '">' + side(cur) + '<main class="main">' + (cur ? V[cur]() : '') + '</main></div>';
+}
+function draw() {
+  if (!OFFICE) { $('app').innerHTML = parentScreen(); return; }
+  $('app').innerHTML = (S ? '<header class="top"><h1>Parents\' Afternoon</h1><small>Tuition Club office</small></header>' : '') + officeScreen();
+  const ta = $('inviteTxt'); if (ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 4) + 'px'; }
+}
+function redraw() { const y = window.scrollY; draw(); window.scrollTo(0, y); }
+
+/* ---------- taps ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'kid') return;                        // a tick box: handled on change
+  if (a === 'close') return closeSheet();
+  // parents signing in
+  if (a === 'find') {
+    PS.first = $('pf').value.trim(); PS.d = $('pd').value; PS.m = $('pm').value; PS.y = $('py').value;
+    if (!PS.first || !PS.d || !PS.m || !PS.y) { PS.err = 'Please fill in your child\'s first name and date of birth.'; return draw(); }
+    PS.err = ''; PS.busy = true; draw();
+    try { const r = await call('pFind', PS.first, PS.y + '-' + String(PS.m).padStart(2, '0') + '-' + String(PS.d).padStart(2, '0')); setToken(r.token); fromView(r.view); }
+    catch (x) { PS.err = x.message; }
+    PS.busy = false; return draw();
+  }
+  if (a === 'signOut') { setToken(''); B = null; PS = {err: '', busy: false, first: '', d: '', m: '', y: ''}; return draw(); }
+  // the office
+  if (a === 'code') { try { localStorage.setItem(CK, $('sc').value.trim()); } catch (x) {} OE = ''; draw(); return reload(); }
+  const f = b.dataset.f && S ? famOf(b.dataset.f) : null;
+  if (a === 'copyInvite') { copy($('inviteTxt').value); saveConf({inviteDone: true}); return redraw(); }
+  if (a === 'resetInvite') { saveConf({invite: null}); return redraw(); }
+  if (a === 'chase') { if (!b.dataset.wa) copy(msgChase(f)); famPatch(f, {chased: true}); return setTimeout(redraw, 50); }
+  if (a === 'noAppt') { famPatch(f, {st: 'none'}); toast(f.parent + ': no appointment'); return redraw(); }
+  if (a === 'confirm') { if (!b.dataset.wa) copy(msgConfirm(f)); famPatch(f, {sent: true}); closeSheet(); return setTimeout(redraw, 50); }
+  if (a === 'show') return openSheet('<h3>' + esc(f.parent) + '</h3><pre class="msg">' + esc(msgConfirm(f)) + '</pre><div class="row" style="margin-top:12px">' + sendBtns(f, msgConfirm(f), 'confirm', 'Copy message') + '<button class="btn q sm" data-a="close">Close</button></div>');
+  if (a === 'copyT') { copy(msgTeacher(b.dataset.t)); if (!S.conf.tSent.includes(b.dataset.t)) saveConf({tSent: [...S.conf.tSent, b.dataset.t]}); closeSheet(); return redraw(); }
+  if (a === 'showT') return openSheet('<h3>' + esc(b.dataset.t) + '</h3><pre class="msg">' + esc(msgTeacher(b.dataset.t)) + '</pre><div class="row" style="margin-top:12px"><button class="btn" data-a="copyT" data-t="' + esc(b.dataset.t) + '">Copy list</button><button class="btn q" data-a="close">Close</button></div>');
+  if (a === 'copyRem') { copy(msgReminder()); saveConf({remindDone: true}); return redraw(); }
+  if (a === 'fam') return openSheet(famSheet(f));
+  if (a === 'print') return window.print();
+  if (a === 'refresh') { toast('Reading the register…'); return reload(true); }
+  if (a === 'addT') { saveConf({teachers: [...S.conf.teachers, {n: '', s: ''}]}); return redraw(); }
+  if (a === 'delT') {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again'; return; }
+    const t = S.conf.teachers[+b.dataset.i], classes = {};
+    for (const c in S.conf.classes) classes[c] = S.conf.classes[c].filter(x => x !== t.n);
+    saveConf({teachers: S.conf.teachers.filter((_, i) => i !== +b.dataset.i), classes}); return redraw();
+  }
+  if (a === 'cancel') {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to cancel'; return; }
+    famPatch(f, {st: 'open'}); closeSheet(); toast('Booking cancelled'); return redraw();
+  }
+  if (a === 'newRound') {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to clear every booking'; return; }
+    try { await call('oNew', code(), Object.assign({}, SET(), {date: '', bookBy: ''})); toast('Ready for the next one'); } catch (x) { toast(x.message); }
+    return reload();
+  }
+  if (a === 'bookFor') {
+    closeSheet();
+    B = {kids: f.kids.map(k => ({n: k.n, c: k.c, ok: canBook(k)})), st: f.st, mode: f.mode || null, ap: f.ap, set: SET(), subj: subjMap(), names: null, pick: null, opts: null, busy: false, changing: true, office: true, fam: f.id};
+    location.hash = 'book/' + f.id;
+    if (B.mode) { B.names = B.kids.filter(k => k.ok).map(k => k.n); loadTimes(); }
+    return;
+  }
+  // choosing times (both sides)
+  if (!B) return;
+  if (a === 'mode') { B.mode = b.dataset.m; B.pick = null; return loadTimes(); }
+  if (a === 'pickTime') { B.pick = b.dataset.s; return redraw(); }
+  if (a === 'change') { B.changing = true; B.pick = null; B.names = null; B.opts = null; if (B.mode) { B.names = B.kids.filter(k => k.ok).map(k => k.n); return loadTimes(); } return draw(); }
+  if (a === 'cantCome') {
+    if (OFFICE) { famPatch(famOf(B.fam), {st: 'none'}); location.hash = 'chase'; return; }
+    try { const r = await call('pNone', token()); fromView(r.view); toast('Thank you, we\'ve let the school know'); } catch (x) { toast(x.message); }
+    return draw();
+  }
+  if (a === 'book') {
+    b.disabled = true; b.textContent = 'Booking…';
+    try {
+      const r = OFFICE ? await call('oBook', code(), B.fam, B.names, B.mode, B.pick) : await call('pBook', token(), B.names, B.mode, B.pick);
+      if (r.gone) { toast('That time has just gone. Please pick another.'); B.pick = null; if (OFFICE) await reload(); return loadTimes(); }
+      if (OFFICE) { toast('Booked for ' + famOf(B.fam).parent); B = null; await reload(); location.hash = 'confirm'; return; }
+      fromView(r.view); toast('Booked. We\'ll send your times on WhatsApp.'); window.scrollTo(0, 0);
+    } catch (x) { toast(x.message); }
+    return draw();
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.a === 'kid') { const n = t.dataset.k; B.names = t.checked ? [...B.names, n] : B.names.filter(x => x !== n); B.pick = null; return loadTimes(); }
+  if (t.dataset.c) { const c = t.dataset.c, n = t.dataset.t, cur = S.conf.classes[c] || [], classes = Object.assign({}, S.conf.classes); classes[c] = t.checked ? [...cur, n] : cur.filter(x => x !== n); return saveConf({classes}); }
+  if (t.dataset.tn != null || t.dataset.ts != null) {
+    const i = +(t.dataset.tn ?? t.dataset.ts), ts = S.conf.teachers.map(x => Object.assign({}, x)), patch = {};
+    if (t.dataset.tn != null) {
+      const old = ts[i].n, nw = t.value.trim(); if (!nw || nw === old) return;
+      ts[i].n = nw; const classes = {};
+      for (const c in S.conf.classes) classes[c] = S.conf.classes[c].map(x => x === old ? nw : x);
+      patch.classes = classes;
+    } else ts[i].s = t.value.trim();
+    patch.teachers = ts; saveConf(patch); return redraw();
+  }
+  const map = {fDate: 'date', fStart: 'start', fEnd: 'end', fSlot: 'slot', fDhuhr: 'dhuhr', fAsr: 'asr', fBrk: 'brk', fBy: 'bookBy'};
+  if (map[t.id]) { if (t.value === '' && !['date', 'bookBy'].includes(map[t.id])) return; saveConf({set: Object.assign({}, SET(), {[map[t.id]]: t.value})}); redraw(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'inviteTxt') { S.conf.invite = e.target.value; clearTimeout(window.invT); window.invT = setTimeout(() => saveConf({invite: S.conf.invite}), 800); e.target.style.height = 'auto'; e.target.style.height = (e.target.scrollHeight + 4) + 'px'; }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSheet();
+  if (e.key === 'Enter' && (e.target.id === 'pf' || e.target.id === 'sc')) { e.preventDefault(); document.querySelector(e.target.id === 'pf' ? '[data-a=find]' : '[data-a=code]').click(); }
+});
+$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#book/') && OFFICE) B = null; closeSheet(); draw(); window.scrollTo(0, 0); });
+// start
+if (OFFICE) { draw(); if (code()) reload(); }
+else if (token()) {
+  $('app').innerHTML = '<div class="wait">Loading…</div>';
+  call('pView', token()).then(r => { fromView(r.view); draw(); }).catch(() => { setToken(''); draw(); });
+} else draw();
+}
+</script>
+</body>
+</html>
