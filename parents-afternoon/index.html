@@ -117,7 +117,7 @@ td.t{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
 <div class="toast" id="toast" role="status"></div>
 <script>
 // A newer version: say so and let them tap to update (never reload by itself)
-var PAGE_VERSION = '2026-12-10a';
+var PAGE_VERSION = '2026-12-10b';
 (function () {
   var shown = false;
   function check() {
@@ -137,7 +137,7 @@ var PAGE_VERSION = '2026-12-10a';
   setInterval(check, 180000);
 })();
 </script>
-<script src="logic.js?v=2026-12-10a"></script>
+<script src="logic.js?v=2026-12-10b"></script>
 <script>
 {
 const EXEC = 'https://script.google.com/macros/s/AKfycbyHRLRhGernnzupfMUu-4qzHyN7xmK2AjhOdabiODL2-_MrOLl5o2yvF6Q5F14hcUHZ/exec';
@@ -161,6 +161,9 @@ const today = () => { const x = new Date(); return x.getFullYear() + '-' + Strin
 const prevDay = d => { const [y, m, da] = d.split('-').map(Number); const x = new Date(y, m - 1, da - 1); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
 const first = n => n.split(' ')[0];
 const andList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+// a child's name inside their family: the first name, or two names when a brother or sister has the same first name
+const shortName = (n, fam) => { const a = first(n); return (fam || [n]).filter(x => first(x) === a).length > 1 ? n.split(' ').slice(0, 2).join(' ') : a; };
+const famOfAp = ap => [...new Set(ap.flatMap(a => a.k))];
 const kidLabel = names => {
   const sur = names.map(n => n.split(' ').slice(1).join(' '));
   if (names.length > 1 && sur.every(x => x === sur[0])) return andList(names.map(first)) + ' ' + sur[0];
@@ -178,10 +181,10 @@ async function copy(text) {
 const waLink = (phone, text) => 'https://wa.me/44' + phone.slice(1) + '?text=' + encodeURIComponent(text);
 // the list of times, with a prayer break shown where it falls between two of them
 function dl(set, ap, many, subj) {
-  const step = +set.slot; let out = '', prev = null;
+  const step = +set.slot, fam = famOfAp(ap); let out = '', prev = null;
   for (const a of ap) {
     if (prev != null) { const b = PA.breaks(set).find(x => x.at >= toM(prev) + step && x.at < toM(a.t)); if (b) out += '<dt>' + h12(toT(b.at)) + '</dt><dd>' + esc(b.name) + ' break</dd>'; }
-    out += '<dt>' + h12(a.t) + '</dt><dd>' + esc(a.tc + (subj[a.tc] ? ' (' + subj[a.tc] + ')' : '')) + (many ? '<br>' + esc(andList(a.k.map(first))) : '') + '</dd>';
+    out += '<dt>' + h12(a.t) + '</dt><dd>' + esc(a.tc + (subj[a.tc] ? ' (' + subj[a.tc] + ')' : '')) + (many ? '<br>' + esc(andList(a.k.map(n => shortName(n, fam)))) : '') + '</dd>';
     prev = a.t;
   }
   return '<dl class="appts">' + out + '</dl>';
@@ -281,13 +284,16 @@ function msgInvite() {
   return S.conf.invite ?? ('As-salāmu ‘alaykum,\n\nParents\' Afternoon is on ' + day() + ', from ' + h12(s.start) + ' to ' + h12(s.end) + '. You will see each of your child\'s teachers for ' + s.slot + ' minutes, in person or by phone.\n\nPlease choose your times here:\n' + LINK + '\n\nYou will need your child\'s first name and date of birth. If you have more than one child with us, book them together and their teachers will be one after another.\n\nIf the link doesn\'t work for you, reply with your child\'s name and a time that suits you, and we\'ll book it for you.' + (s.bookBy ? '\n\nPlease book by ' + dayName(s.bookBy) + '.' : '') + '\n\n' + sign());
 }
 function msgChase(f) {
-  const names = andList(f.kids.map(k => first(k.n)));
+  const fam = f.kids.map(k => k.n), names = andList(fam.map(n => shortName(n, fam)));
   return 'As-salāmu ‘alaykum,\n\nWe haven\'t had a booking yet for ' + names + '\'s Parents\' Afternoon on ' + day() + '.\n\nPlease choose your times here:\n' + LINK + '\n\nOr reply with a time that suits you and we\'ll book it for you. If you don\'t need an appointment, just let us know.\n\n' + sign();
 }
 function msgConfirm(f) {
-  const many = f.kids.length > 1, phone = f.mode === 'Phone';
-  const lines = f.ap.map(a => h12(a.t) + '  ' + tLabel(a.tc) + (many ? ', ' + andList(a.k.map(first)) : '')).join('\n');
-  return 'As-salāmu ‘alaykum,\n\nHere are your Parents\' Afternoon times for ' + day() + (phone ? ', by phone' : ', in person') + ':\n\n' + lines + '\n\n' + (phone ? 'Each teacher will call you at the time shown. Please keep your phone close by.' : 'Please arrive a few minutes before ' + h12(f.ap[0].t) + '.') + '\n\nIf you can no longer come, please let us know so we can give the times to another family.\n\n' + sign();
+  const fam = famOfAp(f.ap), many = fam.length > 1, phone = f.mode === 'Phone';
+  const who = a => !many ? '' : ' (' + (a.k.length === fam.length ? (fam.length === 2 ? 'both' : 'all') : andList(a.k.map(n => shortName(n, fam)))) + ')';
+  const lines = f.ap.map(a => a.t + '  ' + tLabel(a.tc) + who(a)).join('\n');
+  return 'As-salāmu ‘alaykum,\n\nPlease see below your timings for Parents\' Afternoon on ' + day() + (many ? ', for ' + andList(fam.map(n => shortName(n, fam))) : '') + ':\n' +
+    (phone ? '(These will be phone calls, in shā’ Allāh. Please be available at these times.)\n' : '') + '\n' + lines + '\n\n' +
+    (phone ? '' : 'Please arrive a few minutes before ' + f.ap[0].t + '. ') + 'If you can no longer come, please let us know so we can give the times to another family.\n\n' + sign();
 }
 function teacherAppts(n) {
   const out = [];
@@ -392,7 +398,7 @@ V.day = () => {
     const b = PA.inBreak(SET(), m);
     if (b) { if (m === b.at) rows += '<tr class="br"><td class="t">' + hm(toT(m)) + '</td><td colspan="' + ts.length + '">' + esc(b.name) + ', ' + hm(toT(b.at)) + ' to ' + hm(toT(b.at + b.len)) + '</td></tr>'; continue; }
     const t = toT(m);
-    rows += '<tr><td class="t">' + hm(t) + '</td>' + ts.map(n => { const x = at[n + '|' + t]; return '<td class="c">' + (x ? '<button data-a="fam" data-f="' + esc(x.f.id) + '">' + esc(x.k.length > 1 ? x.k.map(first).join(' & ') : x.k[0]) + (x.f.mode === 'Phone' ? '<small>phone</small>' : '') + '</button>' : '') + '</td>'; }).join('') + '</tr>';
+    rows += '<tr><td class="t">' + hm(t) + '</td>' + ts.map(n => { const x = at[n + '|' + t]; return '<td class="c">' + (x ? '<button data-a="fam" data-f="' + esc(x.f.id) + '">' + esc(x.k.length > 1 ? x.k.map(n => shortName(n, x.f.kids.map(k => k.n))).join(' & ') : x.k[0]) + (x.f.mode === 'Phone' ? '<small>phone</small>' : '') + '</button>' : '') + '</td>'; }).join('') + '</tr>';
   }
   const n = booked().reduce((a, f) => a + f.ap.length, 0);
   return head('day', '<p>' + (SET().date ? esc(day()) + '. ' : '') + booked().length + ' families booked, ' + n + ' appointments.' + (open().length ? ' ' + open().length + ' families haven’t booked yet.' : '') + '</p><div class="row noprint"><button class="btn q sm" data-a="print">Print</button></div>') +
