@@ -96,6 +96,7 @@
     '@media (prefers-reduced-motion: reduce){.rd{transition:none}.qw{transition:none}}';
   document.head.appendChild(css);
 
+  var REP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>';
   var el = document.createElement('div');
   el.className = 'rd'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = '<div class="rd-head"><div class="ti"><b id="rdT"></b><div class="ti2"><button class="tst" id="rdTest" aria-pressed="false">Test me</button>' +
@@ -104,7 +105,10 @@
     '<button class="rd-x" id="rdX" aria-label="Close">Close</button></div>' +
     '<div class="rd-rng"><div class="rg-l">Āyāt <select id="rgFrom" aria-label="From āyah"></select> to <select id="rgTo" aria-label="To āyah"></select>' +
     '<button class="rg-x" id="rgAll" aria-label="Whole sūrah" title="Whole sūrah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>' +
-    '<button class="rg-rep" id="rgRep" aria-label="Play each āyah once" title="How many times each āyah plays"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg><span>Once</span></button></div>' +
+    // both repeats together, in words (owner, 14 Dec 2026): Repeat āyah (how many times each āyah plays) · Repeat sūrah (loop)
+    '<div class="rg-reps"><label class="rg-rep" id="rgRepW">' + REP_ICON + '<span id="rgRepT">Repeat āyah</span>' +
+    '<select id="rgRep" aria-label="Repeat each āyah"><option value="1">Off</option><option value="5">5 times</option><option value="10">10 times</option><option value="20">20 times</option></select></label>' +
+    '<button class="rg-rep" id="rgLoop" aria-pressed="false">' + REP_ICON + '<span id="rgLoopT">Repeat sūrah</span></button></div></div>' +
     '<div class="rd-body" id="rdB"></div>';
   document.body.appendChild(el);
   var body = el.querySelector('#rdB');
@@ -162,10 +166,11 @@
     for (var ln = 1; ln <= last; ln++) {
       var x = null;
       for (var k = 0; k < d.l.length; k++) if (d.l[k][0] === ln) { x = d.l[k]; break; }
+      var o = !x ? '' : (x[1] === 'w' ? (x[2][0] || [])[1] : x[2]) !== num ? ' oth' : '';   // another sūrah on this page: faded
       if (!x) rows.push('<div class="ln"></div>');
-      else if (x[1] === 'h') rows.push(MUS === 'digital' ? '<div class="ln h"><span class="cart sh">' + heading(x[2]) + '</span></div>' : '<div class="ln h sh">' + heading(x[2]) + '</div>');
-      else if (x[1] === 'b') rows.push('<div class="ln b" data-bs="' + x[2] + '">' + BAS + '</div>');
-      else rows.push('<div class="ln w">' + x[2].map(function (w) { return word(w, d.p); }).join('') + '</div>');
+      else if (x[1] === 'h') rows.push(MUS === 'digital' ? '<div class="ln h' + o + '"><span class="cart sh">' + heading(x[2]) + '</span></div>' : '<div class="ln h sh' + o + '">' + heading(x[2]) + '</div>');
+      else if (x[1] === 'b') rows.push('<div class="ln b' + o + '" data-bs="' + x[2] + '">' + BAS + '</div>');
+      else rows.push('<div class="ln w' + o + '">' + x[2].map(function (w) { return word(w, d.p); }).join('') + '</div>');
     }
     var pg = '<div class="qp" data-p="' + d.p + '">' + rows.join('') + '<div class="no">' + d.p + '</div></div>';
     return '<div class="qpw">' + (MUS === 'digital' ? '<div class="dgf">' + pg + '</div>' : pg) + '</div>';
@@ -186,7 +191,48 @@
         return '<div class="dl" style="' + st + '">' + (words[L[0]] || []).map(function (w) { return '<span class="qw" data-s="' + w[1] + '" data-a="' + w[2] + '"' + (w[3] ? ' data-e="1"' : '') + '>' + w[0] + '</span>'; }).join('') + '</div>';
       }).join('');
     }
-    return '<div class="qpw"><div class="bp' + (d.dd ? ' dp' : '') + '" data-p="' + d.p + '" data-r="' + (d.h / d.w) + '"><img src="' + BASE + src + '" alt="Page ' + d.p + '" decoding="async">' + txt + bx + '</div></div>';
+    return '<div class="qpw"><div class="bp' + (d.dd ? ' dp' : '') + '" data-p="' + d.p + '" data-r="' + (d.h / d.w) + '"><img src="' + BASE + src + '" alt="Page ' + d.p + '" decoding="async">' + txt + bx + veils(d) + '</div></div>';
+  }
+  // Other sūrahs on the same page (heading band, basmala and words) sit under a veil of the page's own colour,
+  // so only the sūrah being listened to stands out (owner, 14 Dec 2026). Which sūrah owns each line comes from the
+  // QPC page data; where each line sits comes from the page's āyah boxes.
+  function veils(d) {
+    if (!d.q || !d.b || !num) return '';
+    var top = {}, bot = {}, x0 = Infinity, x1 = -Infinity;
+    d.b.forEach(function (x) {
+      var l = x[6]; top[l] = Math.min(top[l] === undefined ? Infinity : top[l], x[3]); bot[l] = Math.max(bot[l] === undefined ? -Infinity : bot[l], x[5]);
+      x0 = Math.min(x0, x[2]); x1 = Math.max(x1, x[4]);
+    });
+    var known = Object.keys(top).map(Number).sort(function (a, b) { return a - b; });
+    if (!known.length) return '';
+    var gaps = [], hts = known.map(function (l) { return bot[l] - top[l]; }).sort(function (a, b) { return a - b; });
+    for (var i = 1; i < known.length; i++) if (known[i] === known[i - 1] + 1) gaps.push(top[known[i]] - top[known[i - 1]]);
+    gaps.sort(function (a, b) { return a - b; });
+    var step = gaps.length ? gaps[gaps.length >> 1] : d.h * 0.061, lh = hts[hts.length >> 1];
+    function lineTop(l) {                       // a line with no box (a heading band): from the nearest line that has one
+      if (top[l] !== undefined) return top[l];
+      var k = known.reduce(function (a, b) { return Math.abs(b - l) < Math.abs(a - l) ? b : a; });
+      return top[k] + (l - k) * step;
+    }
+    var owner = {}, kind = {};
+    d.q.l.forEach(function (x) {
+      kind[x[0]] = x[1];
+      if (x[1] === 'w') { if (x[2].length) owner[x[0]] = x[2][0][1]; } else owner[x[0]] = x[2];
+    });
+    var runs = [], run = null;
+    for (var ln = 1; ln <= 15; ln++) {
+      if (owner[ln] === undefined) { run = null; continue; }
+      if (owner[ln] === num) { run = null; continue; }
+      if (run && run.s === owner[ln] && run.b === ln - 1) run.b = ln; else runs.push(run = { s: owner[ln], a: ln, b: ln });
+    }
+    var pad = (step - lh) / 2, pc = function (v, of) { return (v / of * 100).toFixed(3) + '%'; };
+    return runs.map(function (r) {
+      var y0 = lineTop(r.a) - pad - (kind[r.a] === 'h' ? step * 0.12 : 0), y1 = lineTop(r.b) + (kind[r.b] === 'h' ? step : lh) + pad;
+      for (var l = r.a - 1; l >= 1; l--) if (owner[l] !== undefined) { if (owner[l] === num) y0 = Math.max(y0, lineTop(l) + lh + 1); break; }   // never over the sūrah being read
+      for (var m = r.b + 1; m <= 15; m++) if (owner[m] !== undefined) { if (owner[m] === num) y1 = Math.min(y1, lineTop(m) - (kind[m] === 'h' ? step * 0.12 : 0) - 1); break; }
+      var xa = x0 - d.w * 0.012, xb = x1 + d.w * 0.012;
+      return '<i class="veil" data-vs="' + r.s + '" style="left:' + pc(xa, d.w) + ';top:' + pc(y0, d.h) + ';width:' + pc(xb - xa, d.w) + ';height:' + pc(y1 - y0, d.h) + '"></i>';
+    }).join('');
   }
   var CHEV = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + (d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '"/></svg>'; };
   function mount(slides, credit) {             // pages in a row, first on the right; no scrolling
@@ -294,10 +340,14 @@
     var n = num, want = (BINDEX && BINDEX[n]) || [];
     if (!want.length) { body.className = 'rd-body'; body.innerHTML = '<div class="rd-none">The muṣḥaf for this sūrah is not on here yet. Listen and repeat with the children.</div>'; return; }
     body.innerHTML = '<div class="rd-none">Loading the muṣḥaf…</div>';
-    var extra = MUS === 'digital' ? Promise.all(want.map(function (pg) { return Promise.all([json('blue/d' + ('00' + pg).slice(-3) + '.json?v=4').catch(function () { return null; }), getPage(pg).catch(function () { return null; }), pageFont(pg)]); })) : Promise.resolve(null);
+    var extra = MUS === 'digital' ? Promise.all(want.map(function (pg) { return Promise.all([json('blue/d' + ('00' + pg).slice(-3) + '.json?v=4').catch(function () { return null; }), getPage(pg).catch(function () { return null; }), pageFont(pg)]); }))
+      : Promise.all(want.map(function (pg) { return Promise.all([null, getPage(pg).catch(function () { return null; })]); }));   // the printed page: line data only, for the veils
     Promise.all([Promise.all(want.map(getBlue)), extra]).then(function (r) {
       var ds = r[0], ex = r[1];
-      if (ex) ds = ds.map(function (d, i) { return ex[i][0] && ex[i][1] ? Object.assign({ dd: ex[i][0], q: ex[i][1] }, d) : d; });   // no digital page (al-Fātiḥah): the real one
+      ds = ds.map(function (d, i) {
+        if (ex[i][0] && ex[i][1]) return Object.assign({ dd: ex[i][0], q: ex[i][1] }, d);   // no digital page (al-Fātiḥah): the real one
+        return ex[i][1] ? Object.assign({ q: ex[i][1] }, d) : d;
+      });
       if (num !== n || view !== 'page') return;
       cur = '';
       mount(ds.map(bluePage), 'Muṣḥaf al-Madīnah · King Fahd Complex' + (MUS === 'digital' ? ' · fonts: Quran Foundation' : ''));
@@ -483,11 +533,21 @@
     'background-image:linear-gradient(45deg,transparent 50%,var(--label2) 50%),linear-gradient(135deg,var(--label2) 50%,transparent 50%);' +
     'background-position:calc(100% - 15px) 16px,calc(100% - 10px) 16px;background-size:5px 5px;background-repeat:no-repeat}' +
     '.rg-x{width:32px;height:32px;border-radius:16px;display:grid;place-items:center;color:var(--label2);background:var(--fill)}.rg-x[hidden]{display:none}.rg-x svg{width:14px;height:14px}' +
-    '.rg-rep{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px 0 10px;border-radius:18px;background:var(--fill);color:var(--label);font-size:15px;font-weight:600;flex:none;' +
+    '.rg-reps{display:flex;gap:8px;flex:none}' +
+    '.rd-rng .rg-rep{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;height:36px;min-height:0;margin:0;padding:0 13px 0 11px;border:0;border-radius:18px;background:var(--fill);color:var(--label);font:600 15px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;flex:none;white-space:nowrap;cursor:pointer;' +
     'transition:background .15s,color .15s,transform .1s}' +
-    '.rg-rep svg{width:18px;height:18px}.rg-rep:active{transform:scale(.96)}' +
-    '.rg-rep.on{background:var(--accent);color:#fff}' +
+    '.rg-rep svg{width:17px;height:17px;flex:none}.rg-rep:active{transform:scale(.96)}' +
+    '.rd-rng .rg-rep.on,.rd-rng .rg-rep[aria-pressed="true"]{background:var(--accent);color:#fff}' +
+    /* the native list sits invisibly over the chip, so a tap opens the phone's own picker */
+    '.rd-rng .rg-rep select{position:absolute;inset:0;width:100%;height:100%;min-width:0;padding:0;opacity:0;font-size:16px;cursor:pointer;background:none}' +
+    '.rg-rep:has(select:focus-visible){outline:2px solid var(--accent);outline-offset:2px}' +
+    /* phones: the āyāt on the first row, the two repeats side by side under it */
+    '@media (max-width:640px){.rd-rng{flex-wrap:wrap;row-gap:8px;padding-bottom:9px}.rg-reps{width:100%}.rd-rng .rg-reps .rg-rep{flex:1;height:40px;border-radius:20px}}' +
     '.qw.out{opacity:.28}' +
+    '.qp .ln.oth{opacity:.28}' +
+    '.veil{position:absolute;pointer-events:none;background:rgba(224,244,249,.74);border-radius:.4%}' +   // the page's own ground colour
+    ':root[data-theme="dark"] .veil{background:rgba(193,210,214,.74)}' +   // the page image is dimmed to .86 at night
+    '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .veil{background:rgba(193,210,214,.74)}}' +
     /* press-and-hold menu */
     '.hold{position:fixed;z-index:45;display:flex;background:var(--cell);border-radius:12px;box-shadow:0 0 0 .5px var(--sep),0 8px 28px rgba(0,0,0,.2);overflow:hidden;' +
     'transform:translate(-50%,-100%) scale(.96);opacity:0;transition:transform .14s cubic-bezier(.23,1,.32,1),opacity .12s;pointer-events:none}' +
@@ -502,20 +562,24 @@
     var h = ''; for (var k = lo; k <= hi; k++) h += '<option' + (k === v ? ' selected' : '') + '>' + k + '</option>';
     sel.innerHTML = h;
   }
-  var gF = el.querySelector('#rgFrom'), gT = el.querySelector('#rgTo'), gA = el.querySelector('#rgAll'), gR = el.querySelector('#rgRep');
-  var TIMES = [1, 5, 10, 20];
+  var gF = el.querySelector('#rgFrom'), gT = el.querySelector('#rgTo'), gA = el.querySelector('#rgAll'), gR = el.querySelector('#rgRep'), gL = el.querySelector('#rgLoop');
   function paintTop() {
     var s = Recite.settings(); if (!s.count) return;
     opts(gF, 1, s.count, s.from); opts(gT, 1, s.count, s.to);
     gA.hidden = s.from === 1 && s.to === s.count;
-    gR.querySelector('span').textContent = s.times === 1 ? 'Once' : s.times + '×';
-    gR.classList.toggle('on', s.times > 1);
-    gR.setAttribute('aria-label', s.times === 1 ? 'Play each āyah once' : 'Play each āyah ' + s.times + ' times');
+    gR.value = String(s.times);
+    el.querySelector('#rgRepT').textContent = s.times > 1 ? 'Repeat āyah ' + s.times + '×' : 'Repeat āyah';
+    el.querySelector('#rgRepW').classList.toggle('on', s.times > 1);
+    var part = s.from > 1 || s.to < s.count;
+    el.querySelector('#rgLoopT').textContent = part ? 'Repeat āyāt' : 'Repeat sūrah';
+    gL.setAttribute('aria-pressed', s.loop);
+    gL.setAttribute('aria-label', (part ? 'Repeat āyāt ' + s.from + ' to ' + s.to : 'Repeat the whole sūrah') + ' when it ends');
   }
   gF.onchange = function () { var f = +gF.value; Recite.setRange(f, Math.max(f, +gT.value)); };
   gT.onchange = function () { var t = +gT.value; Recite.setRange(Math.min(+gF.value, t), t); };
   gA.onclick = function () { Recite.setRange(1, Recite.settings().count); };
-  gR.onclick = function () { var t = Recite.settings().times; Recite.setTimes(TIMES[(TIMES.indexOf(t) + 1) % TIMES.length]); };
+  gR.onchange = function () { Recite.setTimes(+gR.value); };
+  gL.onclick = function () { if (Recite.settings().count) Recite.setLoop(!Recite.settings().loop); };
   document.addEventListener('recite-repeat', paintTop);
 
   // press and hold an āyah (or right-click): Start here · End here · Play from here
