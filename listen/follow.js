@@ -18,7 +18,12 @@
     '.rd.open{transform:none}' +
     '.rd{touch-action:pinch-zoom;overscroll-behavior:contain}html.rd-lock,html.rd-lock body{overflow:hidden}' +
     '.rd-head{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px 16px;background:var(--cell);border-bottom:.5px solid var(--sep)}' +
-    '.rd-head .ti{flex:1;min-width:0}.rd-head b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.rd-head .ti{flex:1;min-width:0;display:flex;align-items:center;gap:2px}.rd-head .ti b{min-width:0;flex:0 1 auto}' +
+    '.rd-nv{flex:none;width:34px;height:34px;border:0;border-radius:17px;display:grid;place-items:center;background:none;color:var(--accent);padding:0}.rd-nv[hidden]{display:none}' +
+    '#rdT.two .dot{display:none}#rdT.two [lang=ar]{display:block}' +
+    '@media (max-width:640px){.rd-head{gap:6px;padding-right:10px}.rd-view button{padding:0 9px}.rd-head .ti b{overflow-wrap:normal;word-break:normal;white-space:normal;font-size:16px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}}' +
+    '.rd-nv svg{width:20px;height:20px}.rd-nv:disabled{color:var(--label3,#c7c7cc)}.rd-nv:active:not(:disabled){background:var(--fill)}#rdPrev{margin-left:-8px}' +
+    '.rd-head b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.ti2{display:flex;align-items:center;gap:8px;margin-top:3px;min-width:0}' +
     '.tip{font-size:12px;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.tip{display:none}' +   // no hint line (owner: no grey helper text); Test me shows a toast instead
@@ -101,7 +106,8 @@
   var REP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>';
   var el = document.createElement('div');
   el.className = 'rd'; el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = '<div class="rd-head"><div class="ti"><b id="rdT"></b></div>' +
+  el.innerHTML = '<div class="rd-head"><div class="ti"><button class="rd-nv" id="rdPrev" aria-label="Previous sūrah" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="rdT"></b>' +
+    '<button class="rd-nv" id="rdNext" aria-label="Next sūrah" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>' +
     '<div class="rd-view" role="group" aria-label="View"><button data-v="text">Text</button><button data-v="page">Muṣḥaf</button></div>' +
     '<button class="rd-x" id="rdX" aria-label="Close">Close</button></div>' +
     // one row (owner chose option B, 14 Dec 2026): Āyāt · Repeat āyah · Repeat sūrah, in words
@@ -119,6 +125,14 @@
   var MUS = 'digital'; try { MUS = /[?&]mus=real/.test(location.search) ? 'blue' : 'digital'; } catch (e) {}   // owner's choice: the digital page; ?mus=real shows the printed page
   var BINDEX = null, blue = {}, num = 0, cur = '', userScroll = 0, K = 0, PER = 1, NS = 0, INDEX = null, BAS = '', pages = {}, fontsAsked = {};
   el.querySelector('#rdX').onclick = function () { Follow.close(); };
+  function fitTitle() {                          // a name too long for one line: English above, Arabic below, no dot
+    var tb = el.querySelector('#rdT'); tb.classList.remove('two');
+    var a = tb.querySelector('[lang=ar]'), e = tb.firstChild; if (!a || !e) return;
+    if (a.getBoundingClientRect().top - e.getBoundingClientRect().top > 4) tb.classList.add('two');
+  }
+  window.addEventListener('resize', fitTitle);
+  el.querySelector('#rdPrev').onclick = function () { if (Follow.nav) Follow.nav.step(-1); };
+  el.querySelector('#rdNext').onclick = function () { if (Follow.nav) Follow.nav.step(1); };
   el.querySelectorAll('[data-v]').forEach(function (b) {
     b.onclick = function () { view = b.getAttribute('data-v'); try { localStorage.setItem('qs:view2', view); } catch (e) {} mark(); if (num) draw(); };
   });
@@ -435,7 +449,11 @@
     show: function (n, title) {
       if (n !== num && TEST) setTest(false);
       num = n; fit();
-      el.querySelector('#rdT').textContent = title || ('Sūrah ' + n);
+      var tt = (title || ('Sūrah ' + n)).replace(/-/g, '\u2011').split(' · '), tb = el.querySelector('#rdT');   // names never split at the hyphen
+      tb.innerHTML = '<span>' + tt[0] + '</span>' + (tt[1] ? '<span class="dot"> · </span><span lang="ar">' + tt[1] + '</span>' : '');
+      fitTitle(); requestAnimationFrame(fitTitle); if (document.fonts) document.fonts.ready.then(fitTitle);
+      var nv = Follow.nav;                       // the page says which sūrah comes before / after (prev/next arrows)
+      ['Prev', 'Next'].forEach(function (k, d) { var b = el.querySelector('#rd' + k); b.hidden = !nv; if (nv) b.disabled = !nv.can(d ? 1 : -1); });
       el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); document.documentElement.classList.add('rd-lock');
       var ready = INDEX ? Promise.resolve() : Promise.all([json('qpc/index.json?v=2'), json('qpc/basmala.json'), json('blue/index.json?v=4').catch(function () { return {}; })]).then(function (r) { INDEX = r[0]; BAS = r[1].basmala; BINDEX = r[2]; });
       ready.then(draw).catch(function () { body.innerHTML = '<div class="rd-none">The muṣḥaf could not load. Check the signal and try again.</div>'; });
