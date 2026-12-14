@@ -497,7 +497,7 @@
       build(); setTrack(0, go); changed();
     },
     play: function () { if (R.a) R.a.play().catch(function () {}); },
-    go: function (i) { var k = R.list.findIndex(function (x) { return x[0] === i; }); if (k >= 0) setTrack(k, true); },
+    go: function (i, stay) { var k = R.list.findIndex(function (x) { return x[0] === i; }); if (k >= 0) setTrack(k, !stay); },   // stay: ready at that āyah, not playing
     seek: function (f) { if (!R.list.length) return; setTrack(Math.min(R.list.length - 1, Math.max(0, Math.floor(f * R.list.length))), !R.a.paused); },
     ayah: function () { return R.list.length ? R.i : -2; },
     surah: function () { return R.n; },
