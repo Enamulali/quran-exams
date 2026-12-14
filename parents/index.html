@@ -207,6 +207,11 @@
   .player.show { transform: none; }
   .pin { max-width: 640px; margin: 0 auto; }
   .ptop { display: flex; align-items: center; gap: 10px; }
+  .srch { position: relative; margin: 14px 0 0; }
+  .srch svg { position: absolute; left: 12px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--label2); pointer-events: none; }
+  .srch input { padding: 11px 14px 11px 38px; border-radius: 12px; border: 0; background: var(--fill); font-size: 17px; -webkit-appearance: none; appearance: none; }
+  .srch input::-webkit-search-decoration { -webkit-appearance: none; }
+  .snone { padding: 18px 16px; font-size: 17px; color: var(--label); }
   .ptitle { flex: 1; min-width: 0; }
   html.rd-lock .ptitle b, html.rd-lock #txt { display: none; }
   .ptitle b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -263,7 +268,7 @@
 <audio id="au" preload="none"></audio>
 <script>
 // A newer version: say so and let them tap to update (never reload by itself, so listening isn't cut off)
-var PAGE_VERSION = '2026-12-14g';
+var PAGE_VERSION = '2026-12-14h';
 (function () {
   var shown = false;
   function check() {
@@ -284,7 +289,7 @@ var PAGE_VERSION = '2026-12-14g';
 })();
 </script>
 <script src="portal.js?v=2026-12-04c"></script>
-<script src="../listen/follow.js?v=2026-12-14g"></script>
+<script src="../listen/follow.js?v=2026-12-14h"></script>
 <script>
 var SUR = {1:['Al-Fātiḥah','الفاتحة',7],24:['An-Nūr','النور',64],28:['Al-Qaṣaṣ','القصص',88],29:['Al-ʿAnkabūt','العنكبوت',69],43:['Az-Zukhruf','الزخرف',89],44:['Ad-Dukhān','الدخان',59],
  45:['Al-Jāthiyah','الجاثية',37],49:['Al-Ḥujurāt','الحجرات',18],54:['Al-Qamar','القمر',55],55:['Ar-Raḥmān','الرحمن',78],56:['Al-Wāqiʿah','الواقعة',96],57:['Al-Ḥadīd','الحديد',29],
@@ -493,14 +498,58 @@ function pageKid(i) {
     '<div class="actions phone-only"><a class="link" href="#add" style="display:inline-flex;align-items:center;text-decoration:none">Add a child</a><button class="link" id="out">Sign out</button></div>' +
     '<div class="phone-only" style="display:flex;justify-content:center;margin-top:12px">' + THEME_HTML() + '</div>';
 }
+/* ---------- sūrah search: English (any usual spelling), Arabic, other names or the number ---------- */
+var SEARCH = '<div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><input type="search" id="sq" placeholder="Search sūrahs" aria-label="Search sūrahs" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div><div id="sres" hidden></div>';
+var ALIAS = { lahab: 111, tabbat: 111, tabarak: 67, mulk: 67, amma: 78, nabaa: 78, inshirah: 94, alamnashrah: 94, dahr: 76, nun: 68, qalam: 68, fatiha: 1, alhamd: 1, kafiroon: 109 };
+var SPELL = {"fatiha":1,"fatihah":1,"nuh":71,"mujadilah":58,"hachr":59,"mumtahinah":60,"jumuah":62,"jumah":62,"jumua":62,"munafiqun":63,"taghabun":64,"talaq":65,"tahrim":66,"tarim":66,"marij":70,"jin":72,"muzamil":73,"mozamel":73,"mudathir":74,"madeter":74,"modeter":74,"insan":76,"dahr":76,"naba":78,"ama":78,"naziat":79,"nazat":79,"nazyat":79,"nazaiat":79,"nazazt":79,"nazet":79,"naziyat":79,"takwir":81,"takvir":81,"infitar":82,"mutafifin":83,"motafen":83,"inshiqaq":84,"inshaqaq":84,"inshqaq":84,"inshagaq":84,"buruj":85,"burioj":85,"burughs":85,"tariq":86,"ala":87,"ghashiah":88,"ghasiyah":88,"ghashiya":88,"ghashiyah":88,"ghashyia":88,"ghasyia":88,"qhasyiah":88,"fajer":89,"balad":90,"shames":91,"shmes":91,"layel":92,"layla":92,"lail":92,"lael":92,"sharah":94,"shareh":94,"inshirah":94,"nashrah":94,"tin":95,"qader":97,"qadar":97,"bayinah":98,"bayenah":98,"bayina":98,"zelzelah":99,"zlzelah":99,"zelzelzh":99,"zalzah":99,"zalzalah":99,"zilzal":99,"zalzala":99,"iyat":100,"adiyat":100,"yat":100,"diyat":100,"eat":100,"adet":100,"qariah":101,"qaryia":101,"qaryah":101,"qarah":101,"tekathur":102,"takawthur":102,"takathur":102,"takasur":102,"aser":103,"asar":103,"humaza":104,"humuzah":104,"fil":105,"fail":105,"qurays":106,"qurayesh":106,"quriash":106,"quraish":106,"qureish":106,"maun":107,"kawthur":108,"kausar":108,"kauthar":108,"kawsar":108,"kosar":108,"kafirun":109,"kafiron":109,"kaferun":109,"naser":110,"nasar":110,"masada":111,"lahab":111,"tabat":111,"iklas":112,"ikhlas":112,"nas":114,"haqa":69,"haqah":69,"saf":61,"tabarak":67,"nun":68,"qiyamat":75,"qiyamah":75,"mursalat":77,"abasa":80,"abas":80,"dhuha":93,"zuha":93,"doha":93,"iqra":96,"alaq":96,"falak":113};   // every spelling teachers have written in the registers (surah_spellings.py), normalised
+function nzEn(t) {
+  t = String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+  t = t.replace(/^(surah|surat|sura)/, '').replace(/^(al|an|at|ad|ash|as|az|ar|adh|ath|ad|el)(?=[a-z]{3})/, '');
+  return t.replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/ou/g, 'u').replace(/(.)\1+/g, '$1');
+}
+function nzAr(t) {
+  return String(t).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+    .replace(/\s+/g, '').replace(/^سوره/, '').replace(/^ال/, '');
+}
+function findSurahs(q) {
+  q = q.trim(); if (!q) return [];
+  if (/^\d+$/.test(q)) return ORDER.filter(function (n) { return n === +q; });
+  if (/[\u0600-\u06FF]/.test(q)) { var qa = nzAr(q); return qa ? ORDER.filter(function (n) { return nzAr(SUR[n][1]).indexOf(qa) >= 0; }) : []; }
+  var qe = nzEn(q); if (!qe) return [];
+  var hit = ORDER.filter(function (n) { var e = nzEn(SUR[n][0]); return e.indexOf(qe) >= 0 || (qe.length >= 4 && qe.indexOf(e) >= 0); });
+  Object.keys(SPELL).forEach(function (k) { var n = SPELL[k]; if ((k === qe || (qe.length >= 4 && k.indexOf(qe) === 0)) && hit.indexOf(n) < 0) hit.unshift(n); });
+  Object.keys(ALIAS).forEach(function (k) { var n = ALIAS[k]; if (nzEn(k).indexOf(qe) === 0 && qe.length >= 3 && hit.indexOf(n) < 0 && ORDER.indexOf(n) >= 0) hit.push(n); });
+  if (!hit.length) {                               // nothing yet: compare consonants only (iklaas, ghashyia, mudathir…)
+    var sk = function (t) { return nzEn(t).replace(/[aeiouyhw]/g, '').replace(/(.)\1+/g, '$1'); }, qs = sk(q);
+    if (qs.length >= 2) hit = ORDER.filter(function (n) { return sk(SUR[n][0]).indexOf(qs) === 0; });
+  }
+  // names that start with what was typed come first
+  var rank = function (n) { return SPELL[qe] === n || nzEn(SUR[n][0]) === qe ? 0 : nzEn(SUR[n][0]).indexOf(qe) === 0 ? 1 : 2; };   // exact name or register spelling, then starts-with, then the rest
+  return hit.sort(function (a, b) { return rank(a) - rank(b) || ORDER.indexOf(a) - ORDER.indexOf(b); });
+}
+function wireSearch() {
+  var inp = $('sq'), res = $('sres'), bodyEl = $('sbody'); if (!inp) return;
+  inp.oninput = function () {
+    var q = inp.value, hit = findSurahs(q);
+    bodyEl.hidden = !!q.trim(); res.hidden = !q.trim();
+    if (!q.trim()) { res.innerHTML = ''; return; }
+    res.innerHTML = '<div class="group" style="margin-top:18px">' + (hit.length
+      ? '<div class="slist" data-q="' + hit.join(',') + '">' + hit.map(function (n) { return srow(n); }).join('') + '</div>'
+      : '<div class="snone">No sūrah found</div>') + '</div>';
+    wireRows(res); mark();
+  };
+  inp.onkeydown = function (e) { if (e.key === 'Enter') { var f = res.querySelector('.srow'); if (f) { inp.blur(); f.click(); } } };
+}
 function pageJuzList() {
-  $('view').innerHTML = '<h1>Sūrahs</h1><div class="group" style="margin-top:18px">' +
-    JUZ.map(function (j) { return '<a class="jrow" href="#juz/' + j[1] + '"><span class="jn">' + j[1] + '</span><span><b>Juz ' + j[0] + '</b></span>' + CHEV + '</a>'; }).join('') + '</div>';
+  $('view').innerHTML = '<h1>Sūrahs</h1>' + SEARCH + '<div id="sbody"><div class="group" style="margin-top:18px">' +
+    JUZ.map(function (j) { return '<a class="jrow" href="#juz/' + j[1] + '"><span class="jn">' + j[1] + '</span><span><b>Juz ' + j[0] + '</b></span>' + CHEV + '</a>'; }).join('') + '</div></div>';
+  wireSearch();
 }
 function pageJuz(num) {
   var j = JUZ.filter(function (x) { return x[1] === num; })[0]; if (!j) return go('juz');
-  $('view').innerHTML = '<a class="back" href="#juz">' + BACK + 'Sūrahs</a><h1>Juz ' + j[0] + '</h1>' +
-    '<div class="group" style="margin-top:18px"><div class="slist" data-q="' + j[2].join(',') + '">' + j[2].map(function (n) { return srow(n); }).join('') + '</div></div>';
+  $('view').innerHTML = '<a class="back" href="#juz">' + BACK + 'Sūrahs</a><h1>Juz ' + j[0] + '</h1>' + SEARCH +
+    '<div id="sbody"><div class="group" style="margin-top:18px"><div class="slist" data-q="' + j[2].join(',') + '">' + j[2].map(function (n) { return srow(n); }).join('') + '</div></div></div>';
+  wireSearch();
 }
 function navHtml() {
   var me = kids.map(function (c, i) {
