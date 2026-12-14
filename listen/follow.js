@@ -22,8 +22,10 @@
     '.ti2{display:flex;align-items:center;gap:8px;margin-top:3px;min-width:0}' +
     '.tip{font-size:12px;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.tip{display:none}' +   // no hint line (owner: no grey helper text); Test me shows a toast instead
-    '.tst{flex:none;min-height:26px;padding:0 11px;border-radius:13px;background:var(--fill);color:var(--label);font-size:13px;font-weight:600;transition:background .15s,color .15s,transform .1s}' +
-    '.tst:active{transform:scale(.96)}.tst[aria-pressed="true"]{background:var(--accent);color:#fff}' +
+    '.tstb{flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 13px 0 11px;border:0;border-radius:20px;background:var(--fill);color:var(--label);font:600 15px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:nowrap;transition:background .15s,color .15s,transform .1s}' +
+    '.tstb svg{width:20px;height:20px;flex:none}html:not(.rd-lock) #player .tstb{display:none}' +
+    '@media (max-width:359px){.tstb span{display:none}.tstb{padding:0 10px}}' +   // the smallest phones: the eye alone
+    '.tstb:active{transform:scale(.96)}.tstb[aria-pressed="true"]{background:var(--accent);color:#fff}' +
     /* hidden words: blank bars where the words were; āyah markers stay */
     '.qw.hid{color:transparent!important;background:var(--fill);border-radius:.35em}' +
     '.dp .qw.hid{background:rgba(11,74,116,.11)}' +
@@ -99,16 +101,16 @@
   var REP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>';
   var el = document.createElement('div');
   el.className = 'rd'; el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = '<div class="rd-head"><div class="ti"><b id="rdT"></b><div class="ti2"><button class="tst" id="rdTest" aria-pressed="false">Test me</button>' +
-    '<span class="tip" id="rdTip">Tap an āyah to play it · hold it to start or end there</span></div></div>' +
+  el.innerHTML = '<div class="rd-head"><div class="ti"><b id="rdT"></b></div>' +
     '<div class="rd-view" role="group" aria-label="View"><button data-v="text">Text</button><button data-v="page">Muṣḥaf</button></div>' +
     '<button class="rd-x" id="rdX" aria-label="Close">Close</button></div>' +
-    '<div class="rd-rng"><div class="rg-l">Āyāt <select id="rgFrom" aria-label="From āyah"></select> to <select id="rgTo" aria-label="To āyah"></select>' +
-    '<button class="rg-x" id="rgAll" aria-label="Whole sūrah" title="Whole sūrah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>' +
-    // both repeats together, in words (owner, 14 Dec 2026): Repeat āyah (how many times each āyah plays) · Repeat sūrah (loop)
-    '<div class="rg-reps"><label class="rg-rep" id="rgRepW">' + REP_ICON + '<span id="rgRepT">Repeat āyah</span>' +
+    // one row (owner chose option B, 14 Dec 2026): Āyāt · Repeat āyah · Repeat sūrah, in words
+    '<div class="rd-rng"><div class="rg-ay"><button class="rg-rep" id="rgAy" aria-haspopup="dialog" aria-expanded="false"><span id="rgAyT">All āyāt</span><svg class="dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
+    '<div class="ay-pop" id="ayPop" role="dialog" aria-label="Choose the āyāt"><div class="ay-row">Āyāt <select id="rgFrom" aria-label="From āyah"></select> to <select id="rgTo" aria-label="To āyah"></select></div>' +
+    '<button class="ay-all" id="rgAll">Whole sūrah</button></div></div>' +
+    '<label class="rg-rep" id="rgRepW"><span id="rgRepT">Repeat āyah</span>' +
     '<select id="rgRep" aria-label="Repeat each āyah"><option value="1">Off</option><option value="5">5 times</option><option value="10">10 times</option><option value="20">20 times</option></select></label>' +
-    '<button class="rg-rep" id="rgLoop" aria-pressed="false">' + REP_ICON + '<span id="rgLoopT">Repeat sūrah</span></button></div></div>' +
+    '<button class="rg-rep" id="rgLoop" aria-pressed="false"><span id="rgLoopT">Repeat sūrah</span></button></div>' +
     '<div class="rd-body" id="rdB"></div>';
   document.body.appendChild(el);
   var body = el.querySelector('#rdB');
@@ -355,7 +357,10 @@
     }).catch(function () { if (num === n) body.innerHTML = '<div class="rd-none">The muṣḥaf could not load. Check the signal and try again.</div>'; });
   }
   // ---- Test me ----
-  var TEST = false, SHOWN = {}, testBtn = el.querySelector('#rdTest'), toastT = 0;
+  var TEST = false, SHOWN = {}, toastT = 0, EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.9 8.3 2 12 2 12s4 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>', EYE_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var testBtn = document.createElement('button'); testBtn.className = 'tstb'; testBtn.id = 'rdTest'; testBtn.setAttribute('aria-pressed', 'false'); testBtn.setAttribute('aria-label', 'Test me');
+  testBtn.innerHTML = EYE_OFF + '<span>Test me</span>';
+  (function () { var pl = document.getElementById('play'); if (pl) pl.parentNode.insertBefore(testBtn, pl); else el.querySelector('.rd-head .ti').appendChild(testBtn); })();
   function hideWords() {
     if (!num || !window.Recite) return;
     var r = Recite.range(), s = Recite.surah();
@@ -372,8 +377,7 @@
   }
   function setTest(on) {
     TEST = on; SHOWN = {};
-    testBtn.setAttribute('aria-pressed', on); testBtn.textContent = on ? 'Show words' : 'Test me';
-    el.querySelector('#rdTip').textContent = on ? 'Say it from memory, then tap an āyah to check it' : 'Tap an āyah to play it · hold it to start or end there';
+    testBtn.setAttribute('aria-pressed', on); testBtn.setAttribute('aria-label', on ? 'Show words' : 'Test me'); testBtn.innerHTML = (on ? EYE_ON : EYE_OFF) + '<span>' + (on ? 'Show words' : 'Test me') + '</span>';
     if (on && window.Recite) { var a = document.getElementById('au'); if (a && !a.paused) a.pause(); }
     hideWords();
     if (on) toast('Say it from memory. Tap an āyah to check it.');
@@ -526,14 +530,16 @@
      repeat button is a plain Loop switch. Press and hold an āyah for Start here · End here · Play from here. */
   var rs = document.createElement('style');
   rs.textContent =
-    '.rd-rng{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:var(--cell);border-bottom:.5px solid var(--sep);font-size:15px;color:var(--label2)}' +
-    '.rg-l{display:flex;align-items:center;gap:7px;min-width:0}' +
+    '.rd-rng{position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--cell);border-bottom:.5px solid var(--sep);font-size:15px;color:var(--label)}' +
+    '.rg-ay{position:relative;display:flex}.rd-rng .rg-ay .rg-rep{flex:1}.rg-rep .dn{width:12px;height:12px;flex:none;opacity:.7}' +
+    /* the āyāt card: opens under the Āyāt chip */
+    '.ay-pop{position:absolute;left:0;top:calc(100% + 8px);display:none;flex-direction:column;gap:10px;padding:12px;min-width:230px;background:var(--cell);border-radius:14px;box-shadow:0 0 0 .5px var(--sep),0 10px 30px rgba(0,0,0,.18)}' +
+    '.ay-pop.open{display:flex}.ay-row{display:flex;align-items:center;gap:8px;white-space:nowrap}' +
+    '.ay-all{height:40px;border:0;border-radius:10px;background:var(--fill);color:var(--accent);font:600 15px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.ay-all[hidden]{display:none}' +
     '.rd-rng select{appearance:none;-webkit-appearance:none;font-family:inherit;font-size:16px;font-weight:600;line-height:1;color:var(--label);background:var(--fill);border:0;border-radius:10px;' +
     'min-height:36px;min-width:60px;padding:0 26px 0 12px;text-align:center;' +
     'background-image:linear-gradient(45deg,transparent 50%,var(--label2) 50%),linear-gradient(135deg,var(--label2) 50%,transparent 50%);' +
     'background-position:calc(100% - 15px) 16px,calc(100% - 10px) 16px;background-size:5px 5px;background-repeat:no-repeat}' +
-    '.rg-x{width:32px;height:32px;border-radius:16px;display:grid;place-items:center;color:var(--label2);background:var(--fill)}.rg-x[hidden]{display:none}.rg-x svg{width:14px;height:14px}' +
-    '.rg-reps{display:flex;gap:8px;flex:none}' +
     '.rd-rng .rg-rep{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;height:36px;min-height:0;margin:0;padding:0 13px 0 11px;border:0;border-radius:18px;background:var(--fill);color:var(--label);font:600 15px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;flex:none;white-space:nowrap;cursor:pointer;' +
     'transition:background .15s,color .15s,transform .1s}' +
     '.rg-rep svg{width:17px;height:17px;flex:none}.rg-rep:active{transform:scale(.96)}' +
@@ -542,7 +548,7 @@
     '.rd-rng .rg-rep select{position:absolute;inset:0;width:100%;height:100%;min-width:0;padding:0;opacity:0;font-size:16px;cursor:pointer;background:none}' +
     '.rg-rep:has(select:focus-visible){outline:2px solid var(--accent);outline-offset:2px}' +
     /* phones: the āyāt on the first row, the two repeats side by side under it */
-    '@media (max-width:640px){.rd-rng{flex-wrap:wrap;row-gap:8px;padding-bottom:9px}.rg-reps{width:100%}.rd-rng .rg-reps .rg-rep{flex:1;height:40px;border-radius:20px}}' +
+    '@media (max-width:640px){.rd-rng>.rg-rep,.rd-rng>.rg-ay{flex:1 1 auto}.rd-rng .rg-rep{height:40px;border-radius:20px;padding:0 11px;font-size:14.5px}}' +
     '.qw.out{opacity:.28}' +
     '.qp .ln.oth{opacity:.28}' +
     '.veil{position:absolute;pointer-events:none;background:rgba(224,244,249,.74);border-radius:.4%}' +   // the page's own ground colour
@@ -556,17 +562,19 @@
     '.hold button+button{border-left:.5px solid var(--sep)}' +
     '.pgr,.pgr *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}' +
     '@media (hover: hover) and (pointer: fine){.hold button:hover{background:var(--fill)}}' +
-    '@media (prefers-reduced-motion: reduce){.hold,.rg-rep{transition:none}}';
+    '@media (prefers-reduced-motion: reduce){.hold,.rg-rep,.tstb{transition:none}}';
   document.head.appendChild(rs);
   function opts(sel, lo, hi, v) {
     var h = ''; for (var k = lo; k <= hi; k++) h += '<option' + (k === v ? ' selected' : '') + '>' + k + '</option>';
     sel.innerHTML = h;
   }
-  var gF = el.querySelector('#rgFrom'), gT = el.querySelector('#rgTo'), gA = el.querySelector('#rgAll'), gR = el.querySelector('#rgRep'), gL = el.querySelector('#rgLoop');
+  var gF = el.querySelector('#rgFrom'), gT = el.querySelector('#rgTo'), gA = el.querySelector('#rgAll'), gR = el.querySelector('#rgRep'), gL = el.querySelector('#rgLoop'), gY = el.querySelector('#rgAy'), pop = el.querySelector('#ayPop');
   function paintTop() {
     var s = Recite.settings(); if (!s.count) return;
     opts(gF, 1, s.count, s.from); opts(gT, 1, s.count, s.to);
     gA.hidden = s.from === 1 && s.to === s.count;
+    el.querySelector('#rgAyT').textContent = gA.hidden ? 'All āyāt' : s.from === s.to ? 'Āyah ' + s.from : 'Āyāt ' + s.from + '–' + s.to;
+    el.querySelector('#rgAy').classList.toggle('on', !gA.hidden);
     gR.value = String(s.times);
     el.querySelector('#rgRepT').textContent = s.times > 1 ? 'Repeat āyah ' + s.times + '×' : 'Repeat āyah';
     el.querySelector('#rgRepW').classList.toggle('on', s.times > 1);
@@ -577,7 +585,11 @@
   }
   gF.onchange = function () { var f = +gF.value; Recite.setRange(f, Math.max(f, +gT.value)); };
   gT.onchange = function () { var t = +gT.value; Recite.setRange(Math.min(+gF.value, t), t); };
-  gA.onclick = function () { Recite.setRange(1, Recite.settings().count); };
+  gA.onclick = function () { Recite.setRange(1, Recite.settings().count); popOpen(false); };
+  function popOpen(on) { pop.classList.toggle('open', on); gY.setAttribute('aria-expanded', on); }
+  gY.onclick = function (e) { e.stopPropagation(); popOpen(!pop.classList.contains('open')); };
+  document.addEventListener('pointerdown', function (e) { if (pop.classList.contains('open') && !pop.contains(e.target) && !gY.contains(e.target)) popOpen(false); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') popOpen(false); });
   gR.onchange = function () { Recite.setTimes(+gR.value); };
   gL.onclick = function () { if (Recite.settings().count) Recite.setLoop(!Recite.settings().loop); };
   document.addEventListener('recite-repeat', paintTop);
