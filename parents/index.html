@@ -70,7 +70,7 @@
   .back { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); font-size: 17px; min-height: 44px; margin: -6px 0 0 -6px; text-decoration: none; }
   .back svg { width: 22px; height: 22px; }
   @media (min-width: 900px) { .back { display: none; } }
-  .sect { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--label2); margin: 26px 4px 8px; }
+  .sect { font-size: 20px; font-weight: 700; color: var(--label); margin: 26px 4px 10px; }
   .group { background: var(--cell); border-radius: 14px; box-shadow: var(--shadow); padding: 4px 0; }
   .group .slist { margin: 0; }
   .kids { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
@@ -132,7 +132,8 @@
   .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .kid h2 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
   .kid .cls { font-size: 14px; color: var(--label2); margin-top: 2px; }
-  .lbl { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--label2); margin: 16px 0 8px; }
+  .lbl { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 20px; font-weight: 700; color: var(--label); margin: 16px 0 10px; }
+  .lbl .dt { font-size: 15px; font-weight: 400; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { background: var(--fill); border-radius: 18px; padding: 8px 13px; font-size: 15px; min-height: 36px; }
   .chip.now { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
@@ -207,6 +208,7 @@
   .pin { max-width: 640px; margin: 0 auto; }
   .ptop { display: flex; align-items: center; gap: 10px; }
   .ptitle { flex: 1; min-width: 0; }
+  html.rd-lock .ptitle b, html.rd-lock #txt { display: none; }
   .ptitle b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ptitle span { font-size: 13px; color: var(--label2); }
   .ctl { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; flex: none; }
@@ -261,7 +263,7 @@
 <audio id="au" preload="none"></audio>
 <script>
 // A newer version: say so and let them tap to update (never reload by itself, so listening isn't cut off)
-var PAGE_VERSION = '2026-12-14a';
+var PAGE_VERSION = '2026-12-14b';
 (function () {
   var shown = false;
   function check() {
@@ -282,7 +284,7 @@ var PAGE_VERSION = '2026-12-14a';
 })();
 </script>
 <script src="portal.js?v=2026-12-04c"></script>
-<script src="../listen/follow.js?v=2026-12-14a"></script>
+<script src="../listen/follow.js?v=2026-12-14b"></script>
 <script>
 var SUR = {1:['Al-Fātiḥah','الفاتحة',7],24:['An-Nūr','النور',64],28:['Al-Qaṣaṣ','القصص',88],29:['Al-ʿAnkabūt','العنكبوت',69],43:['Az-Zukhruf','الزخرف',89],44:['Ad-Dukhān','الدخان',59],
  45:['Al-Jāthiyah','الجاثية',37],49:['Al-Ḥujurāt','الحجرات',18],54:['Al-Qamar','القمر',55],55:['Ar-Raḥmān','الرحمن',78],56:['Al-Wāqiʿah','الواقعة',96],57:['Al-Ḥadīd','الحديد',29],
@@ -366,7 +368,7 @@ function THEME_HTML() { return document.querySelector('.sfoot .theme').outerHTML
 var PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
 function partBtn(p) {
   var t, sub;
-  if (p.q) { t = SUR[p.q[0]][0] + ' to ' + SUR[p.q[p.q.length - 1]][0]; sub = p.q.length + ' sūrahs'; }
+  if (p.q) { t = SUR[p.q[0]][0] + ' to ' + SUR[p.q[p.q.length - 1]][0]; sub = ''; }
   else {
     var whole = p.a === 1 && p.b === SUR[p.s][2];
     t = SUR[p.s][0] + (whole ? '' : p.a === p.b ? ' · āyah ' + p.a : ' · āyāt ' + p.a + '–' + p.b);
@@ -389,10 +391,10 @@ function pageProgress(i) {
 }
 function hwHtml(h) {
   if (!h) return '';
-  var out = '<div class="hw"><div class="lbl">Homework · ' + esc(h.d) + '</div>';
+  var out = '<div class="hw"><div class="lbl">Homework<span class="dt">' + esc(h.d) + '</span></div>';
   if (!h.p.length) out += '<p class="hwt">' + esc(h.txt) + '</p>';          // nothing to play (e.g. "Pg 3"): the teacher's words are the homework
   if (h.p.length) out += '<div class="hwb">' + h.p.map(partBtn).join('') + '</div>';
-  if (h.prev) out += '<div class="lbl" style="margin-top:14px">Last sūrah homework · ' + esc(h.prev.d) + '</div><div class="hwb">' + h.prev.p.map(partBtn).join('') + '</div>';
+  if (h.prev) out += '<div class="lbl" style="margin-top:18px">Last sūrah homework<span class="dt">' + esc(h.prev.d) + '</span></div><div class="hwb">' + h.prev.p.map(partBtn).join('') + '</div>';
   return out + '</div>';
 }
 function playPart(btn) {
@@ -408,12 +410,12 @@ var curHw = null;
 function srow(n, now) {
   var s = SUR[n];
   return '<button class="srow' + (now ? ' now' : '') + '" data-n="' + n + '"><span class="num">' + n + '</span><span class="nm"><span class="en">Sūrah <span class="nw">' + esc(s[0]) + '</span>' +
-    (now ? '<span class="tg">Learning now</span>' : '') + '</span><span class="meta">' + s[2] + ' āyāt</span></span><span class="ar" lang="ar" dir="rtl">سورة ' + s[1] + '</span></button>';
+    (now ? '<span class="tg">Learning now</span>' : '') + '</span></span><span class="ar" lang="ar" dir="rtl">سورة ' + s[1] + '</span></button>';
 }
 var DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function setSub(n) {
   var r = Recite.reciters[Recite.reciter()];
-  $('pSub').innerHTML = '<span class="sn">Sūrah ' + n + ' ·&nbsp;</span><button class="recb" id="recb" aria-haspopup="menu" aria-label="Reciter: ' + r.name + '">' + r.short.charAt(0).toUpperCase() + r.short.slice(1) + DOWN + '</button>';
+  $('pSub').innerHTML = '<button class="recb" id="recb" aria-haspopup="menu" aria-label="Reciter: ' + r.name + '">' + r.short.charAt(0).toUpperCase() + r.short.slice(1) + DOWN + '</button>';
   $('recb').onclick = function (e) { e.stopPropagation(); recMenu(this); };
 }
 var menu = document.createElement('div'); menu.className = 'menu'; menu.setAttribute('role', 'menu'); document.body.appendChild(menu);
@@ -477,13 +479,15 @@ function wireRev() {
 }
 function pageKid(i) {
   var c = kids[i]; if (!c) return go('home');
-  var L = kidList(c);
+  var L = kidList(c), onHw = [];
+  if (c.hw) c.hw.p.forEach(function (p) { onHw = onHw.concat(p.q || [p.s]); });
+  var now = L.cur.filter(function (n) { return onHw.indexOf(n) < 0; });
   $('view').innerHTML =
     (kids.length > 1 ? '<div class="kids">' + kids.map(function (k, j) { return '<a href="#kid/' + j + '"' + (j === i ? ' aria-current="page"' : '') + '>' + esc(k.n.split(' ')[0]) + '</a>'; }).join('') + '</div>' : '') +
     '<h1>' + esc(c.n) + '</h1>' +
     (c.hw ? '<div class="card">' + hwHtml(c.hw) + '</div>' : '') +
-    (L.cur.length ? '<div class="sect">Learning now</div><div class="group"><div class="slist" data-q="' + L.cur.join(',') + '">' + L.cur.map(function (n) { return srow(n); }).join('') + '</div></div>' +
-      (L.rest.length ? '<div class="group rev" style="margin-top:14px"><button class="revh" aria-expanded="' + revOpen() + '">Revision<span class="cnt">' + L.rest.length + ' sūrah' + (L.rest.length > 1 ? 's' : '') + '</span>' + CHEV + '</button>' +
+    (L.cur.length ? (now.length ? '<div class="sect">Learning now</div><div class="group"><div class="slist" data-q="' + now.join(',') + '">' + now.map(function (n) { return srow(n); }).join('') + '</div></div>' : '') +
+      (L.rest.length ? '<div class="group rev" style="margin-top:14px"><button class="revh" aria-expanded="' + revOpen() + '">Revision<span class="cnt"></span>' + CHEV + '</button>' +
         '<div class="slist" data-q="' + L.rest.join(',') + '"' + (revOpen() ? '' : ' hidden') + '>' + L.rest.map(function (n) { return srow(n); }).join('') + '</div></div>' : '')
     : '<div class="sect">Sūrahs</div><div class="group"><div class="slist" data-q="' + L.list.join(',') + '">' + L.list.map(function (n) { return srow(n); }).join('') + '</div></div>') +
     '<div class="actions phone-only"><a class="link" href="#add" style="display:inline-flex;align-items:center;text-decoration:none">Add a child</a><button class="link" id="out">Sign out</button></div>' +
@@ -491,7 +495,7 @@ function pageKid(i) {
 }
 function pageJuzList() {
   $('view').innerHTML = '<h1>Sūrahs</h1><div class="group" style="margin-top:18px">' +
-    JUZ.map(function (j) { return '<a class="jrow" href="#juz/' + j[1] + '"><span class="jn">' + j[1] + '</span><span><b>Juz ' + j[0] + '</b><small>' + SUR[j[2][j[2][0] === 1 ? 1 : 0]][0] + ' to ' + SUR[j[2][j[2].length - 1]][0] + ' · ' + j[2].length + ' sūrahs</small></span>' + CHEV + '</a>'; }).join('') + '</div>';
+    JUZ.map(function (j) { return '<a class="jrow" href="#juz/' + j[1] + '"><span class="jn">' + j[1] + '</span><span><b>Juz ' + j[0] + '</b></span>' + CHEV + '</a>'; }).join('') + '</div>';
 }
 function pageJuz(num) {
   var j = JUZ.filter(function (x) { return x[1] === num; })[0]; if (!j) return go('juz');

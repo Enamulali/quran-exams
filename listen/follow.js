@@ -21,7 +21,7 @@
     '.rd-head .ti{flex:1;min-width:0}.rd-head b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.ti2{display:flex;align-items:center;gap:8px;margin-top:3px;min-width:0}' +
     '.tip{font-size:12px;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '@media (max-width:599px){.tip{display:none}}' +
+    '.tip{display:none}' +   // no hint line (owner: no grey helper text); Test me shows a toast instead
     '.tst{flex:none;min-height:26px;padding:0 11px;border-radius:13px;background:var(--fill);color:var(--label);font-size:13px;font-weight:600;transition:background .15s,color .15s,transform .1s}' +
     '.tst:active{transform:scale(.96)}.tst[aria-pressed="true"]{background:var(--accent);color:#fff}' +
     /* hidden words: blank bars where the words were; āyah markers stay */
