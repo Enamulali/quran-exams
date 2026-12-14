@@ -648,7 +648,7 @@
     keepHome.t = setTimeout(function () { try { if (S.home) store(HOME_KEY, JSON.stringify(S.home)); } catch (e) {} }, 300);
   }
   function setHeader(where, back) {
-    S.nav++;
+    S.nav++; setAddr();
     $('backBtn').innerHTML = back ? '&larr;&nbsp; ' + where : where;
     $('backBtn').onclick = back || null;
     $('backBtn').style.cursor = back ? 'pointer' : 'default';
@@ -695,7 +695,32 @@
   /* Start from the copy kept on this device, so the app opens at once; the server's answer then
      replaces it quietly (and only redraws if something changed and the person has not moved on). */
   var HOME_KEY = 'oe:home:v1';
-  function route() { if (MODE.want && openWanted()) return; if (S.school && S.side && S.cls) return showClass(); if (S.school && S.side) return showClasses(); if (S.school) return showSides(); showHome(); }
+  function route() {
+    if (MODE.wantSide && !MODE.want && MODE.school) {
+      S.school = MODE.school; var sd0 = (school() || { sides: [] }).sides.filter(function (x) { return slug(x.name).indexOf(MODE.wantSide.slice(0, 6)) === 0; })[0];
+      MODE.wantSide = ''; if (sd0) { S.school = MODE.school; S.side = sd0.name; }
+    }
+    if (MODE.want && openWanted()) return; if (S.school && S.side && S.cls) return showClass(); if (S.school && S.side) return showClasses(); if (S.school) return showSides(); showHome(); }
+  /* owner, 14 Dec 2026: every screen has its own address (fast site only): /quranschool, /shakiel,
+     /saturdayschool/brothers/1a, /quranschool/office. replaceState, so the browser's back button is unchanged. */
+  function setAddr() {
+    if (IN_GOOGLE || !window.history || !history.replaceState) return;
+    var sc = S.school || MODE.school, top = !sc ? '' : /qur/i.test(sc) ? 'quranschool' : 'saturdayschool', p = '/';
+    if (top) {
+      var side = S.side ? (/^b/i.test(S.side) ? 'brothers' : 'sisters') : '';
+      if (MODE.office || S.tab === 'prog' && MODE.school) p = '/' + top + '/office';
+      else if (MODE.papers) p = '/' + top + '/papers';
+      else if (S.cls && top === 'quranschool') {
+        var f = slug(String(S.cls).split(/\s+/)[0]); p = '/' + (/^(abu|umm|ustaa?dha?h?)$/.test(f) ? slug(S.cls) : f);
+      }
+      else if (S.cls) { var f2 = slug(String(S.cls).split(/\s+/)[0]); p = '/' + top + '/' + side + '/' + (f2 || slug(S.cls)); }
+      else if (S.side) p = '/' + top + '/' + side;
+      else p = '/' + top;
+    }
+    if (location.pathname.replace(/\/$/, '') !== p.replace(/\/$/, '') || location.search) {
+      try { history.replaceState(null, '', p); } catch (e) {}
+    }
+  }
   function slug(x) { return String(x || '').toLowerCase().replace(/^(ustaa?dha?h?|ustadh|ustadha|class)\s+/, '').replace(/[^a-z0-9]/g, ''); }
   /* The address names a teacher or a class (/shakiel, /saturdayschool/1a): go straight to that class. */
   function openWanted() {
@@ -2287,7 +2312,7 @@
   @media (prefers-reduced-motion: reduce) { .upd { animation: none; } }
 </style>
 <script>
-var APP_BUILD = '7d8d5e8b75';
+var APP_BUILD = '949964085a';
 (function () {
   if (window.google && google.script) return;
   var shown = false;
