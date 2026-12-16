@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f3f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161413" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Tuition Club report cards">
+<title>Tuition Club report cards</title>
+<link rel="icon" href="../favicon-32.png">
+<!-- Tuition Club report card grades (16 Dec 2026). No server: the names and ticks travel in the part of the link
+     after the #, which browsers never send to the website. Drafts stay on the teacher's own phone. -->
+<style>
+:root{--bg:#f5f3f1;--card:#fff;--ink:#1c1918;--line:#dcd6d2;--red:#a3231f;--on:#fff;--tint:#f7e3e1;--press:#efebe8}
+@media (prefers-color-scheme:dark){:root{--bg:#161413;--card:#231f1e;--ink:#f3efed;--line:#443d3a;--red:#b5332e;--on:#fff;--tint:#57201d;--press:#2e2927}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;touch-action:manipulation}
+main{max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom))}
+main.plain{padding-bottom:40px}
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:0 0 16px;overflow-wrap:anywhere}
+h2{font-size:20px;line-height:1.25;margin:28px 0 10px;overflow-wrap:anywhere}
+p{margin:0 0 14px}
+button,textarea{font:inherit;color:inherit}
+textarea{display:block;width:100%;min-height:340px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);resize:vertical;line-height:1.5}
+label{display:block;margin-bottom:8px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{min-height:50px;padding:0 20px;border:0;border-radius:12px;background:var(--red);color:var(--on);font-weight:600;flex:1;transition:transform .12s ease-out}
+.bar .btn.two{flex:0 1 auto}
+.btn.two{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:2}
+.bar>div{max-width:528px;margin:0 auto;display:flex;gap:10px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.list button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.list button:last-child{border-bottom:0}
+.list button:active{background:var(--press)}
+.list .nm{overflow-wrap:anywhere}
+.list .st{flex:none;font-variant-numeric:tabular-nums}
+.list svg{width:22px;height:22px;color:var(--red);display:block}
+.top{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;min-height:44px}
+.top button{border:0;background:none;color:var(--red);font-weight:600;min-height:44px;padding:0 8px 0 0}
+@media (prefers-color-scheme:dark){.top button{color:#ef8a85}.list svg,.r .cell svg{color:#f6b3af}}
+.top span{font-variant-numeric:tabular-nums}
+.sub{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);margin:0 0 18px}
+.r{display:grid;grid-template-columns:108px repeat(5,minmax(0,1fr));border-top:1px solid var(--line)}
+.r.h{background:var(--red);color:var(--on);font-weight:700;border-top:0;text-align:center}
+.r.h>*{padding:9px 0}.r.h>:first-child{text-align:left;padding-left:12px}
+.r>.lb{padding:0 4px 0 12px;display:flex;align-items:center;min-height:50px;font-weight:600;font-size:15px}
+@media (max-width:359px){.r{grid-template-columns:92px repeat(5,minmax(0,1fr))}.r.h{font-size:15px}.r>.lb{font-size:13px;padding-left:8px}.r.h>:first-child{padding-left:8px}}
+.cell{border:0;border-left:1px solid var(--line);background:none;min-height:50px;padding:0;display:grid;place-items:center;border-radius:0}
+button.cell:active{background:var(--press)}
+.cell.on{background:var(--tint)}
+.cell svg{width:26px;height:26px;color:var(--red)}
+.view .r>.lb,.view .cell{min-height:40px}
+.view section{break-inside:avoid}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:22px;width:min(420px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{margin:0 0 10px}
+dialog .row{display:flex;gap:10px;margin-top:18px}
+dialog ul{margin:0;padding-left:20px;max-height:40vh;overflow:auto}
+.pill{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));max-width:528px;margin:0 auto;z-index:5;min-height:48px;border:0;border-radius:24px;background:#1f5fbf;color:#fff;font-weight:600}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="bar" id="bar" hidden><div></div></div>
+<dialog id="dlg"></dialog>
+<button class="pill" id="upd" hidden>A newer version is ready · Tap to update</button>
+<script>
+(function () {
+'use strict';
+var VERSION = '2026-12-16a';
+var COLS = ['E', 'VG', 'G', 'FG', 'MI'];
+var SUBJECTS = [['Science', ['Theory', 'Practical', 'Effort', 'Behaviour', 'Assessment', 'Overall']],
+                ['Geography', ['Effort', 'Behaviour', 'Assessment', 'Overall']]];
+var ROWS = SUBJECTS.reduce(function (n, s) { return n + s[1].length; }, 0);
+var EMPTY = new Array(ROWS + 1).join('0');
+var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l5 5L20 6"/></svg>';
+var app = document.getElementById('app'), bar = document.getElementById('bar'), barIn = bar.firstElementChild, dlg = document.getElementById('dlg');
+var names = [], marks = [], key = '';
+
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+function pack(o) {
+  var b = new TextEncoder().encode(JSON.stringify(o)), s = '';
+  b.forEach(function (x) { s += String.fromCharCode(x); });
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unpack(t) {
+  var s = atob(t.replace(/-/g, '+').replace(/_/g, '/'));
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(s, function (c) { return c.charCodeAt(0); })));
+}
+function get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function link(kind, data) { return location.origin + location.pathname + '#' + kind + '=' + pack(data); }
+function whatsapp(text) { location.href = 'https://wa.me/?text=' + encodeURIComponent(text); }
+function copy(text, btn) {
+  var was = btn.textContent;
+  function ok() { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = was; }, 1600); }
+  function old() {
+    var t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;top:0;opacity:0;min-height:0;height:1px';
+    document.body.appendChild(t); t.select(); try { if (document.execCommand('copy')) ok(); } catch (e) {} t.remove();
+  }
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, old); else old();
+}
+function left(i) { return marks[i].split('0').length - 1; }
+function setBar(html) { barIn.innerHTML = html; bar.hidden = !html; app.className = html ? '' : 'plain'; }
+function kids(n) { return n + (n === 1 ? ' child' : ' children'); }
+
+/* 1. Names -> link for the teacher */
+function namesPage() {
+  app.innerHTML = '<h1>Tuition Club report cards</h1><label for="nm">Children’s names, one on each line</label>' +
+    '<textarea id="nm" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>';
+  setBar('<button class="btn two" id="cp">Copy link</button><button class="btn" id="wa">Send on WhatsApp</button>');
+  var t = document.getElementById('nm'), lab = app.querySelector('label');
+  t.value = get('rc:names') || '';
+  function list() {
+    return t.value.split(/\n/).map(function (x) { return x.replace(/^\s*(?:\d+\s*[.):-]|[-•*])\s*/, '').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+  }
+  function upd() {
+    var n = list().length; put('rc:names', t.value);
+    lab.textContent = n ? kids(n) : 'Children’s names, one on each line';
+    document.getElementById('cp').disabled = document.getElementById('wa').disabled = !n;
+  }
+  t.oninput = upd; upd();
+  document.getElementById('cp').onclick = function () { copy(link('t', { n: list() }), this); };
+  document.getElementById('wa').onclick = function () {
+    whatsapp('As-salāmu ‘alaykum, please tick the Science and Geography grades for the report cards here, then press Send back:\n' + link('t', { n: list() }));
+  };
+}
+
+/* 2. Teacher */
+function openTeacher(d) {
+  names = d.n; key = 'rc:m:' + names.join('|');
+  var saved = get(key);
+  if (!saved) {                                   // a corrected list of names: carry over the ticks already done
+    var last = get('rc:last'); saved = names.map(function (n) { var i = last ? last.n.indexOf(n) : -1; return i < 0 ? EMPTY : last.m[i]; });
+  }
+  marks = names.map(function (_, i) { return /^[0-5]+$/.test(saved[i] || '') && saved[i].length === ROWS ? saved[i] : EMPTY; });
+  save(); route();
+}
+function save() { put(key, marks); put('rc:last', { n: names, m: marks }); }
+function route() {
+  var i = history.state && history.state.c;
+  if (typeof i === 'number' && i < names.length) childPage(i); else listPage();
+}
+function listPage() {
+  app.innerHTML = '<h1>Science and Geography grades</h1><div class="list">' + names.map(function (n, i) {
+    var l = left(i);
+    return '<button data-i="' + i + '"><span class="nm">' + esc(n) + '</span><span class="st">' +
+      (l === 0 ? '<span role="img" aria-label="Finished">' + TICK + '</span>' : l === ROWS ? '' : l + ' left') + '</span></button>';
+  }).join('') + '</div>';
+  var begun = marks.some(function (m) { return m !== EMPTY; });
+  setBar(begun ? '<button class="btn" id="send">Send back</button>' : '<button class="btn" id="start">Start</button>');
+  app.querySelector('.list').onclick = function (e) { var b = e.target.closest('button'); if (b) go(+b.dataset.i); };
+  if (begun) document.getElementById('send').onclick = send; else document.getElementById('start').onclick = function () { go(0); };
+  scrollTo(0, 0);
+}
+function go(i) {
+  var deep = history.state && typeof history.state.c === 'number';
+  history[deep ? 'replaceState' : 'pushState']({ c: i }, ''); childPage(i);
+}
+function table(m, tap) {
+  var k = 0;
+  return SUBJECTS.map(function (s) {
+    return '<div class="sub"><div class="r h"><span>' + s[0] + '</span>' + COLS.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>' +
+      s[1].map(function (r) {
+        var q = k++;
+        return '<div class="r"' + (tap ? ' role="group" aria-label="' + s[0] + ' ' + r + '"' : '') + '><span class="lb">' + r + '</span>' + COLS.map(function (c, j) {
+          var on = +m[q] === j + 1, cls = 'cell' + (on ? ' on' : ''), t = on ? TICK : '';
+          return tap ? '<button class="' + cls + '" data-q="' + q + '" data-j="' + (j + 1) + '" aria-pressed="' + on + '" aria-label="' + c + '">' + t + '</button>'
+                     : '<span class="' + cls + '"' + (on ? ' role="img" aria-label="' + c + '"' : '') + '>' + t + '</span>';
+        }).join('') + '</div>';
+      }).join('') + '</div>';
+  }).join('');
+}
+function childPage(i) {
+  app.innerHTML = '<div class="top"><button id="all">All children</button><span>' + (i + 1) + ' of ' + names.length + '</span></div><h1>' + esc(names[i]) + '</h1>' + table(marks[i], true);
+  var lastOne = i === names.length - 1;
+  setBar((i ? '<button class="btn two" id="prev">Previous</button>' : '') + '<button class="btn" id="next">' + (lastOne ? 'Finish' : 'Next child') + '</button>');
+  document.getElementById('all').onclick = function () { history.back(); };
+  if (i) document.getElementById('prev').onclick = function () { go(i - 1); };
+  document.getElementById('next').onclick = function () { if (lastOne) history.back(); else go(i + 1); };
+  app.onclick = function (e) {
+    var b = e.target.closest('button.cell'); if (!b) return;
+    var q = +b.dataset.q, j = b.dataset.j, v = marks[i][q] === j ? '0' : j;
+    marks[i] = marks[i].slice(0, q) + v + marks[i].slice(q + 1); save();
+    b.parentNode.querySelectorAll('.cell').forEach(function (c) {
+      var on = c.dataset.j === v; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); c.innerHTML = on ? TICK : '';
+    });
+  };
+  scrollTo(0, 0);
+}
+function send() {
+  var miss = names.map(function (n, i) { return [n, left(i), i]; }).filter(function (x) { return x[1]; });
+  if (!miss.length) return sendNow();
+  dlg.innerHTML = '<h2>Some ticks are missing</h2><ul>' + miss.map(function (x) { return '<li>' + esc(x[0]) + ': ' + x[1] + '</li>'; }).join('') +
+    '</ul><div class="row"><button class="btn two" id="any">Send anyway</button><button class="btn" id="fill">Fill them in</button></div>';
+  document.getElementById('any').onclick = function () { dlg.close(); sendNow(); };
+  document.getElementById('fill').onclick = function () { dlg.close(); go(miss[0][2]); };
+  dlg.showModal();
+}
+function sendNow() {
+  var l = link('r', { n: names, m: marks });
+  dlg.innerHTML = '<h2>Send back</h2><p>Choose the person who sent you this.</p><div class="row"><button class="btn two" id="c2">Copy link</button><button class="btn" id="w2">WhatsApp</button></div>';
+  document.getElementById('c2').onclick = function () { copy(l, this); };
+  document.getElementById('w2').onclick = function () { dlg.close(); whatsapp('Science and Geography grades for ' + kids(names.length) + ':\n' + l); };
+  dlg.showModal();
+}
+dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+
+/* 3. Finished grades */
+function resultPage(d) {
+  setBar('');
+  app.className = 'plain view';
+  app.innerHTML = '<h1>Science and Geography grades</h1>' + d.n.map(function (n, i) {
+    var m = /^[0-5]+$/.test(d.m[i] || '') ? d.m[i] : EMPTY;
+    return '<section><h2>' + esc(n) + '</h2>' + table(m, false) + '</section>';
+  }).join('');
+}
+
+function start() {
+  app.onclick = null; if (dlg.open) dlg.close();
+  var h = /^#([tr])=([\w-]+)/.exec(location.hash);
+  if (!h) { if (location.hash.length > 1) return broken(); return namesPage(); }
+  var d; try { d = unpack(h[2]); if (!Array.isArray(d.n) || !d.n.length || (h[1] === 'r' && !Array.isArray(d.m))) throw 0; d.n = d.n.map(String); } catch (e) { return broken(); }
+  if (h[1] === 't') openTeacher(d); else resultPage(d);
+}
+function broken() { setBar(''); app.innerHTML = '<h1>This link is incomplete</h1><p>Ask for it to be sent again, then open it straight from the message.</p>'; }
+addEventListener('popstate', function () { if (/^#t=/.test(location.hash) && names.length) { if (dlg.open) dlg.close(); app.onclick = null; route(); } });
+addEventListener('hashchange', start);
+start();
+
+function check() {
+  fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+    var m = /var VERSION = '([^']+)'/.exec(t); if (m && m[1] > VERSION) document.getElementById('upd').hidden = false;
+  }).catch(function () {});
+}
+document.getElementById('upd').onclick = function () { location.replace(location.pathname + '?v=' + Date.now() + location.hash); };
+check(); document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+})();
+</script>
+</body>
+</html>
